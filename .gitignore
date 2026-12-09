@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+
+# Uploaded files
+api/storage/
+
+# Frontend
+node_modules/
+.next/
+out/
+
+# Editor and Windows
+.vscode/
+Thumbs.db

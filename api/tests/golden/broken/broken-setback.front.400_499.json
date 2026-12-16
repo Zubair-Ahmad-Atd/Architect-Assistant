@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "sample": true,
+  "name": "broken-setback.front.400_499",
+  "plot": {
+    "area_sqyd": 400,
+    "width_ft": 50,
+    "depth_ft": 72,
+    "corner": false,
+    "road_width_ft": 40
+  },
+  "setbacks_ft": {
+    "front": 5,
+    "rear": 7,
+    "left": 5,
+    "right": 5
+  },
+  "footprint_sqft": 2180,
+  "floors": [
+    {
+      "level": 0,
+      "floor_height_ft": 11,
+      "clear_height_ft": 10,
+      "covered_area_sqft": 2180,
+      "rooms": [
+        {
+          "type": "drawing",
+          "width_ft": 16,
+          "length_ft": 18,
+          "window_sqft": 31.7
+        },
+        {
+          "type": "dining",
+          "width_ft": 14,
+          "length_ft": 15,
+          "window_sqft": 23.1
+        },
+        {
+          "type": "kitchen",
+          "width_ft": 11,
+          "length_ft": 13,
+          "window_sqft": 22.9
+        },
+        {
+          "type": "bedroom",
+          "width_ft": 14,
+          "length_ft": 15,
+          "window_sqft": 23.1
+        },
+        {
+          "type": "bath_wc",
+          "width_ft": 6,
+          "length_ft": 9,
+          "window_sqft": 2.5
+        },
+        {
+          "type": "wc",
+          "width_ft": 4,
+          "length_ft": 5,
+          "window_sqft": 2.5
+        },
+        {
+          "type": "lounge",
+          "width_ft": 15,
+          "length_ft": 16,
+          "window_sqft": 26.4
+        },
+        {
+          "type": "store",
+          "width_ft": 6,
+          "length_ft": 8,
+          "window_sqft": 3.8
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "floor_height_ft": 11,
+      "clear_height_ft": 10,
+      "covered_area_sqft": 2180,
+      "rooms": [
+        {
+          "type": "bedroom",
+          "width_ft": 15,
+          "length_ft": 16,
+          "window_sqft": 26.4
+        },
+        {
+          "type": "bedroom",
+          "width_ft": 14,
+          "length_ft": 16,
+          "window_sqft": 24.6
+        },
+        {
+          "type": "bedroom",
+          "width_ft": 14,
+          "length_ft": 14,
+          "window_sqft": 21.6
+        },
+        {
+          "type": "bedroom",
+          "width_ft": 13,
+          "length_ft": 14,
+          "window_sqft": 20.0
+        },
+        {
+          "type": "bath_wc",
+          "width_ft": 6,
+          "length_ft": 9,
+          "window_sqft": 2.5
+        },
+        {
+          "type": "bath_wc",
+          "width_ft": 6,
+          "length_ft": 9,
+          "window_sqft": 2.5
+        },
+        {
+          "type": "bath_wc",
+          "width_ft": 6,
+          "length_ft": 8,
+          "window_sqft": 2.5
+        },
+        {
+          "type": "lounge",
+          "width_ft": 14,
+          "length_ft": 15,
+          "window_sqft": 23.1
+        }
+      ]
+    }
+  ],
+  "stair": {
+    "width_ft": 4,
+    "riser_in": 6.5,
+    "tread_in": 10
+  },
+  "parking_spaces": 2,
+  "expected_violation": "setback.front.400_499",
+  "broken_from": "400-50x72-G+1-a",
+  "what_is_wrong": "Front setback 5 ft, needs 7 ft"
+}

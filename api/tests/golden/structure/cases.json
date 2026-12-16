@@ -1,0 +1,2030 @@
+{
+ "note": "10 hand-calculation cases for Phase 7. Plans in plot feet, y up, road at the bottom.",
+ "cases": [
+  {
+   "name": "01-120-20x54-G+1",
+   "description": "120 sq yd, 20 x 54 ft, ground + 1, 2 bays across",
+   "plot": {
+    "width_ft": 20,
+    "depth_ft": 54
+   },
+   "plan": {
+    "plan_version": 1,
+    "floors": [
+     {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L0-00",
+        "type": "drawing",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-01",
+        "type": "lounge",
+        "x_ft": 10,
+        "y_ft": 10,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-10",
+        "type": "kitchen",
+        "x_ft": 0,
+        "y_ft": 23,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-11",
+        "type": "stair",
+        "x_ft": 10,
+        "y_ft": 23,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 36,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-21",
+        "type": "bath_wc",
+        "x_ft": 10,
+        "y_ft": 36,
+        "width_ft": 10,
+        "length_ft": 13
+       }
+      ]
+     },
+     {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L1-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-01",
+        "type": "lounge",
+        "x_ft": 10,
+        "y_ft": 10,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-10",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 23,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-11",
+        "type": "stair",
+        "x_ft": 10,
+        "y_ft": 23,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 36,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-21",
+        "type": "bath_wc",
+        "x_ft": 10,
+        "y_ft": 36,
+        "width_ft": 10,
+        "length_ft": 13
+       }
+      ]
+     }
+    ]
+   },
+   "ground": {
+    "source": "list",
+    "soil_type": "sand",
+    "bearing_tsf": 1.5,
+    "water_table_ft": 15
+   },
+   "services": {
+    "overhead_tank_gal": 400
+   },
+   "future_floor": false,
+   "generator_on_roof": false,
+   "hand_grid": {
+    "x": [
+     0,
+     10,
+     20
+    ],
+    "y": [
+     10,
+     23,
+     36,
+     49
+    ]
+   }
+  },
+  {
+   "name": "02-120-20x54-G+2",
+   "description": "Same house, ground + 2, tank 500 gal, solar 2 kW, high water table",
+   "plot": {
+    "width_ft": 20,
+    "depth_ft": 54
+   },
+   "plan": {
+    "plan_version": 1,
+    "floors": [
+     {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L0-00",
+        "type": "drawing",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-01",
+        "type": "lounge",
+        "x_ft": 10,
+        "y_ft": 10,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-10",
+        "type": "kitchen",
+        "x_ft": 0,
+        "y_ft": 23,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-11",
+        "type": "stair",
+        "x_ft": 10,
+        "y_ft": 23,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 36,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-21",
+        "type": "bath_wc",
+        "x_ft": 10,
+        "y_ft": 36,
+        "width_ft": 10,
+        "length_ft": 13
+       }
+      ]
+     },
+     {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L1-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-01",
+        "type": "lounge",
+        "x_ft": 10,
+        "y_ft": 10,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-10",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 23,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-11",
+        "type": "stair",
+        "x_ft": 10,
+        "y_ft": 23,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 36,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-21",
+        "type": "bath_wc",
+        "x_ft": 10,
+        "y_ft": 36,
+        "width_ft": 10,
+        "length_ft": 13
+       }
+      ]
+     },
+     {
+      "level": 2,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L2-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L2-01",
+        "type": "lounge",
+        "x_ft": 10,
+        "y_ft": 10,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L2-10",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 23,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L2-11",
+        "type": "stair",
+        "x_ft": 10,
+        "y_ft": 23,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L2-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 36,
+        "width_ft": 10,
+        "length_ft": 13
+       },
+       {
+        "id": "L2-21",
+        "type": "bath_wc",
+        "x_ft": 10,
+        "y_ft": 36,
+        "width_ft": 10,
+        "length_ft": 13
+       }
+      ]
+     }
+    ]
+   },
+   "ground": {
+    "source": "list",
+    "soil_type": "clay",
+    "bearing_tsf": 1.0,
+    "water_table_ft": 8
+   },
+   "services": {
+    "overhead_tank_gal": 500,
+    "solar_kw": 2
+   },
+   "future_floor": false,
+   "generator_on_roof": false,
+   "hand_grid": {
+    "x": [
+     0,
+     10,
+     20
+    ],
+    "y": [
+     10,
+     23,
+     36,
+     49
+    ]
+   }
+  },
+  {
+   "name": "03-120-30x36-G+1",
+   "description": "120 sq yd, 30 x 36 ft, ground + 1, no soil test (clay presumed)",
+   "plot": {
+    "width_ft": 30,
+    "depth_ft": 36
+   },
+   "plan": {
+    "plan_version": 1,
+    "floors": [
+     {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L0-00",
+        "type": "drawing",
+        "x_ft": 0,
+        "y_ft": 5,
+        "width_ft": 15,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-01",
+        "type": "kitchen",
+        "x_ft": 15,
+        "y_ft": 5,
+        "width_ft": 15,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-10",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 18,
+        "width_ft": 15,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-11",
+        "type": "stair",
+        "x_ft": 15,
+        "y_ft": 18,
+        "width_ft": 15,
+        "length_ft": 13
+       }
+      ]
+     },
+     {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L1-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 5,
+        "width_ft": 15,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-01",
+        "type": "lounge",
+        "x_ft": 15,
+        "y_ft": 5,
+        "width_ft": 15,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-10",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 18,
+        "width_ft": 15,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-11",
+        "type": "stair",
+        "x_ft": 15,
+        "y_ft": 18,
+        "width_ft": 15,
+        "length_ft": 13
+       }
+      ]
+     }
+    ]
+   },
+   "ground": {
+    "source": "list",
+    "soil_type": "clay"
+   },
+   "services": {
+    "overhead_tank_gal": 300
+   },
+   "future_floor": false,
+   "generator_on_roof": false,
+   "hand_grid": {
+    "x": [
+     0,
+     15,
+     30
+    ],
+    "y": [
+     5,
+     18,
+     31
+    ]
+   }
+  },
+  {
+   "name": "04-240-36x60-G+2",
+   "description": "240 sq yd, 36 x 60 ft, ground + 2, 3 x 3 bays, tank 500, solar 3 kW",
+   "plot": {
+    "width_ft": 36,
+    "depth_ft": 60
+   },
+   "plan": {
+    "plan_version": 1,
+    "floors": [
+     {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L0-00",
+        "type": "drawing",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-01",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-02",
+        "type": "kitchen",
+        "x_ft": 24,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-10",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L0-11",
+        "type": "stair",
+        "x_ft": 12,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L0-12",
+        "type": "bath_wc",
+        "x_ft": 24,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L0-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L0-21",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L0-22",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       }
+      ]
+     },
+     {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L1-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-01",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-02",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-10",
+        "type": "bath_wc",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L1-11",
+        "type": "stair",
+        "x_ft": 12,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L1-12",
+        "type": "bath_wc",
+        "x_ft": 24,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L1-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L1-21",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L1-22",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       }
+      ]
+     },
+     {
+      "level": 2,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L2-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-01",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-02",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-10",
+        "type": "bath_wc",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L2-11",
+        "type": "stair",
+        "x_ft": 12,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L2-12",
+        "type": "bath_wc",
+        "x_ft": 24,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L2-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L2-21",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L2-22",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       }
+      ]
+     }
+    ]
+   },
+   "ground": {
+    "source": "list",
+    "soil_type": "sand",
+    "bearing_tsf": 2.0,
+    "water_table_ft": 20
+   },
+   "services": {
+    "overhead_tank_gal": 500,
+    "solar_kw": 3
+   },
+   "future_floor": false,
+   "generator_on_roof": false,
+   "hand_grid": {
+    "x": [
+     0,
+     12,
+     24,
+     36
+    ],
+    "y": [
+     10,
+     24,
+     40,
+     55
+    ]
+   }
+  },
+  {
+   "name": "05-240-40x54-G+1-later",
+   "description": "240 sq yd, 40 x 54 ft, ground + 1 and a floor to add later (3 storeys)",
+   "plot": {
+    "width_ft": 40,
+    "depth_ft": 54
+   },
+   "plan": {
+    "plan_version": 1,
+    "floors": [
+     {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L0-00",
+        "type": "drawing",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 13,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-01",
+        "type": "lounge",
+        "x_ft": 13,
+        "y_ft": 10,
+        "width_ft": 14,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-02",
+        "type": "kitchen",
+        "x_ft": 27,
+        "y_ft": 10,
+        "width_ft": 13,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-10",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 13,
+        "length_ft": 12
+       },
+       {
+        "id": "L0-11",
+        "type": "stair",
+        "x_ft": 13,
+        "y_ft": 24,
+        "width_ft": 14,
+        "length_ft": 12
+       },
+       {
+        "id": "L0-12",
+        "type": "bath_wc",
+        "x_ft": 27,
+        "y_ft": 24,
+        "width_ft": 13,
+        "length_ft": 12
+       },
+       {
+        "id": "L0-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 36,
+        "width_ft": 13,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-21",
+        "type": "lounge",
+        "x_ft": 13,
+        "y_ft": 36,
+        "width_ft": 14,
+        "length_ft": 13
+       },
+       {
+        "id": "L0-22",
+        "type": "bedroom",
+        "x_ft": 27,
+        "y_ft": 36,
+        "width_ft": 13,
+        "length_ft": 13
+       }
+      ]
+     },
+     {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L1-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 13,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-01",
+        "type": "lounge",
+        "x_ft": 13,
+        "y_ft": 10,
+        "width_ft": 14,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-02",
+        "type": "bedroom",
+        "x_ft": 27,
+        "y_ft": 10,
+        "width_ft": 13,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-10",
+        "type": "bath_wc",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 13,
+        "length_ft": 12
+       },
+       {
+        "id": "L1-11",
+        "type": "stair",
+        "x_ft": 13,
+        "y_ft": 24,
+        "width_ft": 14,
+        "length_ft": 12
+       },
+       {
+        "id": "L1-12",
+        "type": "bath_wc",
+        "x_ft": 27,
+        "y_ft": 24,
+        "width_ft": 13,
+        "length_ft": 12
+       },
+       {
+        "id": "L1-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 36,
+        "width_ft": 13,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-21",
+        "type": "lounge",
+        "x_ft": 13,
+        "y_ft": 36,
+        "width_ft": 14,
+        "length_ft": 13
+       },
+       {
+        "id": "L1-22",
+        "type": "bedroom",
+        "x_ft": 27,
+        "y_ft": 36,
+        "width_ft": 13,
+        "length_ft": 13
+       }
+      ]
+     }
+    ]
+   },
+   "ground": {
+    "source": "list",
+    "soil_type": "sand",
+    "bearing_tsf": 1.5,
+    "water_table_ft": 25
+   },
+   "services": {
+    "overhead_tank_gal": 600
+   },
+   "future_floor": true,
+   "generator_on_roof": false,
+   "hand_grid": {
+    "x": [
+     0,
+     13,
+     27,
+     40
+    ],
+    "y": [
+     10,
+     24,
+     36,
+     49
+    ]
+   }
+  },
+  {
+   "name": "06-400-50x72-G+1-later",
+   "description": "400 sq yd, 50 x 72 ft, ground + 1 + later, 3 x 4 bays, tank 1000, solar 5 kW",
+   "plot": {
+    "width_ft": 50,
+    "depth_ft": 72
+   },
+   "plan": {
+    "plan_version": 1,
+    "floors": [
+     {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L0-00",
+        "type": "drawing",
+        "x_ft": 5,
+        "y_ft": 15,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-01",
+        "type": "lounge",
+        "x_ft": 18.5,
+        "y_ft": 15,
+        "width_ft": 13.0,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-02",
+        "type": "kitchen",
+        "x_ft": 31.5,
+        "y_ft": 15,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-10",
+        "type": "bedroom",
+        "x_ft": 5,
+        "y_ft": 29,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-11",
+        "type": "stair",
+        "x_ft": 18.5,
+        "y_ft": 29,
+        "width_ft": 13.0,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-12",
+        "type": "bath_wc",
+        "x_ft": 31.5,
+        "y_ft": 29,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-20",
+        "type": "bedroom",
+        "x_ft": 5,
+        "y_ft": 43,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-21",
+        "type": "lounge",
+        "x_ft": 18.5,
+        "y_ft": 43,
+        "width_ft": 13.0,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-22",
+        "type": "bedroom",
+        "x_ft": 31.5,
+        "y_ft": 43,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-30",
+        "type": "store",
+        "x_ft": 5,
+        "y_ft": 57,
+        "width_ft": 13.5,
+        "length_ft": 10
+       },
+       {
+        "id": "L0-31",
+        "type": "bath_wc",
+        "x_ft": 18.5,
+        "y_ft": 57,
+        "width_ft": 13.0,
+        "length_ft": 10
+       },
+       {
+        "id": "L0-32",
+        "type": "servant",
+        "x_ft": 31.5,
+        "y_ft": 57,
+        "width_ft": 13.5,
+        "length_ft": 10
+       }
+      ]
+     },
+     {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L1-00",
+        "type": "bedroom",
+        "x_ft": 5,
+        "y_ft": 15,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-01",
+        "type": "lounge",
+        "x_ft": 18.5,
+        "y_ft": 15,
+        "width_ft": 13.0,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-02",
+        "type": "bedroom",
+        "x_ft": 31.5,
+        "y_ft": 15,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-10",
+        "type": "bath_wc",
+        "x_ft": 5,
+        "y_ft": 29,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-11",
+        "type": "stair",
+        "x_ft": 18.5,
+        "y_ft": 29,
+        "width_ft": 13.0,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-12",
+        "type": "bath_wc",
+        "x_ft": 31.5,
+        "y_ft": 29,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-20",
+        "type": "bedroom",
+        "x_ft": 5,
+        "y_ft": 43,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-21",
+        "type": "lounge",
+        "x_ft": 18.5,
+        "y_ft": 43,
+        "width_ft": 13.0,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-22",
+        "type": "bedroom",
+        "x_ft": 31.5,
+        "y_ft": 43,
+        "width_ft": 13.5,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-30",
+        "type": "store",
+        "x_ft": 5,
+        "y_ft": 57,
+        "width_ft": 13.5,
+        "length_ft": 10
+       },
+       {
+        "id": "L1-31",
+        "type": "bath_wc",
+        "x_ft": 18.5,
+        "y_ft": 57,
+        "width_ft": 13.0,
+        "length_ft": 10
+       },
+       {
+        "id": "L1-32",
+        "type": "bedroom",
+        "x_ft": 31.5,
+        "y_ft": 57,
+        "width_ft": 13.5,
+        "length_ft": 10
+       }
+      ]
+     }
+    ]
+   },
+   "ground": {
+    "source": "list",
+    "soil_type": "gravel",
+    "bearing_tsf": 2.5,
+    "water_table_ft": 30
+   },
+   "services": {
+    "overhead_tank_gal": 1000,
+    "solar_kw": 5
+   },
+   "future_floor": true,
+   "generator_on_roof": false,
+   "hand_grid": {
+    "x": [
+     5,
+     18.5,
+     31.5,
+     45
+    ],
+    "y": [
+     15,
+     29,
+     43,
+     57,
+     67
+    ]
+   }
+  },
+  {
+   "name": "07-240-36x60-G+2-later",
+   "description": "240 sq yd, ground + 2 + later = 4 storeys, tank 1000, solar 5 kW, 10 kVA generator on the roof",
+   "plot": {
+    "width_ft": 36,
+    "depth_ft": 60
+   },
+   "plan": {
+    "plan_version": 1,
+    "floors": [
+     {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L0-00",
+        "type": "drawing",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-01",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-02",
+        "type": "kitchen",
+        "x_ft": 24,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-10",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L0-11",
+        "type": "stair",
+        "x_ft": 12,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L0-12",
+        "type": "bath_wc",
+        "x_ft": 24,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L0-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L0-21",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L0-22",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       }
+      ]
+     },
+     {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L1-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-01",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-02",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-10",
+        "type": "bath_wc",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L1-11",
+        "type": "stair",
+        "x_ft": 12,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L1-12",
+        "type": "bath_wc",
+        "x_ft": 24,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L1-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L1-21",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L1-22",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       }
+      ]
+     },
+     {
+      "level": 2,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L2-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-01",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-02",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-10",
+        "type": "bath_wc",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L2-11",
+        "type": "stair",
+        "x_ft": 12,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L2-12",
+        "type": "bath_wc",
+        "x_ft": 24,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L2-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L2-21",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L2-22",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       }
+      ]
+     }
+    ]
+   },
+   "ground": {
+    "source": "list",
+    "soil_type": "sand",
+    "bearing_tsf": 2.0,
+    "water_table_ft": 20
+   },
+   "services": {
+    "overhead_tank_gal": 1000,
+    "solar_kw": 5,
+    "generator_kva": 10
+   },
+   "future_floor": true,
+   "generator_on_roof": true,
+   "hand_grid": {
+    "x": [
+     0,
+     12,
+     24,
+     36
+    ],
+    "y": [
+     10,
+     24,
+     40,
+     55
+    ]
+   }
+  },
+  {
+   "name": "08-240-36x60-G+2-terrace",
+   "description": "240 sq yd, ground + 2, second floor covers only the front two rows (rear terrace)",
+   "plot": {
+    "width_ft": 36,
+    "depth_ft": 60
+   },
+   "plan": {
+    "plan_version": 1,
+    "floors": [
+     {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L0-00",
+        "type": "drawing",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-01",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-02",
+        "type": "kitchen",
+        "x_ft": 24,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-10",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L0-11",
+        "type": "stair",
+        "x_ft": 12,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L0-12",
+        "type": "bath_wc",
+        "x_ft": 24,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L0-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L0-21",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L0-22",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       }
+      ]
+     },
+     {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L1-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-01",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-02",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-10",
+        "type": "bath_wc",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L1-11",
+        "type": "stair",
+        "x_ft": 12,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L1-12",
+        "type": "bath_wc",
+        "x_ft": 24,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L1-20",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L1-21",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       },
+       {
+        "id": "L1-22",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 40,
+        "width_ft": 12,
+        "length_ft": 15
+       }
+      ]
+     },
+     {
+      "level": 2,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L2-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-01",
+        "type": "lounge",
+        "x_ft": 12,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-02",
+        "type": "bedroom",
+        "x_ft": 24,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-10",
+        "type": "bath_wc",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L2-11",
+        "type": "stair",
+        "x_ft": 12,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       },
+       {
+        "id": "L2-12",
+        "type": "bath_wc",
+        "x_ft": 24,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 16
+       }
+      ]
+     }
+    ]
+   },
+   "ground": {
+    "source": "list",
+    "soil_type": "sand",
+    "bearing_tsf": 1.5,
+    "water_table_ft": 18
+   },
+   "services": {
+    "overhead_tank_gal": 500
+   },
+   "future_floor": false,
+   "generator_on_roof": false,
+   "hand_grid": {
+    "x": [
+     0,
+     12,
+     24,
+     36
+    ],
+    "y": [
+     10,
+     24,
+     40,
+     55
+    ]
+   }
+  },
+  {
+   "name": "09-200-28x48-G+2-bathstrip",
+   "description": "28 ft wide, ground + 2, a 5 ft bath strip: the wall at 11 ft gets no columns",
+   "plot": {
+    "width_ft": 28,
+    "depth_ft": 48
+   },
+   "plan": {
+    "plan_version": 1,
+    "floors": [
+     {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L0-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 11,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-01",
+        "type": "bath_wc",
+        "x_ft": 11,
+        "y_ft": 10,
+        "width_ft": 5,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-02",
+        "type": "bedroom",
+        "x_ft": 16,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-10",
+        "type": "kitchen",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 11,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-11",
+        "type": "stair",
+        "x_ft": 11,
+        "y_ft": 24,
+        "width_ft": 5,
+        "length_ft": 14
+       },
+       {
+        "id": "L0-12",
+        "type": "lounge",
+        "x_ft": 16,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 14
+       }
+      ]
+     },
+     {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L1-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 11,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-01",
+        "type": "bath_wc",
+        "x_ft": 11,
+        "y_ft": 10,
+        "width_ft": 5,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-02",
+        "type": "bedroom",
+        "x_ft": 16,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-10",
+        "type": "kitchen",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 11,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-11",
+        "type": "stair",
+        "x_ft": 11,
+        "y_ft": 24,
+        "width_ft": 5,
+        "length_ft": 14
+       },
+       {
+        "id": "L1-12",
+        "type": "lounge",
+        "x_ft": 16,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 14
+       }
+      ]
+     },
+     {
+      "level": 2,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L2-00",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 11,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-01",
+        "type": "bath_wc",
+        "x_ft": 11,
+        "y_ft": 10,
+        "width_ft": 5,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-02",
+        "type": "bedroom",
+        "x_ft": 16,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-10",
+        "type": "kitchen",
+        "x_ft": 0,
+        "y_ft": 24,
+        "width_ft": 11,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-11",
+        "type": "stair",
+        "x_ft": 11,
+        "y_ft": 24,
+        "width_ft": 5,
+        "length_ft": 14
+       },
+       {
+        "id": "L2-12",
+        "type": "lounge",
+        "x_ft": 16,
+        "y_ft": 24,
+        "width_ft": 12,
+        "length_ft": 14
+       }
+      ]
+     }
+    ]
+   },
+   "ground": {
+    "source": "list",
+    "soil_type": "silt",
+    "bearing_tsf": 1.2,
+    "water_table_ft": 10
+   },
+   "services": {
+    "overhead_tank_gal": 400
+   },
+   "future_floor": false,
+   "generator_on_roof": false,
+   "hand_grid": {
+    "x": [
+     0,
+     16,
+     28
+    ],
+    "y": [
+     10,
+     24,
+     38
+    ]
+   }
+  },
+  {
+   "name": "10-160-32x48-G+1-wide-room",
+   "description": "A 20 x 20 ft lounge: the 20 ft bays are split, one column stands inside the lounge",
+   "plot": {
+    "width_ft": 32,
+    "depth_ft": 48
+   },
+   "plan": {
+    "plan_version": 1,
+    "floors": [
+     {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L0-0",
+        "type": "lounge",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 20,
+        "length_ft": 20
+       },
+       {
+        "id": "L0-1",
+        "type": "bedroom",
+        "x_ft": 20,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 20
+       },
+       {
+        "id": "L0-2",
+        "type": "kitchen",
+        "x_ft": 0,
+        "y_ft": 30,
+        "width_ft": 20,
+        "length_ft": 12
+       },
+       {
+        "id": "L0-3",
+        "type": "stair",
+        "x_ft": 20,
+        "y_ft": 30,
+        "width_ft": 12,
+        "length_ft": 12
+       }
+      ]
+     },
+     {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "rooms": [
+       {
+        "id": "L1-0",
+        "type": "lounge",
+        "x_ft": 0,
+        "y_ft": 10,
+        "width_ft": 20,
+        "length_ft": 20
+       },
+       {
+        "id": "L1-1",
+        "type": "bedroom",
+        "x_ft": 20,
+        "y_ft": 10,
+        "width_ft": 12,
+        "length_ft": 20
+       },
+       {
+        "id": "L1-2",
+        "type": "bedroom",
+        "x_ft": 0,
+        "y_ft": 30,
+        "width_ft": 20,
+        "length_ft": 12
+       },
+       {
+        "id": "L1-3",
+        "type": "stair",
+        "x_ft": 20,
+        "y_ft": 30,
+        "width_ft": 12,
+        "length_ft": 12
+       }
+      ]
+     }
+    ]
+   },
+   "ground": {
+    "source": "list",
+    "soil_type": "sand",
+    "bearing_tsf": 1.5,
+    "water_table_ft": 14
+   },
+   "services": {
+    "overhead_tank_gal": 400
+   },
+   "future_floor": false,
+   "generator_on_roof": false,
+   "hand_grid": {
+    "x": [
+     0,
+     10,
+     20,
+     32
+    ],
+    "y": [
+     10,
+     20,
+     30,
+     42
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+Report on sub-soil investigation, Block H, North Nazimabad.
+Borehole BH-1 terminated at 10 m. Soil: clayey silt with traces of sand.
+Recommended allowable bearing pressure = 120 kN/m2 for isolated footings at 1.5 m.
+GWT: not encountered up to 10 m (borehole termination depth).

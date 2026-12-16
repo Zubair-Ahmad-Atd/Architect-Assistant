@@ -1,0 +1,1084 @@
+# Karachi rule pack, read from KBTPR 2002 (SBCA), Ideal Publishers "Revised Amended Edition 2015".
+#
+# Every value below was read by eye from the scanned PDF pages, not from memory.
+# source.page  = printed page number in the book (top corner of the page).
+# source.pdf   = which upload file and which page of that file, so you can open it fast.
+# needs_check  = true means the print is unclear, the rule is conditional, or the scan looks
+#                incomplete. An architect must confirm these before the checker treats them as hard.
+# Units: ft, sq_ft, sq_yd, percent, far (the N in FAR 1:N), storeys, count, hours, ratio, persons_per_acre.
+# plot_band is [min, max] in sq yd, both inclusive. null means open-ended.
+
+pack: karachi_sbca
+version: 1
+source_doc: KBTPR-2002.pdf
+amended_to: "2014-02 (latest amendment printed in this edition: KB&TP Reg. (Amdt.) 2014, February 2014; edition dated 2015)"
+authority: Sindh Building Control Authority (SBCA)
+disclaimer: >
+  Read from a 2015 printed edition. SBCA has issued amendments after 2014 that are NOT in this PDF.
+  An architect must check every rule against the current SBCA notifications before use.
+
+known_gaps:
+  - id: gap.bulk_table_200_399
+    note: >
+      The residential bulk table (25-2.1, page 274) in this scan has NO row for plots 200-399 sq yd.
+      So there is no footprint, FAR or COS for the 240 sq yd band in this PDF. Get these from the
+      current SBCA table or the architect.
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+    filled_by: [coverage.footprint_max.200_399, far.max.200_399, setback.front.200_399, setback.side.200_399, setback.rear.200_399]
+  - id: gap.bulk_table_500_999
+    note: >
+      Same table also has no row for 500-999 sq yd (it jumps from 400-499 to 1000+).
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+    filled_by: [coverage.footprint_max.500_999, far.max.500_999, setback.front.500_999, setback.side.500_999, setback.rear.500_999]
+  - id: gap.bungalow_stair_width
+    note: >
+      9-8.2 sets 4 ft minimum stair width only for buildings OTHER than Category I and bungalows.
+      No minimum stair width for a bungalow/house was found in this PDF.
+    source: {clause: "9-8.2", page: 164, pdf: "KBTPR2002-1-90.pdf p84"}
+    filled_by: [stair.house.min_width]
+  - id: gap.house_parking_count
+    note: >
+      Chapter 24 has no per-house car-space count. 24-2.8 exempts or halves parking by plot size
+      (see parking rules below); 24-4.1.11 covers apartments only.
+    source: {clause: "24-2.8", page: 254, pdf: "KBTPR2002-91-185.pdf p39"}
+    filled_by: [parking.house.min_spaces]
+
+rules:
+
+  # ---------------------------------------------------------------- plot
+  - id: plot.min_width
+    category: plot
+    value: 20
+    unit: ft
+    source: {clause: "20-2.2", page: 234, pdf: "KBTPR2002-91-185.pdf p29"}
+    note: Minimum width of a residential/commercial plot.
+
+  - id: plot.frontage_depth_ratio_max
+    category: plot
+    value: 3
+    unit: ratio
+    source: {clause: "20-2.1", page: 234, pdf: "KBTPR2002-91-185.pdf p29"}
+    note: Frontage to depth of residential plots no less than 1:1 and no more than 1:3 (applies to new sub-divisions).
+
+  - id: plot.category_R_area
+    category: plot
+    value: 120
+    unit: sq_yd
+    source: {clause: "20-1.1.2", page: 233, pdf: "KBTPR2002-91-185.pdf p28"}
+    note: Standard plot area for new major sub-divisions. Deviation up to +/-20% allowed for corner/irregular plots (Note under 20-1.1.5).
+
+  - id: plot.category_A_area
+    category: plot
+    value: 240
+    unit: sq_yd
+    source: {clause: "20-1.1.3", page: 233, pdf: "KBTPR2002-91-185.pdf p28"}
+
+  - id: plot.category_B_area
+    category: plot
+    value: 400
+    unit: sq_yd
+    source: {clause: "20-1.1.4", page: 233, pdf: "KBTPR2002-91-185.pdf p28"}
+
+  # ---------------------------------------------------------------- coverage and FAR (25-2.1 table, page 274)
+  - id: coverage.footprint_max.upto_59
+    category: coverage
+    value: 85
+    unit: percent
+    plot_band: [0, 59]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: far.max.upto_59
+    category: coverage
+    value: 2
+    unit: far
+    plot_band: [0, 59]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+    note: Printed as 1:2.
+
+  - id: coverage.footprint_max.60_119
+    category: coverage
+    value: 70
+    unit: percent
+    plot_band: [60, 119]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: far.max.60_119
+    category: coverage
+    value: 2
+    unit: far
+    plot_band: [60, 119]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: coverage.footprint_max.120_199
+    category: coverage
+    value: 70
+    unit: percent
+    plot_band: [120, 199]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: far.max.120_199
+    category: coverage
+    value: 2
+    unit: far
+    plot_band: [120, 199]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: coverage.footprint_max.400_499
+    category: coverage
+    value: 65
+    unit: percent
+    plot_band: [400, 499]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+    needs_check: true
+    note: Metric in the same cell says 366-419.3 m2, which does not match 400-499 sq yd (334-417 m2). Likely a print error.
+
+  - id: far.max.400_499
+    category: coverage
+    value: 1.3
+    unit: far
+    plot_band: [400, 499]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+    needs_check: true
+    note: Scan reads "1:1.3"; print is faint, could be 1:1.5. Confirm.
+
+  - id: coverage.footprint_max.1000_plus
+    category: coverage
+    value: 50
+    unit: percent
+    plot_band: [1000, null]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: far.max.1000_plus
+    category: coverage
+    value: 1
+    unit: far
+    plot_band: [1000, null]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: coverage.footprint_max.cat_G
+    category: coverage
+    value: 50
+    unit: percent
+    plot_band: [3347.55, 4064.89]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: far.max.cat_G
+    category: coverage
+    value: 2
+    unit: far
+    plot_band: [3347.55, 4064.89]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: far.higher_allotment_prevails
+    category: coverage
+    value: true
+    unit: flag
+    source: {clause: "25-2.1 Note", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+    note: If original allotment or earlier rules give a higher FAR than this table, the higher FAR applies and floors follow that FAR.
+
+  - id: far.excl.car_porch_max_area
+    category: coverage
+    value: 380
+    unit: sq_ft
+    source: {clause: "25-1.4.1", page: 268, pdf: "KBTPR2002-91-185.pdf p46"}
+    note: Car porch in a house is excluded from FAR up to this area. Construction above a porch outside COS counts in FAR.
+
+  - id: far.excl.basement_residential
+    category: coverage
+    value: 1
+    unit: count
+    source: {clause: "25-2.2.4", page: 275, pdf: "KBTPR2002-91-185.pdf p49"}
+    note: One basement allowed on residential plots while keeping the COS; its area is not counted in FAR.
+
+  # ---------------------------------------------------------------- setbacks (COS) from 25-2.1 table
+  - id: setback.front.upto_119
+    category: setbacks
+    value: 0
+    unit: ft
+    plot_band: [0, 119]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+    needs_check: true
+    note: Cell is blank in the table; read here as no front COS required. Confirm.
+
+  - id: setback.rear.upto_119
+    category: setbacks
+    value: 0
+    unit: ft
+    plot_band: [0, 119]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+    needs_check: true
+    note: Cell is blank in the table. But 25-2.2.3 (page 275) talks about exempting rear COS up to 119 sq yd when the rear abuts a street, which suggests some rear COS exists. Conflict, confirm.
+
+  - id: setback.side.upto_199
+    category: setbacks
+    value: 0
+    unit: ft
+    plot_band: [0, 199]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+    needs_check: true
+    note: Side COS cell is blank for all bands up to 199 sq yd; read as none required. Confirm.
+
+  - id: setback.front.120_199
+    category: setbacks
+    value: 3
+    unit: ft
+    plot_band: [120, 199]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.rear.120_199
+    category: setbacks
+    value: 3
+    unit: ft
+    plot_band: [120, 199]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.front.400_499
+    category: setbacks
+    value: 7
+    unit: ft
+    plot_band: [400, 499]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.side.400_499
+    category: setbacks
+    value: 5
+    unit: ft
+    plot_band: [400, 499]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.rear.400_499
+    category: setbacks
+    value: 7
+    unit: ft
+    plot_band: [400, 499]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.front.1000_plus
+    category: setbacks
+    value: 15
+    unit: ft
+    plot_band: [1000, null]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.side.1000_plus
+    category: setbacks
+    value: 7
+    unit: ft
+    plot_band: [1000, null]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.rear.1000_plus
+    category: setbacks
+    value: 10
+    unit: ft
+    plot_band: [1000, null]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.front.cat_G
+    category: setbacks
+    value: 15
+    unit: ft
+    plot_band: [3347.55, 4064.89]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.side.cat_G
+    category: setbacks
+    value: 7
+    unit: ft
+    plot_band: [3347.55, 4064.89]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.rear.cat_G
+    category: setbacks
+    value: 10
+    unit: ft
+    plot_band: [3347.55, 4064.89]
+    source: {clause: "25-2.1", page: 274, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: setback.rear.abutting_street_over_119
+    category: setbacks
+    value: 50
+    unit: percent
+    plot_band: [120, null]
+    source: {clause: "25-2.2.3", page: 275, pdf: "KBTPR2002-91-185.pdf p49"}
+    needs_check: true
+    note: >
+      Conditional: only when the rear abuts a public street, lane or permanent open space.
+      Text says "the rear COS shall be 50%" without saying 50% of what (likely 50% of the table value). Confirm.
+
+  - id: setback.non_rectangular_min
+    category: setbacks
+    value: 5
+    unit: ft
+    source: {clause: "25-1.9.1", page: 272, pdf: "KBTPR2002-91-185.pdf p48"}
+    note: For non-rectangular plots, COS on each side is the average gap between building and property line, with at least this minimum.
+
+  - id: setback.measure_method
+    category: setbacks
+    value: outer_face_of_perimeter_wall
+    unit: method
+    source: {clause: "9-2", page: 160, pdf: "KBTPR2002-1-90.pdf p82"}
+    note: COS is measured from the outer face of the wall at its greatest projection, at right angles to the boundary, excluding allowed chajjas and balconies. Applies at every affected boundary.
+
+  - id: setback.chamfer.road_30_59ft
+    category: setbacks
+    value: 8
+    unit: ft
+    source: {clause: "25-1.2.1(a)", page: 267, pdf: "KBTPR2002-91-185.pdf p45"}
+    note: Corner plots on two roads, road width 30-59 ft. Measured along the road (25-1.2.1(f)). For plots up to 120 sq yd on two roads of different width, use the smaller road (25-1.2.1(e)).
+
+  - id: setback.chamfer.road_60_109ft
+    category: setbacks
+    value: 10
+    unit: ft
+    source: {clause: "25-1.2.1(b)", page: 267, pdf: "KBTPR2002-91-185.pdf p45"}
+
+  - id: setback.chamfer.road_110ft_plus
+    category: setbacks
+    value: 12
+    unit: ft
+    source: {clause: "25-1.2.1(c)", page: 267, pdf: "KBTPR2002-91-185.pdf p45"}
+
+  - id: setback.chajja_projection_in_cos_max
+    category: setbacks
+    value: 2.5
+    unit: ft
+    source: {clause: "9-5.1", page: 161, pdf: "KBTPR2002-1-90.pdf p82"}
+    note: Or half the COS width, whichever is less.
+
+  - id: setback.no_openings_on_property_line
+    category: setbacks
+    value: true
+    unit: flag
+    source: {clause: "25-1.3.2", page: 268, pdf: "KBTPR2002-91-185.pdf p46"}
+    note: Sides that abut the property line get no openings or projections, unless that line faces a public street or permanent open space.
+
+  - id: setback.car_porch_in_cos_max_height
+    category: setbacks
+    value: 8
+    unit: ft
+    source: {clause: "25-1.4.1", page: 268, pdf: "KBTPR2002-91-185.pdf p46"}
+    note: Car porch in front or side COS. Clear height from plot floor level; max depth 20 ft along the property line (page 269). Nothing built over it within COS.
+
+  - id: setback.car_porch_in_cos_max_depth
+    category: setbacks
+    value: 20
+    unit: ft
+    source: {clause: "25-1.4.1", page: 269, pdf: "KBTPR2002-91-185.pdf p46"}
+
+  - id: setback.guard_room_max_area
+    category: setbacks
+    value: 64
+    unit: sq_ft
+    plot_band: [400, null]
+    source: {clause: "25-1.4.3", page: 269, pdf: "KBTPR2002-91-185.pdf p46"}
+    note: Guard room allowed in front COS, max height 10 ft from road centre.
+
+  - id: setback.compound_wall_max_height
+    category: setbacks
+    value: 8
+    unit: ft
+    source: {clause: "9-12", page: 166, pdf: "KBTPR2002-1-90.pdf p85"}
+    note: Above crown of road.
+
+  - id: setback.balcony_street.30_39ft_max_projection
+    category: setbacks
+    value: 2
+    unit: ft
+    source: {clause: "9-5.3", page: 161, pdf: "KBTPR2002-1-90.pdf p82"}
+    note: Open balcony over a public street 30 to under 40 ft wide. Max length 23 ft, min 17 ft above street centre. No balcony below 17 ft at the corner of a corner plot.
+
+  - id: setback.balcony_street.40_49ft_max_projection
+    category: setbacks
+    value: 3
+    unit: ft
+    source: {clause: "9-5.3", page: 161, pdf: "KBTPR2002-1-90.pdf p82"}
+
+  - id: setback.balcony_street.50ft_plus_max_projection
+    category: setbacks
+    value: 4
+    unit: ft
+    source: {clause: "9-5.3", page: 161, pdf: "KBTPR2002-1-90.pdf p82"}
+
+  - id: setback.multi_block.front_rear_min
+    category: setbacks
+    value: 15
+    unit: ft
+    source: {clause: "25-1.5.2", page: 270, pdf: "KBTPR2002-91-185.pdf p47"}
+    note: Only when more than one house/town house is on one plot, max 2 storeys. Side gap between them min 7 ft.
+
+  # ---------------------------------------------------------------- floors and height
+  - id: height.house_max.upto_399
+    category: height
+    value: 35
+    unit: ft
+    plot_band: [0, 399]
+    source: {clause: "25-2.2.2", page: 275, pdf: "KBTPR2002-91-185.pdf p49"}
+    note: Or three storeys, whichever is less. Measured from plinth level, excluding parapet, overhead tank, lift machine room, stair tower and barsati.
+
+  - id: height.house_max_storeys.upto_399
+    category: height
+    value: 3
+    unit: storeys
+    plot_band: [0, 399]
+    source: {clause: "25-2.2.2", page: 275, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: height.house_max.400_plus
+    category: height
+    value: 25
+    unit: ft
+    plot_band: [400, null]
+    source: {clause: "25-2.2.2", page: 275, pdf: "KBTPR2002-91-185.pdf p49"}
+    note: Or two storeys, whichever is less. Except category G and H below.
+
+  - id: height.house_max_storeys.400_plus
+    category: height
+    value: 2
+    unit: storeys
+    plot_band: [400, null]
+    source: {clause: "25-2.2.2", page: 275, pdf: "KBTPR2002-91-185.pdf p49"}
+
+  - id: height.house_max.cat_G
+    category: height
+    value: 50
+    unit: ft
+    plot_band: [3347.55, 4064.89]
+    source: {clause: "25-2.2.2", page: 275, pdf: "KBTPR2002-91-185.pdf p49"}
+    note: Or four storeys, whichever is less.
+
+  - id: height.house_max.cat_H
+    category: height
+    value: 72
+    unit: ft
+    plot_band: [4000, null]
+    source: {clause: "25-2.2.2", page: 275, pdf: "KBTPR2002-91-185.pdf p49"}
+    needs_check: true
+    note: Or six storeys, whichever is less. "Category H - plots of 4000 sq yds and above" overlaps category G (up to 4064.89). Confirm.
+
+  - id: height.parapet_excluded_max
+    category: height
+    value: 3.5
+    unit: ft
+    source: {clause: "2-62", page: 29, pdf: "KBTPR2002-1-90.pdf p16"}
+    needs_check: true
+    note: >
+      Parapet up to 3'-6" is not counted in building height. Note 2-62 measures height from the
+      crown of the road, while 25-2.2.2 measures house height from plinth level. Confirm which datum SBCA uses.
+
+  - id: height.mausoleum_zone_max_msl
+    category: height
+    value: 91
+    unit: ft
+    source: {clause: "25-1.10.2", page: 273, pdf: "KBTPR2002-91-185.pdf p48"}
+    note: Conditional. Within 3/4 mile of Quaid-e-Azam's Mausoleum, no building above podium level 91 ft MSL. Also check CAA/PAF flying zones (25-1.10.1).
+
+  # ---------------------------------------------------------------- room minimums (residential, 9-6)
+  - id: room.habitable.min_area
+    category: rooms
+    value: 100
+    unit: sq_ft
+    source: {clause: "9-6.1", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.habitable.min_width
+    category: rooms
+    value: 8
+    unit: ft
+    source: {clause: "9-6.2", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.kitchen.min_area
+    category: rooms
+    value: 50
+    unit: sq_ft
+    source: {clause: "9-6.3", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.kitchen.min_width
+    category: rooms
+    value: 6
+    unit: ft
+    source: {clause: "9-6.3", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.wc.min_area
+    category: rooms
+    value: 15
+    unit: sq_ft
+    source: {clause: "9-6.4", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.wc.min_width
+    category: rooms
+    value: 3.5
+    unit: ft
+    source: {clause: "9-6.4", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+    needs_check: true
+    note: Book prints "3.5 ft (1.7 m)"; 3.5 ft is 1.07 m, so the metric is wrong. Using the feet value.
+
+  - id: room.shower.min_area
+    category: rooms
+    value: 15
+    unit: sq_ft
+    source: {clause: "9-6.4", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.shower.min_width
+    category: rooms
+    value: 3.5
+    unit: ft
+    source: {clause: "9-6.4", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+    needs_check: true
+    note: Same metric print error as WC.
+
+  - id: room.bath_wc_combined.min_area
+    category: rooms
+    value: 35
+    unit: sq_ft
+    source: {clause: "9-6.4", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.bath_wc_combined.min_width
+    category: rooms
+    value: 4.5
+    unit: ft
+    source: {clause: "9-6.4", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.habitable.min_clear_height
+    category: rooms
+    value: 9.5
+    unit: ft
+    source: {clause: "9-6.5", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.kitchen.min_clear_height
+    category: rooms
+    value: 8
+    unit: ft
+    source: {clause: "9-6.5", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.bath_wc.min_clear_height
+    category: rooms
+    value: 8
+    unit: ft
+    source: {clause: "9-6.5", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.garage_porch.min_clear_height
+    category: rooms
+    value: 7.5
+    unit: ft
+    source: {clause: "9-6.5", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+
+  - id: room.passage.min_clear_height
+    category: rooms
+    value: 7.5
+    unit: ft
+    source: {clause: "9-6.5", page: 162, pdf: "KBTPR2002-1-90.pdf p83"}
+    note: Passages, galleries, corridors.
+
+  - id: room.no_godown_in_residential
+    category: rooms
+    value: true
+    unit: flag
+    source: {clause: "9-11.1", page: 165, pdf: "KBTPR2002-1-90.pdf p84"}
+    note: No godown in a residential building, except a store.
+
+  # ---------------------------------------------------------------- stairs (9-8)
+  - id: stair.house.riser_max
+    category: stairs
+    value: 7
+    unit: in
+    source: {clause: "9-8.1", page: 164, pdf: "KBTPR2002-1-90.pdf p84"}
+    note: Same 7 in max for all buildings. Stairs to lofts and spiral stairs to non-public areas are excluded.
+
+  - id: stair.house.tread_min
+    category: stairs
+    value: 9
+    unit: in
+    source: {clause: "9-8.1", page: 164, pdf: "KBTPR2002-1-90.pdf p84"}
+    note: Houses only. Other buildings need 10 in.
+
+  - id: stair.other.tread_min
+    category: stairs
+    value: 10
+    unit: in
+    source: {clause: "9-8.1", page: 164, pdf: "KBTPR2002-1-90.pdf p84"}
+
+  - id: stair.other.min_width
+    category: stairs
+    value: 4
+    unit: ft
+    source: {clause: "9-8.2", page: 164, pdf: "KBTPR2002-1-90.pdf p84"}
+    note: Not for Category I buildings or bungalows (no house value given; see known_gaps).
+
+  - id: stair.other.max_travel_to_stair
+    category: stairs
+    value: 100
+    unit: ft
+    source: {clause: "9-8.2", page: 164, pdf: "KBTPR2002-1-90.pdf p84"}
+    needs_check: true
+    note: Sits in the same sentence as the non-bungalow width rule; unclear if it applies to houses.
+
+  - id: stair.headroom_min
+    category: stairs
+    value: 7
+    unit: ft
+    source: {clause: "9-8.2", page: 164, pdf: "KBTPR2002-1-90.pdf p84"}
+    needs_check: true
+    note: Under beams and stair landings. Same sentence as above, so may not bind bungalows.
+
+  - id: stair.other.max_risers_per_flight
+    category: stairs
+    value: 15
+    unit: count
+    source: {clause: "9-8.5", page: 164, pdf: "KBTPR2002-1-90.pdf p84"}
+    note: All buildings other than bungalows. Landing depth at least the flight width.
+
+  - id: stair.handrail_both_sides_width
+    category: stairs
+    value: 6
+    unit: ft
+    source: {clause: "9-8.4", page: 164, pdf: "KBTPR2002-1-90.pdf p84"}
+    note: Handrail on each side when stair is this wide or more. Handrails not compulsory in bungalows (9-8.3).
+
+  - id: stair.winders_allowed_house
+    category: stairs
+    value: true
+    unit: flag
+    source: {clause: "9-8.6", page: 164, pdf: "KBTPR2002-1-90.pdf p84"}
+    note: Winders only in Category I buildings and bungalows.
+
+  # ---------------------------------------------------------------- ventilation (chapter 10)
+  - id: vent.habitable.opening_min
+    category: ventilation
+    value: 10
+    unit: percent
+    source: {clause: "10-1.1", page: 167, pdf: "KBTPR2002-1-90.pdf p85"}
+    note: External openings as % of room floor area.
+
+  - id: vent.other_room.opening_min
+    category: ventilation
+    value: 7.5
+    unit: percent
+    source: {clause: "10-1.1", page: 167, pdf: "KBTPR2002-1-90.pdf p85"}
+
+  - id: vent.internal_room_airwell_opening_min
+    category: ventilation
+    value: 7.5
+    unit: percent
+    source: {clause: "10-2", page: 167, pdf: "KBTPR2002-1-90.pdf p85"}
+    note: Internal habitable rooms opening onto an air well, besides the door.
+
+  - id: vent.kitchen.permanent_opening_min
+    category: ventilation
+    value: 15
+    unit: percent
+    source: {clause: "10-4", page: 168, pdf: "KBTPR2002-1-90.pdf p86"}
+    note: Permanent ventilation to outside air, % of kitchen floor area.
+
+  - id: vent.wc_bath.opening_min
+    category: ventilation
+    value: 2
+    unit: sq_ft
+    source: {clause: "10-5", page: 169, pdf: "KBTPR2002-1-90.pdf p86"}
+    note: Per WC/urinal/bathroom, unless permanent mechanical ventilation discharging to open space.
+
+  - id: vent.garage.opening_min
+    category: ventilation
+    value: 5
+    unit: percent
+    source: {clause: "10-6", page: 169, pdf: "KBTPR2002-1-90.pdf p86"}
+
+  - id: vent.staircase.opening_min
+    category: ventilation
+    value: 7.5
+    unit: percent
+    source: {clause: "10-7", page: 169, pdf: "KBTPR2002-1-90.pdf p86"}
+    note: Enclosed staircases, % of staircase area.
+
+  - id: vent.airwell_habitable.upto_2_storeys.min_area
+    category: ventilation
+    value: 50
+    unit: sq_ft
+    source: {clause: "10-3.1.1", page: 167, pdf: "KBTPR2002-1-90.pdf p85"}
+    note: Air well serving habitable rooms, building up to 2 storeys. Min well width 5 ft.
+
+  - id: vent.airwell_habitable.upto_2_storeys.min_width
+    category: ventilation
+    value: 5
+    unit: ft
+    source: {clause: "10-3.1.1", page: 167, pdf: "KBTPR2002-1-90.pdf p85"}
+
+  - id: vent.airwell_habitable.3_5_storeys.min_area
+    category: ventilation
+    value: 100
+    unit: sq_ft
+    source: {clause: "10-3.1.2", page: 168, pdf: "KBTPR2002-1-90.pdf p86"}
+
+  - id: vent.airwell_habitable.3_5_storeys.min_width
+    category: ventilation
+    value: 8
+    unit: ft
+    source: {clause: "10-3.1.2", page: 168, pdf: "KBTPR2002-1-90.pdf p86"}
+
+  - id: vent.airwell_service.upto_2_storeys.min_area
+    category: ventilation
+    value: 25
+    unit: sq_ft
+    source: {clause: "10-3.2.1", page: 168, pdf: "KBTPR2002-1-90.pdf p86"}
+    note: Air well serving only kitchens, WCs, bathrooms.
+
+  - id: vent.airwell_service.upto_2_storeys.min_width
+    category: ventilation
+    value: 3
+    unit: ft
+    source: {clause: "10-3.2.1", page: 168, pdf: "KBTPR2002-1-90.pdf p86"}
+
+  - id: vent.airwell_service.3_5_storeys.min_area
+    category: ventilation
+    value: 50
+    unit: sq_ft
+    source: {clause: "10-3.2.2", page: 168, pdf: "KBTPR2002-1-90.pdf p86"}
+
+  - id: vent.airwell_service.3_5_storeys.min_width
+    category: ventilation
+    value: 5
+    unit: ft
+    source: {clause: "10-3.2.2", page: 168, pdf: "KBTPR2002-1-90.pdf p86"}
+
+  - id: vent.basement_mechanical_required
+    category: ventilation
+    value: true
+    unit: flag
+    source: {clause: "10-8.3", page: 169, pdf: "KBTPR2002-1-90.pdf p86"}
+
+  - id: vent.mechanical_waiver
+    category: ventilation
+    value: true
+    unit: flag
+    source: {clause: "10-8.1", page: 169, pdf: "KBTPR2002-1-90.pdf p86"}
+    note: With central AC and permanent mechanical ventilation, natural light/vent and room-height rules may be waived.
+
+  # ---------------------------------------------------------------- parking (chapter 24)
+  - id: parking.exempt.upto_400
+    category: parking
+    value: 0
+    unit: percent
+    plot_band: [0, 400]
+    source: {clause: "24-2.8(b)", page: 255, pdf: "KBTPR2002-91-185.pdf p39"}
+    needs_check: true
+    note: Plots up to 400 sq yd, height restricted to ground + 4 floors, off-street parking exempted. Value = % of normal requirement.
+
+  - id: parking.half.401_720
+    category: parking
+    value: 50
+    unit: percent
+    plot_band: [401, 720]
+    source: {clause: "24-2.8(a)", page: 254, pdf: "KBTPR2002-91-185.pdf p39"}
+    note: 50% of required parking for plots over 400 and up to 720 sq yd. If building is up to G+4, off-street parking is exempted.
+
+  - id: parking.bay.car.width
+    category: parking
+    value: 8
+    unit: ft
+    source: {clause: "24-6.1 Table 24.1", page: 260, pdf: "KBTPR2002-91-185.pdf p42"}
+
+  - id: parking.bay.car.length
+    category: parking
+    value: 16
+    unit: ft
+    source: {clause: "24-6.1 Table 24.1", page: 260, pdf: "KBTPR2002-91-185.pdf p42"}
+
+  - id: parking.ramp.gradient_max
+    category: parking
+    value: 7.5
+    unit: ratio
+    source: {clause: "24-6.1 Table 24.1", page: 260, pdf: "KBTPR2002-91-185.pdf p42"}
+    note: Printed 1:7.5.
+
+  - id: parking.driveway.one_way_min_width
+    category: parking
+    value: 11
+    unit: ft
+    source: {clause: "24-6.1 Table 24.1", page: 260, pdf: "KBTPR2002-91-185.pdf p42"}
+
+  - id: parking.driveway.two_way_min_width
+    category: parking
+    value: 18
+    unit: ft
+    source: {clause: "24-6.1 Table 24.1", page: 260, pdf: "KBTPR2002-91-185.pdf p42"}
+
+  - id: parking.min_clear_height
+    category: parking
+    value: 7.5
+    unit: ft
+    source: {clause: "24-2.3", page: 253, pdf: "KBTPR2002-91-185.pdf p38"}
+    note: Printed 7'-6".
+
+  - id: parking.not_in_far
+    category: parking
+    value: true
+    unit: flag
+    source: {clause: "24-2.1", page: 253, pdf: "KBTPR2002-91-185.pdf p38"}
+
+  - id: parking.apartment.per_sqft.cat_I_IA
+    category: parking
+    value: 1000
+    unit: sq_ft
+    source: {clause: "24-4.1.11", page: 258, pdf: "KBTPR2002-91-185.pdf p41"}
+    note: Apartments / residential-cum-commercial only. One car space per this much residential floor area. Area categories per BOR Sindh collector table.
+
+  - id: parking.apartment.per_sqft.cat_II_III
+    category: parking
+    value: 1200
+    unit: sq_ft
+    source: {clause: "24-4.1.11.1", page: 258, pdf: "KBTPR2002-91-185.pdf p41"}
+
+  - id: parking.apartment.per_sqft.cat_IV_V_VI
+    category: parking
+    value: 1400
+    unit: sq_ft
+    source: {clause: "24-4.1.11.2", page: 258, pdf: "KBTPR2002-91-185.pdf p41"}
+
+  - id: parking.round_up
+    category: parking
+    value: true
+    unit: flag
+    source: {clause: "24-2.7", page: 254, pdf: "KBTPR2002-91-185.pdf p39"}
+    note: Fractional space rounds up to the next whole number.
+
+  - id: parking.car_lift_not_allowed
+    category: parking
+    value: true
+    unit: flag
+    source: {clause: "24-3.1", page: 255, pdf: "KBTPR2002-91-185.pdf p39"}
+    note: Car lifts cannot be the access for required parking; a ramp per 24-6 is needed.
+
+  # ---------------------------------------------------------------- fire (chapters 13-14)
+  - id: fire.resistance.dwelling_house.above_ground
+    category: fire
+    value: 1.5
+    unit: hours
+    source: {clause: "14-1.2 Table 14.1", page: 188, pdf: "KBTPR2002-91-185.pdf p6"}
+    needs_check: true
+    note: >
+      Table 14.1 prints TWO rows both called "Private dwelling house": (i) 1.5 h / 1.5 h basement and
+      (ii) 0.5 h / 1.5 h basement, with no condition telling them apart. Probably a print error
+      (row ii may be a different storey count). Architect to confirm which applies.
+
+  - id: fire.resistance.dwelling_house.above_ground_alt
+    category: fire
+    value: 0.5
+    unit: hours
+    source: {clause: "14-1.2 Table 14.1", page: 188, pdf: "KBTPR2002-91-185.pdf p6"}
+    needs_check: true
+    note: Second "Private dwelling house" row. See note above.
+
+  - id: fire.resistance.dwelling_house.basement
+    category: fire
+    value: 1.5
+    unit: hours
+    source: {clause: "14-1.2 Table 14.1", page: 188, pdf: "KBTPR2002-91-185.pdf p6"}
+
+  - id: fire.resistance.residential_other.upto_2_storeys
+    category: fire
+    value: 0.5
+    unit: hours
+    source: {clause: "14-1.2 Table 14.1", page: 189, pdf: "KBTPR2002-91-185.pdf p6"}
+    note: Residential buildings other than private dwelling house (e.g. flats). Basement 1 h.
+
+  - id: fire.resistance.residential_other.upto_3_storeys
+    category: fire
+    value: 1
+    unit: hours
+    source: {clause: "14-1.2 Table 14.1", page: 189, pdf: "KBTPR2002-91-185.pdf p6"}
+    note: Basement 1 h.
+
+  - id: fire.garage.resistance_min
+    category: fire
+    value: 0.5
+    unit: hours
+    source: {clause: "14-11.2.1", page: 197, pdf: "KBTPR2002-91-185.pdf p10"}
+    note: Enclosed garage in a private dwelling house, non-flammable material.
+
+  - id: fire.garage.door_sill_min
+    category: fire
+    value: 4
+    unit: in
+    source: {clause: "14-11.2.2", page: 197, pdf: "KBTPR2002-91-185.pdf p10"}
+    note: Opening between garage and house sits at least this high above garage floor, with a self-closing door of 0.5 h fire resistance.
+
+  - id: fire.extinguisher.per_floor
+    category: fire
+    value: 1
+    unit: count
+    source: {clause: "13-5.1.3", page: 186, pdf: "KBTPR2002-91-185.pdf p5"}
+    needs_check: true
+    note: At least one per floor at stair landing and at each lift (group) corridor in residential and commercial buildings. Unclear if it binds single houses.
+
+  # ---------------------------------------------------------------- general / misc
+  - id: misc.solar_provision_min
+    category: services
+    value: 5
+    unit: percent
+    source: {clause: "25-1.9.4", page: 273, pdf: "KBTPR2002-91-185.pdf p48"}
+    needs_check: true
+    note: Text says provision for utilization of at least 5% for solar energy is mandatory in all building plans; 5% of what is not stated.
+
+  - id: misc.broadband_wiring_required
+    category: services
+    value: true
+    unit: flag
+    source: {clause: "25-1.9.3", page: 272, pdf: "KBTPR2002-91-185.pdf p48"}
+
+  - id: density.80_sqyd
+    category: density
+    value: 500
+    unit: persons_per_acre
+    plot_band: [80, 80]
+    source: {clause: "20-3.2.1(a)", page: 235, pdf: "KBTPR2002-91-185.pdf p29"}
+    note: Planning density for housing schemes, not a per-plot design check.
+
+  - id: density.81_120
+    category: density
+    value: 400
+    unit: persons_per_acre
+    plot_band: [81, 120]
+    source: {clause: "20-3.2.1(b)", page: 235, pdf: "KBTPR2002-91-185.pdf p29"}
+
+  - id: density.121_240
+    category: density
+    value: 300
+    unit: persons_per_acre
+    plot_band: [121, 240]
+    source: {clause: "20-3.2.1(c)", page: 235, pdf: "KBTPR2002-91-185.pdf p29"}
+
+  - id: density.241_400
+    category: density
+    value: 200
+    unit: persons_per_acre
+    plot_band: [241, 400]
+    source: {clause: "20-3.2.1(d)", page: 235, pdf: "KBTPR2002-91-185.pdf p29"}
+
+  - id: density.401_600
+    category: density
+    value: 150
+    unit: persons_per_acre
+    plot_band: [401, 600]
+    source: {clause: "20-3.2.1(e)", page: 236, pdf: "KBTPR2002-91-185.pdf p30"}
+
+  # ================================================================ ASSUMED (NOT IN THE PDF)
+  # Placeholders so the checker and tests can run. None of these come from KBTPR 2002.
+  # Every one has assumed: true and needs_check: true. Replace with the real SBCA value
+  # as soon as the architect confirms it. Basis is given in each note.
+
+  - id: coverage.footprint_max.200_399
+    category: coverage
+    value: 65
+    unit: percent
+    plot_band: [200, 399]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed. Takes the stricter neighbour (400-499 = 65%; 120-199 = 70%).
+
+  - id: far.max.200_399
+    category: coverage
+    value: 1.75
+    unit: far
+    plot_band: [200, 399]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed. Midpoint between 120-199 (1:2) and 400-499 (1:1.3), rounded to 1:1.75.
+
+  - id: setback.front.200_399
+    category: setbacks
+    value: 5
+    unit: ft
+    plot_band: [200, 399]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed. Midpoint of 120-199 (3 ft) and 400-499 (7 ft).
+
+  - id: setback.side.200_399
+    category: setbacks
+    value: 0
+    unit: ft
+    plot_band: [200, 399]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed. Same as 120-199 (no side COS); 400-499 is the first band with a side COS.
+
+  - id: setback.rear.200_399
+    category: setbacks
+    value: 5
+    unit: ft
+    plot_band: [200, 399]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed. Midpoint of 120-199 (3 ft) and 400-499 (7 ft).
+
+  - id: coverage.footprint_max.500_999
+    category: coverage
+    value: 58
+    unit: percent
+    plot_band: [500, 999]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed. Midpoint of 400-499 (65%) and 1000+ (50%), rounded up.
+
+  - id: far.max.500_999
+    category: coverage
+    value: 1.15
+    unit: far
+    plot_band: [500, 999]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed. Midpoint of 400-499 (1:1.3) and 1000+ (1:1).
+
+  - id: setback.front.500_999
+    category: setbacks
+    value: 11
+    unit: ft
+    plot_band: [500, 999]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed. Midpoint of 400-499 (7 ft) and 1000+ (15 ft).
+
+  - id: setback.side.500_999
+    category: setbacks
+    value: 6
+    unit: ft
+    plot_band: [500, 999]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed. Midpoint of 400-499 (5 ft) and 1000+ (7 ft).
+
+  - id: setback.rear.500_999
+    category: setbacks
+    value: 8.5
+    unit: ft
+    plot_band: [500, 999]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed. Midpoint of 400-499 (7 ft) and 1000+ (10 ft).
+
+  - id: stair.house.min_width
+    category: stairs
+    value: 3
+    unit: ft
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed common practice for a private house stair. 9-8.2 gives 4 ft only for non-bungalow buildings.
+
+  - id: parking.house.min_spaces
+    category: parking
+    value: 1
+    unit: count
+    plot_band: [401, null]
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED (not in KBTPR 2002 PDF)", page: "n/a"}
+    note: Assumed one car space (porch or garage) for houses over 400 sq yd. Plots up to 400 sq yd are exempt under 24-2.8(b).

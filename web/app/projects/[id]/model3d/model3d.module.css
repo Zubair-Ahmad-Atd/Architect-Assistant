@@ -1,0 +1,54 @@
+/* Phase 10B: the 3D panel. */
+.wrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px; border: 1px solid #e4e1db; border-radius: 12px; background: #fff; }
+.seg { display: inline-flex; border: 1px solid #d8d6d2; border-radius: 9px; overflow: hidden; background: #f6f5f2; }
+.seg > button { border: 0; border-right: 1px solid #e4e1db; background: transparent; min-height: 32px; padding: 0 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg > button:last-child { border-right: 0; }
+.seg > button[aria-pressed="true"] { background: #16181b; color: #fff; }
+.seg > button:focus-visible { outline: 3px solid #1d6fc0; outline-offset: -3px; }
+.group { display: flex; gap: 4px; flex-wrap: wrap; }
+.btn { min-height: 32px; padding: 0 10px; border: 1px solid #d8d6d2; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.on { background: #16181b; color: #fff; border-color: #16181b; }
+.check { display: flex; align-items: center; gap: 5px; font-size: 13px; padding: 0 4px; }
+.canvas { position: relative; width: 100%; height: min(74vh, 840px); border: 1px solid #e4e1db; border-radius: 10px; overflow: hidden; touch-action: none; background: #cfe0ee; }
+.canvas:focus-visible { outline: 3px solid #1d6fc0; }
+.walkHint { position: absolute; left: 12px; top: 12px; padding: 6px 10px; border-radius: 8px; background: rgba(22, 24, 27, 0.72); color: #fff; font-size: 12px; pointer-events: none; display: flex; flex-direction: column; gap: 2px; }
+.walkHint b { font-size: 13px; }
+.walkBtns { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
+.walkBtns button { min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.92); font: inherit; font-size: 13px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); }
+.walkBtns button:disabled { opacity: 0.45; cursor: default; }
+.mini { position: absolute; right: 12px; bottom: 12px; width: 190px; height: 190px; background: rgba(255, 255, 255, 0.9); border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); padding: 6px; cursor: crosshair; }
+.mini rect { fill: #f4f1ea; stroke: #2b2e33; stroke-width: 0.35; }
+.mini text { font-size: 1.5px; fill: #3c4047; font-family: Arial, sans-serif; pointer-events: none; }
+.cone { fill: rgba(29, 111, 192, 0.3); }
+.me { fill: #1d6fc0; stroke: #fff; stroke-width: 0.3; }
+.status { margin: 0; font-size: 12px; color: #2f7d32; font-variant-numeric: tabular-nums; }
+.notes { border-radius: 8px; padding: 6px 10px; background: #fff6d6; color: #5c4500; font-size: 12px; }
+.notes p { margin: 2px 0; }
+.help { margin: 0; font-size: 12px; color: #575b62; }
+.empty { border: 1px dashed #d8d6d2; border-radius: 12px; padding: 40px; text-align: center; color: #575b62; background: #f6f5f2; }
+/* Phase 10c: guided tour, more views, one floor at a time */
+.barLabel { font-size: 12px; font-weight: 600; color: #575b62; padding-left: 4px; }
+.tourBtn { min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: linear-gradient(180deg, #e0622f, #c4481b); color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.tourBtn:focus-visible { outline: 3px solid #1d6fc0; outline-offset: 2px; }
+.tourOn { background: #16181b; }
+.floorTag { position: absolute; left: 12px; top: 12px; padding: 6px 12px; border-radius: 8px; background: rgba(22, 24, 27, 0.78); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
+.tourTitle { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 18px; border-radius: 12px; background: rgba(22, 24, 27, 0.78); color: #fff; pointer-events: none; text-align: center; min-width: 220px; }
+.tourTitle span { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #f3b48f; font-weight: 700; }
+.tourTitle b { font-size: 19px; }
+.tourTitle small { font-size: 11px; color: #c9ccd1; }
+.tourBar { position: absolute; left: 12px; right: 214px; bottom: 12px; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 12px; background: rgba(22, 24, 27, 0.82); color: #fff; }
+.tourBar button { min-width: 34px; min-height: 32px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.12); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.tourBar button:hover { background: rgba(255, 255, 255, 0.24); }
+.tourBar .play { background: #e0622f; min-width: 42px; }
+.track { position: relative; flex: 1; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.22); cursor: pointer; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #e0622f; }
+.track i { position: absolute; top: -2px; width: 2px; height: 12px; background: rgba(255, 255, 255, 0.5); }
+.track i.major { background: #fff; width: 3px; top: -4px; height: 16px; }
+.time { font-size: 12px; font-variant-numeric: tabular-nums; color: #dfe2e6; white-space: nowrap; }
+.stops { position: absolute; left: 12px; top: 12px; max-height: calc(100% - 82px); width: 210px; margin: 0; padding: 6px; list-style: none; overflow-y: auto; border-radius: 10px; background: rgba(255, 255, 255, 0.82); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.stops li button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 4px 6px; border-radius: 6px; font: inherit; font-size: 12px; color: #2b2e33; cursor: pointer; }
+.stops li button:hover { background: #f1ede6; }
+.stops li[aria-current="step"] button { background: #16181b; color: #fff; font-weight: 700; }
+.walkBtns select { min-height: 32px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.92); font: inherit; font-size: 13px; padding: 0 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); }
+@media (max-width: 900px) { .stops { display: none; } .tourBar { right: 12px; } }

@@ -1,0 +1,1604 @@
+{
+ "notice": "PRELIMINARY ONLY - NOT FOR CONSTRUCTION. These sizes are a first estimate made by software from gravity loads (1.2 dead + 1.6 live). Earthquake and wind are NOT designed. A licensed structural engineer (PEC registered) must check and design the structure before any construction or SBCA submission.",
+ "inputs": {
+  "floors": [
+   "Ground floor",
+   "First floor",
+   "Second floor"
+  ],
+  "future_floor": true,
+  "bearing_tsf": 1.5,
+  "bearing_source": "typed in the Ground step",
+  "bearing_presumed": false,
+  "allowable_psf": 3000,
+  "water_table_ft": 25,
+  "seismic_zone": "2B",
+  "fc_psi": 3000,
+  "fy_psi": 60000,
+  "footing_depth_ft": 5.0,
+  "services": {
+   "overhead_tank_gal": 600.0,
+   "solar_kw": 0.0,
+   "generator_kva": 0.0,
+   "generator_on_roof": false
+  }
+ },
+ "grid": {
+  "x_lines": [
+   {
+    "label": "1",
+    "at_ft": 0.0,
+    "on_wall": true,
+    "wall_ft": 141.0
+   },
+   {
+    "label": "2",
+    "at_ft": 13.0,
+    "on_wall": true,
+    "wall_ft": 294.0
+   },
+   {
+    "label": "3",
+    "at_ft": 27.0,
+    "on_wall": true,
+    "wall_ft": 306.0
+   },
+   {
+    "label": "4",
+    "at_ft": 40.0,
+    "on_wall": true,
+    "wall_ft": 153.0
+   }
+  ],
+  "y_lines": [
+   {
+    "label": "A",
+    "at_ft": 10.0,
+    "on_wall": true,
+    "wall_ft": 120.0
+   },
+   {
+    "label": "B",
+    "at_ft": 24.0,
+    "on_wall": true,
+    "wall_ft": 347.0
+   },
+   {
+    "label": "C",
+    "at_ft": 36.0,
+    "on_wall": true,
+    "wall_ft": 347.0
+   },
+   {
+    "label": "D",
+    "at_ft": 49.0,
+    "on_wall": true,
+    "wall_ft": 120.0
+   }
+  ],
+  "bays_x_ft": [
+   13.0,
+   14.0,
+   13.0
+  ],
+  "bays_y_ft": [
+   14.0,
+   12.0,
+   13.0
+  ],
+  "columns": [
+   {
+    "id": "A1",
+    "x_ft": 0.0,
+    "y_ft": 10.0,
+    "ix": 0,
+    "iy": 0,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "corner",
+    "inside_rooms": []
+   },
+   {
+    "id": "A2",
+    "x_ft": 13.0,
+    "y_ft": 10.0,
+    "ix": 1,
+    "iy": 0,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "edge",
+    "inside_rooms": []
+   },
+   {
+    "id": "A3",
+    "x_ft": 27.0,
+    "y_ft": 10.0,
+    "ix": 2,
+    "iy": 0,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "edge",
+    "inside_rooms": []
+   },
+   {
+    "id": "A4",
+    "x_ft": 40.0,
+    "y_ft": 10.0,
+    "ix": 3,
+    "iy": 0,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "corner",
+    "inside_rooms": []
+   },
+   {
+    "id": "B1",
+    "x_ft": 0.0,
+    "y_ft": 24.0,
+    "ix": 0,
+    "iy": 1,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "edge",
+    "inside_rooms": []
+   },
+   {
+    "id": "B2",
+    "x_ft": 13.0,
+    "y_ft": 24.0,
+    "ix": 1,
+    "iy": 1,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "interior",
+    "inside_rooms": []
+   },
+   {
+    "id": "B3",
+    "x_ft": 27.0,
+    "y_ft": 24.0,
+    "ix": 2,
+    "iy": 1,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "interior",
+    "inside_rooms": []
+   },
+   {
+    "id": "B4",
+    "x_ft": 40.0,
+    "y_ft": 24.0,
+    "ix": 3,
+    "iy": 1,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "edge",
+    "inside_rooms": []
+   },
+   {
+    "id": "C1",
+    "x_ft": 0.0,
+    "y_ft": 36.0,
+    "ix": 0,
+    "iy": 2,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "edge",
+    "inside_rooms": []
+   },
+   {
+    "id": "C2",
+    "x_ft": 13.0,
+    "y_ft": 36.0,
+    "ix": 1,
+    "iy": 2,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "interior",
+    "inside_rooms": []
+   },
+   {
+    "id": "C3",
+    "x_ft": 27.0,
+    "y_ft": 36.0,
+    "ix": 2,
+    "iy": 2,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "interior",
+    "inside_rooms": []
+   },
+   {
+    "id": "C4",
+    "x_ft": 40.0,
+    "y_ft": 36.0,
+    "ix": 3,
+    "iy": 2,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "edge",
+    "inside_rooms": []
+   },
+   {
+    "id": "D1",
+    "x_ft": 0.0,
+    "y_ft": 49.0,
+    "ix": 0,
+    "iy": 3,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "corner",
+    "inside_rooms": []
+   },
+   {
+    "id": "D2",
+    "x_ft": 13.0,
+    "y_ft": 49.0,
+    "ix": 1,
+    "iy": 3,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "edge",
+    "inside_rooms": []
+   },
+   {
+    "id": "D3",
+    "x_ft": 27.0,
+    "y_ft": 49.0,
+    "ix": 2,
+    "iy": 3,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "edge",
+    "inside_rooms": []
+   },
+   {
+    "id": "D4",
+    "x_ft": 40.0,
+    "y_ft": 49.0,
+    "ix": 3,
+    "iy": 3,
+    "levels": [
+     0,
+     1,
+     2
+    ],
+    "kind": "corner",
+    "inside_rooms": []
+   }
+  ],
+  "levels": [
+   0,
+   1,
+   2
+  ],
+  "core": null
+ },
+ "columns": [
+  {
+   "id": "A1",
+   "x_ft": 0.0,
+   "y_ft": 10.0,
+   "kind": "corner",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 71.3,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 71.3
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 42.6
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 13.9
+    }
+   ],
+   "trib_sqft": {
+    "0": 45.5,
+    "1": 45.5,
+    "2": 45.5
+   },
+   "service_kips": 74.5,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 106.9,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 5.25,
+    "thick_in": 12.0,
+    "area_sqft": 27.56,
+    "service_kips": 74.5,
+    "soil_psf": 2973,
+    "bars": "#5 @ 12 in each way",
+    "steel_sqin": 1.36
+   },
+   "pu_kips_without_later": 42.6,
+   "mark": "C1"
+  },
+  {
+   "id": "A2",
+   "x_ft": 13.0,
+   "y_ft": 10.0,
+   "kind": "edge",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 105.3,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 105.3
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 64.5
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 23.8
+    }
+   ],
+   "trib_sqft": {
+    "0": 94.5,
+    "1": 94.5,
+    "2": 94.5
+   },
+   "service_kips": 104.4,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 131.7,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.25,
+    "thick_in": 15,
+    "area_sqft": 39.06,
+    "service_kips": 104.4,
+    "soil_psf": 2941,
+    "bars": "#5 @ 11.5 in each way",
+    "steel_sqin": 2.03
+   },
+   "pu_kips_without_later": 64.5,
+   "mark": "C1"
+  },
+  {
+   "id": "A3",
+   "x_ft": 27.0,
+   "y_ft": 10.0,
+   "kind": "edge",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 105.3,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 105.3
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 64.5
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 23.8
+    }
+   ],
+   "trib_sqft": {
+    "0": 94.5,
+    "1": 94.5,
+    "2": 94.5
+   },
+   "service_kips": 104.4,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 131.7,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.25,
+    "thick_in": 15,
+    "area_sqft": 39.06,
+    "service_kips": 104.4,
+    "soil_psf": 2941,
+    "bars": "#5 @ 11.5 in each way",
+    "steel_sqin": 2.03
+   },
+   "pu_kips_without_later": 64.5,
+   "mark": "C1"
+  },
+  {
+   "id": "A4",
+   "x_ft": 40.0,
+   "y_ft": 10.0,
+   "kind": "corner",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 71.3,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 71.3
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 42.6
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 13.9
+    }
+   ],
+   "trib_sqft": {
+    "0": 45.5,
+    "1": 45.5,
+    "2": 45.5
+   },
+   "service_kips": 74.5,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 106.9,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 5.25,
+    "thick_in": 12.0,
+    "area_sqft": 27.56,
+    "service_kips": 74.5,
+    "soil_psf": 2973,
+    "bars": "#5 @ 12 in each way",
+    "steel_sqin": 1.36
+   },
+   "pu_kips_without_later": 42.6,
+   "mark": "C1"
+  },
+  {
+   "id": "B1",
+   "x_ft": 0.0,
+   "y_ft": 24.0,
+   "kind": "edge",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 96.9,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 96.9
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 59.2
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 21.6
+    }
+   ],
+   "trib_sqft": {
+    "0": 84.5,
+    "1": 84.5,
+    "2": 84.5
+   },
+   "service_kips": 96.5,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 121.1,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.0,
+    "thick_in": 15,
+    "area_sqft": 36.0,
+    "service_kips": 96.5,
+    "soil_psf": 2950,
+    "bars": "#5 @ 11 in each way",
+    "steel_sqin": 1.94
+   },
+   "pu_kips_without_later": 59.2,
+   "mark": "C1"
+  },
+  {
+   "id": "B2",
+   "x_ft": 13.0,
+   "y_ft": 24.0,
+   "kind": "interior",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 128.2,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 128.2
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 83.5
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 38.8
+    }
+   ],
+   "trib_sqft": {
+    "0": 175.5,
+    "1": 175.5,
+    "2": 175.5
+   },
+   "service_kips": 112.4,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 141.0,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.5,
+    "thick_in": 15,
+    "area_sqft": 42.25,
+    "service_kips": 112.4,
+    "soil_psf": 2926,
+    "bars": "#5 @ 12 in each way",
+    "steel_sqin": 2.11
+   },
+   "pu_kips_without_later": 83.5,
+   "mark": "C1"
+  },
+  {
+   "id": "B3",
+   "x_ft": 27.0,
+   "y_ft": 24.0,
+   "kind": "interior",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 128.2,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 128.2
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 83.5
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 38.8
+    }
+   ],
+   "trib_sqft": {
+    "0": 175.5,
+    "1": 175.5,
+    "2": 175.5
+   },
+   "service_kips": 112.4,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 141.0,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.5,
+    "thick_in": 15,
+    "area_sqft": 42.25,
+    "service_kips": 112.4,
+    "soil_psf": 2926,
+    "bars": "#5 @ 12 in each way",
+    "steel_sqin": 2.11
+   },
+   "pu_kips_without_later": 83.5,
+   "mark": "C1"
+  },
+  {
+   "id": "B4",
+   "x_ft": 40.0,
+   "y_ft": 24.0,
+   "kind": "edge",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 96.9,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 96.9
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 59.2
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 21.6
+    }
+   ],
+   "trib_sqft": {
+    "0": 84.5,
+    "1": 84.5,
+    "2": 84.5
+   },
+   "service_kips": 96.5,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 121.1,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.0,
+    "thick_in": 15,
+    "area_sqft": 36.0,
+    "service_kips": 96.5,
+    "soil_psf": 2950,
+    "bars": "#5 @ 11 in each way",
+    "steel_sqin": 1.94
+   },
+   "pu_kips_without_later": 59.2,
+   "mark": "C1"
+  },
+  {
+   "id": "C1",
+   "x_ft": 0.0,
+   "y_ft": 36.0,
+   "kind": "edge",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 93.1,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 93.1
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 56.9
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 20.7
+    }
+   ],
+   "trib_sqft": {
+    "0": 81.25,
+    "1": 81.25,
+    "2": 81.25
+   },
+   "service_kips": 92.8,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 116.4,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.0,
+    "thick_in": 15,
+    "area_sqft": 36.0,
+    "service_kips": 92.8,
+    "soil_psf": 2835,
+    "bars": "#5 @ 11 in each way",
+    "steel_sqin": 1.94
+   },
+   "pu_kips_without_later": 56.9,
+   "mark": "C1"
+  },
+  {
+   "id": "C2",
+   "x_ft": 13.0,
+   "y_ft": 36.0,
+   "kind": "interior",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 123.4,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 123.4
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 80.4
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 37.4
+    }
+   ],
+   "trib_sqft": {
+    "0": 168.75,
+    "1": 168.75,
+    "2": 168.75
+   },
+   "service_kips": 108.2,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 135.7,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.5,
+    "thick_in": 15,
+    "area_sqft": 42.25,
+    "service_kips": 108.2,
+    "soil_psf": 2817,
+    "bars": "#5 @ 12 in each way",
+    "steel_sqin": 2.11
+   },
+   "pu_kips_without_later": 80.4,
+   "mark": "C1"
+  },
+  {
+   "id": "C3",
+   "x_ft": 27.0,
+   "y_ft": 36.0,
+   "kind": "interior",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 123.4,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 123.4
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 80.4
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 37.4
+    }
+   ],
+   "trib_sqft": {
+    "0": 168.75,
+    "1": 168.75,
+    "2": 168.75
+   },
+   "service_kips": 108.2,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 135.7,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.5,
+    "thick_in": 15,
+    "area_sqft": 42.25,
+    "service_kips": 108.2,
+    "soil_psf": 2817,
+    "bars": "#5 @ 12 in each way",
+    "steel_sqin": 2.11
+   },
+   "pu_kips_without_later": 80.4,
+   "mark": "C1"
+  },
+  {
+   "id": "C4",
+   "x_ft": 40.0,
+   "y_ft": 36.0,
+   "kind": "edge",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 93.1,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 93.1
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 56.9
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 20.7
+    }
+   ],
+   "trib_sqft": {
+    "0": 81.25,
+    "1": 81.25,
+    "2": 81.25
+   },
+   "service_kips": 92.8,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 116.4,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.0,
+    "thick_in": 15,
+    "area_sqft": 36.0,
+    "service_kips": 92.8,
+    "soil_psf": 2835,
+    "bars": "#5 @ 11 in each way",
+    "steel_sqin": 1.94
+   },
+   "pu_kips_without_later": 56.9,
+   "mark": "C1"
+  },
+  {
+   "id": "D1",
+   "x_ft": 0.0,
+   "y_ft": 49.0,
+   "kind": "corner",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 67.5,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 67.5
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 40.3
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 13.1
+    }
+   ],
+   "trib_sqft": {
+    "0": 42.25,
+    "1": 42.25,
+    "2": 42.25
+   },
+   "service_kips": 70.8,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 101.3,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 5.25,
+    "thick_in": 12.0,
+    "area_sqft": 27.56,
+    "service_kips": 70.8,
+    "soil_psf": 2824,
+    "bars": "#5 @ 12 in each way",
+    "steel_sqin": 1.36
+   },
+   "pu_kips_without_later": 40.3,
+   "mark": "C1"
+  },
+  {
+   "id": "D2",
+   "x_ft": 13.0,
+   "y_ft": 49.0,
+   "kind": "edge",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 100.6,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 100.6
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 61.5
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 22.4
+    }
+   ],
+   "trib_sqft": {
+    "0": 87.75,
+    "1": 87.75,
+    "2": 87.75
+   },
+   "service_kips": 100.3,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 125.7,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.25,
+    "thick_in": 15,
+    "area_sqft": 39.06,
+    "service_kips": 100.3,
+    "soil_psf": 2823,
+    "bars": "#5 @ 11.5 in each way",
+    "steel_sqin": 2.03
+   },
+   "pu_kips_without_later": 61.5,
+   "mark": "C1"
+  },
+  {
+   "id": "D3",
+   "x_ft": 27.0,
+   "y_ft": 49.0,
+   "kind": "edge",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 100.6,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 100.6
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 61.5
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 22.4
+    }
+   ],
+   "trib_sqft": {
+    "0": 87.75,
+    "1": 87.75,
+    "2": 87.75
+   },
+   "service_kips": 100.3,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 125.7,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 6.25,
+    "thick_in": 15,
+    "area_sqft": 39.06,
+    "service_kips": 100.3,
+    "soil_psf": 2823,
+    "bars": "#5 @ 11.5 in each way",
+    "steel_sqin": 2.03
+   },
+   "pu_kips_without_later": 61.5,
+   "mark": "C1"
+  },
+  {
+   "id": "D4",
+   "x_ft": 40.0,
+   "y_ft": 49.0,
+   "kind": "corner",
+   "levels": [
+    0,
+    1,
+    2
+   ],
+   "inside_rooms": [],
+   "pu_kips": 67.5,
+   "pu_by_storey": [
+    {
+     "level": 0,
+     "name": "Ground floor",
+     "kips": 67.5
+    },
+    {
+     "level": 1,
+     "name": "First floor",
+     "kips": 40.3
+    },
+    {
+     "level": 2,
+     "name": "Second floor",
+     "kips": 13.1
+    }
+   ],
+   "trib_sqft": {
+    "0": 42.25,
+    "1": 42.25,
+    "2": 42.25
+   },
+   "service_kips": 70.8,
+   "size": {
+    "b_in": 9,
+    "h_in": 12,
+    "capacity_kips": 175.5,
+    "design_kips": 101.3,
+    "bars": "4 #5",
+    "steel_sqin": 1.24,
+    "ok": true
+   },
+   "footing": {
+    "side_ft": 5.25,
+    "thick_in": 12.0,
+    "area_sqft": 27.56,
+    "service_kips": 70.8,
+    "soil_psf": 2824,
+    "bars": "#5 @ 12 in each way",
+    "steel_sqin": 1.36
+   },
+   "pu_kips_without_later": 40.3,
+   "mark": "C1"
+  }
+ ],
+ "column_schedule": [
+  {
+   "mark": "C1",
+   "b_in": 9,
+   "h_in": 12,
+   "bars": "4 #5",
+   "ties": "#3 @ 6 in (by engineer)",
+   "columns": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+   ]
+  }
+ ],
+ "beams": [
+  {
+   "line": "A",
+   "between": "A1-A2",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "1",
+   "between": "A1-B1",
+   "span_ft": 14.0,
+   "width_in": 9.0,
+   "depth_in": 14.0
+  },
+  {
+   "line": "A",
+   "between": "A2-A3",
+   "span_ft": 14.0,
+   "width_in": 9.0,
+   "depth_in": 14.0
+  },
+  {
+   "line": "2",
+   "between": "A2-B2",
+   "span_ft": 14.0,
+   "width_in": 9.0,
+   "depth_in": 14.0
+  },
+  {
+   "line": "A",
+   "between": "A3-A4",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "3",
+   "between": "A3-B3",
+   "span_ft": 14.0,
+   "width_in": 9.0,
+   "depth_in": 14.0
+  },
+  {
+   "line": "4",
+   "between": "A4-B4",
+   "span_ft": 14.0,
+   "width_in": 9.0,
+   "depth_in": 14.0
+  },
+  {
+   "line": "B",
+   "between": "B1-B2",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "1",
+   "between": "B1-C1",
+   "span_ft": 12.0,
+   "width_in": 9.0,
+   "depth_in": 12.0
+  },
+  {
+   "line": "B",
+   "between": "B2-B3",
+   "span_ft": 14.0,
+   "width_in": 9.0,
+   "depth_in": 14.0
+  },
+  {
+   "line": "2",
+   "between": "B2-C2",
+   "span_ft": 12.0,
+   "width_in": 9.0,
+   "depth_in": 12.0
+  },
+  {
+   "line": "B",
+   "between": "B3-B4",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "3",
+   "between": "B3-C3",
+   "span_ft": 12.0,
+   "width_in": 9.0,
+   "depth_in": 12.0
+  },
+  {
+   "line": "4",
+   "between": "B4-C4",
+   "span_ft": 12.0,
+   "width_in": 9.0,
+   "depth_in": 12.0
+  },
+  {
+   "line": "C",
+   "between": "C1-C2",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "1",
+   "between": "C1-D1",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "C",
+   "between": "C2-C3",
+   "span_ft": 14.0,
+   "width_in": 9.0,
+   "depth_in": 14.0
+  },
+  {
+   "line": "2",
+   "between": "C2-D2",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "C",
+   "between": "C3-C4",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "3",
+   "between": "C3-D3",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "4",
+   "between": "C4-D4",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "D",
+   "between": "D1-D2",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  },
+  {
+   "line": "D",
+   "between": "D2-D3",
+   "span_ft": 14.0,
+   "width_in": 9.0,
+   "depth_in": 14.0
+  },
+  {
+   "line": "D",
+   "between": "D3-D4",
+   "span_ft": 13.0,
+   "width_in": 9.0,
+   "depth_in": 13.0
+  }
+ ],
+ "beam_schedule": [
+  {
+   "mark": "B1",
+   "width_in": 9.0,
+   "depth_in": 12.0,
+   "max_span_ft": 12.0,
+   "count": 4,
+   "beams": [
+    "B1-C1",
+    "B2-C2",
+    "B3-C3",
+    "B4-C4"
+   ]
+  },
+  {
+   "mark": "B2",
+   "width_in": 9.0,
+   "depth_in": 13.0,
+   "max_span_ft": 13.0,
+   "count": 12,
+   "beams": [
+    "A1-A2",
+    "A3-A4",
+    "B1-B2",
+    "B3-B4",
+    "C1-C2",
+    "C1-D1",
+    "C2-D2",
+    "C3-C4",
+    "C3-D3",
+    "C4-D4",
+    "D1-D2",
+    "D3-D4"
+   ]
+  },
+  {
+   "mark": "B3",
+   "width_in": 9.0,
+   "depth_in": 14.0,
+   "max_span_ft": 14.0,
+   "count": 8,
+   "beams": [
+    "A1-B1",
+    "A2-A3",
+    "A2-B2",
+    "A3-B3",
+    "A4-B4",
+    "B2-B3",
+    "C2-C3",
+    "D2-D3"
+   ]
+  }
+ ],
+ "slab": {
+  "thick_in": 5.0,
+  "panel": null,
+  "rule": "minimum 5 in"
+ },
+ "loads_per_floor": [
+  {
+   "over_level": 0,
+   "name": "First floor slab",
+   "floor_sqft": 1560.0,
+   "roof_sqft": 0.0,
+   "slab_psf": 62.5,
+   "walls_psf": 52.9,
+   "floor_dead_psf": 140.4,
+   "roof_dead_psf": 102.5,
+   "outside_wall_ft": 158.0,
+   "outside_wall_lb_ft": 950,
+   "parapet_ft": 0.0,
+   "parapet_lb_ft": 165,
+   "solar_psf": 0.0,
+   "live_floor_psf": 40.0,
+   "live_roof_psf": 40.0,
+   "beams_kips": 24.3,
+   "point_loads": [],
+   "factored_kips": 572.0,
+   "storey_name": "Ground floor",
+   "columns": 16,
+   "storey_total_kips": 1572.5
+  },
+  {
+   "over_level": 1,
+   "name": "Second floor slab",
+   "floor_sqft": 1560.0,
+   "roof_sqft": 0.0,
+   "slab_psf": 62.5,
+   "walls_psf": 52.9,
+   "floor_dead_psf": 140.4,
+   "roof_dead_psf": 102.5,
+   "outside_wall_ft": 158.0,
+   "outside_wall_lb_ft": 950,
+   "parapet_ft": 0.0,
+   "parapet_lb_ft": 165,
+   "solar_psf": 0.0,
+   "live_floor_psf": 40.0,
+   "live_roof_psf": 40.0,
+   "beams_kips": 24.3,
+   "point_loads": [],
+   "factored_kips": 572.0,
+   "storey_name": "First floor",
+   "columns": 16,
+   "storey_total_kips": 977.8
+  },
+  {
+   "over_level": 2,
+   "name": "Roof",
+   "floor_sqft": 0.0,
+   "roof_sqft": 1560.0,
+   "slab_psf": 62.5,
+   "walls_psf": 0.0,
+   "floor_dead_psf": 87.5,
+   "roof_dead_psf": 102.5,
+   "outside_wall_ft": 0.0,
+   "outside_wall_lb_ft": 0,
+   "parapet_ft": 158.0,
+   "parapet_lb_ft": 165,
+   "solar_psf": 0.0,
+   "live_floor_psf": 40.0,
+   "live_roof_psf": 40.0,
+   "beams_kips": 24.3,
+   "point_loads": [
+    {
+     "what": "Overhead water tank (full)",
+     "kind": "water",
+     "lb": 6900,
+     "x_ft": 20.0,
+     "y_ft": 30.0
+    }
+   ],
+   "factored_kips": 360.4,
+   "storey_name": "Second floor",
+   "columns": 16,
+   "storey_total_kips": 383.1
+  }
+ ],
+ "foundation": {
+  "type": "isolated",
+  "depth_ft": 5.0,
+  "footing_area_sqft": 579.5,
+  "ground_floor_sqft": 1560.0,
+  "ratio": 0.37
+ },
+ "totals": {
+  "base_kips": 1572.6,
+  "base_kips_without_later": 977.8
+ },
+ "flags": [
+  {
+   "code": "earthquake",
+   "severity": "engineer",
+   "element": "frame",
+   "text": "Earthquake: seismic zone 2B (Building Code of Pakistan, BCP-SP 2007). NOT designed here. The engineer must design the frame, joints and column ties for earthquake (ACI 318-19 chapter 18)."
+  },
+  {
+   "code": "wind",
+   "severity": "engineer",
+   "element": "frame",
+   "text": "Wind: NOT designed here. Karachi is on the coast; the engineer must check wind on the frame, parapets, the water tank stand and solar frames."
+  },
+  {
+   "code": "future_floor",
+   "severity": "info",
+   "element": "Second floor",
+   "text": "A floor to add later (Second floor) is included: every column and footing is sized for it now. Its rooms are assumed to match the floor below."
+  },
+  {
+   "code": "tank_place",
+   "severity": "info",
+   "element": "roof",
+   "text": "The overhead tank is assumed over the stair (or the middle of the roof if there is no stair). Move it in the plan and the engineer checks its stand."
+  }
+ ],
+ "assumptions": [
+  "Loads: 1.2 dead + 1.6 live (ACI 318-19); water in the tank x 1.2. No live load reduction.",
+  "Concrete 150 pcf; floor finish 25 psf; roof treatment 40 psf (assumed).",
+  "Live load 40 psf on floors, 40 psf on the roof (used roof, assumed).",
+  "Walls: outside 9 in brick 100 psf of wall, inside 4.5 in 55 psf (assumed), full room height, no openings taken off; spread over the floor.",
+  "Parapet 3 ft of 4.5 in brick on roof edges; solar 5 psf over 70 sq ft per kW.",
+  "Tank: 10 lb per gallon + 15% for the tank and stand.",
+  "Columns: 1% steel, 0.65 x 0.80 axial capacity, x1.10 / 1.25 / 1.50 for inside / edge / corner columns (bending allowance).",
+  "Beams: depth = span / 12, at least 12 in; slab at least 5 in.",
+  "Footings: square pads, +10% for their own weight and soil; 1 tsf = 2000 psf.",
+  "Earthquake and wind: not designed, flagged for the engineer."
+ ],
+ "computed_at": "2026-12-13T10:00:00+00:00"
+}

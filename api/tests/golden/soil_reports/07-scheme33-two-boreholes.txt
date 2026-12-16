@@ -1,0 +1,5 @@
+Scheme 33, Karachi. Two boreholes.
+BH-1 bearing capacity 1.8 tsf at 5 ft.
+BH-2 bearing capacity 1.4 tsf at 5 ft (softer clay lens).
+We recommend an allowable bearing capacity of 1.4 tsf for design of all footings.
+BH-1 groundwater 4.2 m. BH-2 groundwater 3.8 m.

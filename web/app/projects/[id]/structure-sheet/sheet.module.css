@@ -1,0 +1,29 @@
+.screen { max-width: 1100px; margin: 0 auto; padding: 16px; font-size: 13px; color: #16181b; }
+.noPrint { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.print { min-height: 34px; padding: 0 16px; border: 0; border-radius: 8px; background: #16181b; color: #fff; font: inherit; cursor: pointer; }
+.error { color: #8a1c1c; }
+.sheet { display: flex; flex-direction: column; gap: 18px; }
+.page { background: #fff; border: 1px solid #d8d6d2; border-radius: 6px; padding: 14mm 12mm; display: flex; flex-direction: column; gap: 8px; min-height: 260mm; box-sizing: border-box; }
+.notice { margin: 0; padding: 8px 10px; border: 2px solid #c8371e; border-radius: 6px; background: #fdf4f2; color: #5c1a10; font-size: 12px; line-height: 1.4; }
+.head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #16181b; padding-bottom: 4px; }
+.head h2 { margin: 0; font-size: 18px; }
+.head span { color: #575b62; font-size: 12px; }
+.content { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.content h3 { margin: 8px 0 2px; font-size: 14px; }
+.content p { margin: 0; }
+.foot { border-top: 1px solid #c8371e; padding-top: 4px; color: #8a1c1c; font-size: 11px; }
+.meta, .table, .sign { border-collapse: collapse; width: 100%; font-size: 12px; }
+.meta th, .meta td, .table th, .table td, .sign th, .sign td { border: 1px solid #d8d6d2; padding: 3px 6px; text-align: left; vertical-align: top; }
+.meta th, .table th, .sign th { background: #f6f5f2; font-weight: 600; }
+.sign td { height: 26px; }
+.tall { height: 70px !important; }
+.small { color: #575b62; font-size: 11.5px; }
+.list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+@media print {
+  .noPrint { display: none; }
+  .screen { padding: 0; max-width: none; }
+  .sheet { gap: 0; }
+  .page { border: 0; border-radius: 0; padding: 0; min-height: auto; break-after: page; }
+  .page:last-child { break-after: auto; }
+}
+@page { size: A4; margin: 12mm; }

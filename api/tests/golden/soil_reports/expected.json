@@ -1,0 +1,13 @@
+{
+  "_how": "My hand reading of each report. Bearing in tsf (1 tsf = 95.76 kPa), water table in ft (1 m = 3.28084 ft). Where a report gives a range or several values, the recommended or lower one.",
+  "01-dha-phase6-tsf.txt": {"bearing_tsf": 1.5, "water_table_ft": 12, "water_table_not_found": false},
+  "02-gulshan-kpa.txt": {"bearing_tsf": 1.566, "water_table_ft": 11.48, "water_table_not_found": false},
+  "03-north-nazimabad-knm2.txt": {"bearing_tsf": 1.253, "water_table_ft": null, "water_table_not_found": true},
+  "04-korangi-tm2.txt": {"bearing_tsf": 1.536, "water_table_ft": 6.89, "water_table_not_found": false},
+  "05-pechs-kgcm2.txt": {"bearing_tsf": 1.024, "water_table_ft": 8, "water_table_not_found": false},
+  "06-bahria-psf.txt": {"bearing_tsf": 1.25, "water_table_ft": 20, "water_table_not_found": false},
+  "07-scheme33-two-boreholes.txt": {"bearing_tsf": 1.4, "water_table_ft": 12.47, "water_table_not_found": false},
+  "08-malir-range.txt": {"bearing_tsf": 1.2, "water_table_ft": 15, "water_table_not_found": false},
+  "09-clifton-qall.txt": {"bearing_tsf": 1.75, "water_table_ft": 19.69, "water_table_not_found": false},
+  "10-defence-view-shallow.txt": {"bearing_tsf": 0.8, "water_table_ft": 4, "water_table_not_found": false}
+}

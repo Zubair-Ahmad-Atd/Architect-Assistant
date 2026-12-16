@@ -1,0 +1,31 @@
+# Extra site rules used by Phase 4 (ground and buildable envelope).
+#
+# Kept in its own file so karachi_sbca.yaml (read from KBTPR 2002) stays exactly as the
+# book says. Same fields as the main pack. Everything here is ASSUMED or from another code,
+# so it all has needs_check: true until the architect / engineer confirms it.
+
+pack: karachi_site_extras
+version: 1
+extends: karachi_sbca
+
+rules:
+  - id: setback.nala.extra
+    category: setbacks
+    value: 5
+    unit: ft
+    assumed: true
+    needs_check: true
+    source: {clause: "ASSUMED", page: "n/a", pdf: "n/a"}
+    note: >
+      Extra setback added on any side that faces a nala (open storm drain), on top of the normal
+      setback for that side. KBTPR 2002 as read has no number for this; KMC / SBCA set it case by
+      case (and sometimes ban building near a nala). 5 ft is a placeholder. Get the real figure
+      from the architect or the society.
+
+seismic_zones:
+  # Building Code of Pakistan, Seismic Provisions 2007 (zone map). Engineers must confirm
+  # against the current code before any design.
+  source: "Building Code of Pakistan - Seismic Provisions 2007, zone map"
+  needs_check: true
+  cities:
+    karachi: "2B"

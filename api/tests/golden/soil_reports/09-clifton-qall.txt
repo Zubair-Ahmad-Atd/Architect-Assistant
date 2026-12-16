@@ -1,0 +1,4 @@
+Clifton Block 5. Laboratory and field testing summary.
+Soil: medium dense calcareous sand over limestone.
+q all = 1.75 tsf at 6 ft depth.
+G.W.T at 6.0 m below EGL.

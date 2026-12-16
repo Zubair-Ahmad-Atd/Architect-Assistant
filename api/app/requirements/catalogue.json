@@ -1,0 +1,3466 @@
+{
+ "version": 1,
+ "note": "Room sizes, live loads and people per sq ft are typical starting values (ASCE 7-22 Table 4.3-1, IBC 2021 Table 1004.5). An architect and a structural engineer must confirm them.",
+ "circulation_factor": 1.2,
+ "uses": [
+  {
+   "key": "parking",
+   "name": "Parking",
+   "icon": "🚗",
+   "live_load_psf": 50,
+   "sqft_per_person": 200,
+   "synonyms": [
+    "parking",
+    "car parking",
+    "garage",
+    "car porch",
+    "gari",
+    "gaari"
+   ],
+   "spaces": [
+    {
+     "key": "car_bay",
+     "name": "Car bays (with driving aisle)",
+     "area_sqft": 300,
+     "count": 10,
+     "on": true,
+     "unit": "car",
+     "synonyms": [
+      "car",
+      "cars",
+      "car bay",
+      "gari",
+      "gariyan"
+     ]
+    },
+    {
+     "key": "bike_bay",
+     "name": "Motorbike bays",
+     "area_sqft": 25,
+     "count": 10,
+     "on": false,
+     "unit": "bike",
+     "synonyms": [
+      "bike",
+      "bikes",
+      "motorbike",
+      "motorcycle"
+     ]
+    },
+    {
+     "key": "ramp",
+     "name": "Ramp to basement or upper deck",
+     "area_sqft": 600,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "ramp"
+     ]
+    },
+    {
+     "key": "guard_room",
+     "name": "Guard room",
+     "area_sqft": 60,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "guard",
+      "chowkidar",
+      "security"
+     ]
+    },
+    {
+     "key": "driver_room",
+     "name": "Drivers' waiting room",
+     "area_sqft": 100,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "driver",
+      "drivers"
+     ]
+    },
+    {
+     "key": "lift_lobby",
+     "name": "Lift lobby",
+     "area_sqft": 120,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "lift",
+      "elevator",
+      "lobby"
+     ]
+    },
+    {
+     "key": "stairs",
+     "name": "Staircase",
+     "area_sqft": 150,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "stair",
+      "stairs",
+      "seerhi",
+      "seerhiyan"
+     ]
+    },
+    {
+     "key": "generator_room",
+     "name": "Generator room",
+     "area_sqft": 150,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "generator",
+      "genset"
+     ]
+    },
+    {
+     "key": "pump_room",
+     "name": "Water pump and tank room",
+     "area_sqft": 120,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "pump",
+      "tank",
+      "underground tank"
+     ]
+    },
+    {
+     "key": "electric_room",
+     "name": "Electric meter room",
+     "area_sqft": 80,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "meter",
+      "electric",
+      "dB room",
+      "electric room"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Store",
+     "area_sqft": 80,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store",
+      "storage"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "car",
+     "name": "Cars",
+     "weight_kg": 1500,
+     "power_kw": 0,
+     "count": 10,
+     "synonyms": [
+      "car",
+      "cars",
+      "gari"
+     ]
+    },
+    {
+     "key": "motorbike",
+     "name": "Motorbikes",
+     "weight_kg": 150,
+     "power_kw": 0,
+     "count": 10,
+     "synonyms": [
+      "bike",
+      "motorbike"
+     ]
+    },
+    {
+     "key": "generator_100kva",
+     "name": "Diesel generator 100 kVA",
+     "weight_kg": 2000,
+     "power_kw": 0,
+     "count": 1,
+     "synonyms": [
+      "generator",
+      "genset"
+     ]
+    },
+    {
+     "key": "ev_charger",
+     "name": "EV charger",
+     "weight_kg": 40,
+     "power_kw": 7.4,
+     "count": 1,
+     "synonyms": [
+      "ev",
+      "charger"
+     ]
+    },
+    {
+     "key": "water_pump",
+     "name": "Water pump",
+     "weight_kg": 40,
+     "power_kw": 1.5,
+     "count": 1,
+     "synonyms": [
+      "pump",
+      "motor"
+     ]
+    },
+    {
+     "key": "exhaust_fan",
+     "name": "Exhaust fan",
+     "weight_kg": 30,
+     "power_kw": 0.75,
+     "count": 2,
+     "synonyms": [
+      "exhaust"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "house",
+   "name": "Residential (family home)",
+   "icon": "🏠",
+   "live_load_psf": 40,
+   "sqft_per_person": 200,
+   "synonyms": [
+    "residential",
+    "residence",
+    "house",
+    "home",
+    "family",
+    "ghar",
+    "rehaish",
+    "makan",
+    "portion"
+   ],
+   "spaces": [
+    {
+     "key": "master_bed",
+     "name": "Master bedroom with bath",
+     "area_sqft": 260,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "master bedroom",
+      "master"
+     ]
+    },
+    {
+     "key": "bedroom",
+     "name": "Bedroom with bath",
+     "area_sqft": 200,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "bedroom",
+      "bedrooms",
+      "kamra",
+      "kamre",
+      "room"
+     ]
+    },
+    {
+     "key": "drawing",
+     "name": "Drawing room (guests)",
+     "area_sqft": 220,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "drawing",
+      "drawing room",
+      "guest room",
+      "baithak"
+     ]
+    },
+    {
+     "key": "lounge",
+     "name": "Lounge / TV room",
+     "area_sqft": 240,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "lounge",
+      "tv lounge",
+      "tv room",
+      "family room"
+     ]
+    },
+    {
+     "key": "dining",
+     "name": "Dining",
+     "area_sqft": 150,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "dining"
+     ]
+    },
+    {
+     "key": "kitchen",
+     "name": "Kitchen",
+     "area_sqft": 120,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "kitchen",
+      "bawarchi khana"
+     ]
+    },
+    {
+     "key": "dirty_kitchen",
+     "name": "Dirty kitchen",
+     "area_sqft": 60,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "dirty kitchen"
+     ]
+    },
+    {
+     "key": "powder_room",
+     "name": "Guest toilet",
+     "area_sqft": 35,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "toilet",
+      "washroom",
+      "powder room"
+     ]
+    },
+    {
+     "key": "servant_room",
+     "name": "Servant room with bath",
+     "area_sqft": 100,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "servant",
+      "maid",
+      "naukar"
+     ]
+    },
+    {
+     "key": "prayer_room",
+     "name": "Prayer room",
+     "area_sqft": 70,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "prayer",
+      "namaz",
+      "prayer room"
+     ]
+    },
+    {
+     "key": "study",
+     "name": "Study",
+     "area_sqft": 100,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "study",
+      "library"
+     ]
+    },
+    {
+     "key": "laundry",
+     "name": "Laundry",
+     "area_sqft": 50,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "laundry",
+      "washing area"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Store",
+     "area_sqft": 50,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store",
+      "storage"
+     ]
+    },
+    {
+     "key": "stairs",
+     "name": "Staircase",
+     "area_sqft": 120,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "stair",
+      "stairs",
+      "seerhi"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "washing_machine",
+     "name": "Washing machine",
+     "weight_kg": 70,
+     "power_kw": 2.0,
+     "count": 1,
+     "synonyms": [
+      "washing machine"
+     ]
+    },
+    {
+     "key": "deep_freezer",
+     "name": "Deep freezer",
+     "weight_kg": 90,
+     "power_kw": 0.3,
+     "count": 1,
+     "synonyms": [
+      "freezer",
+      "deep freezer"
+     ]
+    },
+    {
+     "key": "geyser",
+     "name": "Water heater (geyser, full)",
+     "weight_kg": 150,
+     "power_kw": 0,
+     "count": 1,
+     "synonyms": [
+      "geyser",
+      "water heater"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "apartments",
+   "name": "Apartments / flats",
+   "icon": "🏢",
+   "live_load_psf": 40,
+   "sqft_per_person": 200,
+   "synonyms": [
+    "apartment",
+    "apartments",
+    "flat",
+    "flats",
+    "residential flats"
+   ],
+   "spaces": [
+    {
+     "key": "flat_studio",
+     "name": "Studio flat",
+     "area_sqft": 450,
+     "count": 0,
+     "on": false,
+     "unit": "flat",
+     "synonyms": [
+      "studio"
+     ]
+    },
+    {
+     "key": "flat_1bed",
+     "name": "1-bed flat",
+     "area_sqft": 650,
+     "count": 0,
+     "on": false,
+     "unit": "flat",
+     "synonyms": [
+      "1 bed",
+      "1 bedroom",
+      "one bed"
+     ]
+    },
+    {
+     "key": "flat_2bed",
+     "name": "2-bed flat",
+     "area_sqft": 950,
+     "count": 2,
+     "on": true,
+     "unit": "flat",
+     "synonyms": [
+      "2 bed",
+      "2 bedroom",
+      "two bed",
+      "flat",
+      "flats"
+     ]
+    },
+    {
+     "key": "flat_3bed",
+     "name": "3-bed flat",
+     "area_sqft": 1300,
+     "count": 0,
+     "on": false,
+     "unit": "flat",
+     "synonyms": [
+      "3 bed",
+      "3 bedroom",
+      "three bed"
+     ]
+    },
+    {
+     "key": "lift_lobby",
+     "name": "Lift lobby",
+     "area_sqft": 120,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "lift",
+      "elevator",
+      "lobby"
+     ]
+    },
+    {
+     "key": "stairs",
+     "name": "Staircase",
+     "area_sqft": 150,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "stair",
+      "stairs"
+     ]
+    },
+    {
+     "key": "corridor",
+     "name": "Corridor",
+     "area_sqft": 200,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "corridor",
+      "passage"
+     ]
+    },
+    {
+     "key": "meter_room",
+     "name": "Meter / shaft room",
+     "area_sqft": 40,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "meter",
+      "shaft"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Common store",
+     "area_sqft": 60,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "washing_machine",
+     "name": "Washing machine",
+     "weight_kg": 70,
+     "power_kw": 2.0,
+     "count": 2,
+     "synonyms": [
+      "washing machine"
+     ]
+    },
+    {
+     "key": "geyser",
+     "name": "Water heater (geyser, full)",
+     "weight_kg": 150,
+     "power_kw": 0,
+     "count": 2,
+     "synonyms": [
+      "geyser"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "software_house",
+   "name": "Software house / IT office",
+   "icon": "💻",
+   "live_load_psf": 50,
+   "sqft_per_person": 60,
+   "synonyms": [
+    "software house",
+    "software",
+    "it office",
+    "it company",
+    "tech office",
+    "call center",
+    "call centre",
+    "coworking"
+   ],
+   "spaces": [
+    {
+     "key": "workstations",
+     "name": "Open work area (desks)",
+     "area_sqft": 50,
+     "count": 20,
+     "on": true,
+     "unit": "seat",
+     "synonyms": [
+      "workstation",
+      "workstations",
+      "desk",
+      "desks",
+      "seat",
+      "seats",
+      "developer",
+      "developers"
+     ]
+    },
+    {
+     "key": "lead_room",
+     "name": "Team lead room",
+     "area_sqft": 120,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "lead",
+      "team lead",
+      "lead room"
+     ]
+    },
+    {
+     "key": "cabin",
+     "name": "Manager cabin",
+     "area_sqft": 100,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "cabin",
+      "cabins",
+      "manager"
+     ]
+    },
+    {
+     "key": "ceo_office",
+     "name": "CEO office with sitting",
+     "area_sqft": 250,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "ceo",
+      "director",
+      "boss",
+      "md office"
+     ]
+    },
+    {
+     "key": "meeting_room",
+     "name": "Meeting room (6-8 people)",
+     "area_sqft": 180,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "meeting",
+      "meeting room"
+     ]
+    },
+    {
+     "key": "conference_room",
+     "name": "Conference / board room (12-16 people)",
+     "area_sqft": 350,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "conference",
+      "board room",
+      "boardroom"
+     ]
+    },
+    {
+     "key": "server_room",
+     "name": "Server room",
+     "area_sqft": 120,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "server",
+      "server room",
+      "data room",
+      "rack"
+     ]
+    },
+    {
+     "key": "reception",
+     "name": "Reception and waiting",
+     "area_sqft": 200,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "reception",
+      "waiting",
+      "front desk"
+     ]
+    },
+    {
+     "key": "pantry",
+     "name": "Pantry / kitchenette",
+     "area_sqft": 100,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "pantry",
+      "kitchenette",
+      "kitchen",
+      "chai"
+     ]
+    },
+    {
+     "key": "cafeteria",
+     "name": "Cafeteria / break area",
+     "area_sqft": 300,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "cafeteria",
+      "canteen",
+      "break room",
+      "game room",
+      "break area"
+     ]
+    },
+    {
+     "key": "phone_booth",
+     "name": "Phone / focus booth",
+     "area_sqft": 25,
+     "count": 2,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "booth",
+      "phone booth",
+      "call booth"
+     ]
+    },
+    {
+     "key": "qa_lab",
+     "name": "QA / device testing lab",
+     "area_sqft": 150,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "qa",
+      "testing lab",
+      "device lab"
+     ]
+    },
+    {
+     "key": "hr_room",
+     "name": "HR / admin room",
+     "area_sqft": 120,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "hr",
+      "admin"
+     ]
+    },
+    {
+     "key": "prayer_room",
+     "name": "Prayer room",
+     "area_sqft": 120,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "prayer",
+      "namaz"
+     ]
+    },
+    {
+     "key": "washrooms",
+     "name": "Washrooms (men and women)",
+     "area_sqft": 60,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "washroom",
+      "washrooms",
+      "toilet",
+      "toilets"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Store / IT store",
+     "area_sqft": 60,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "workstation_pc",
+     "name": "Desktop PC with 2 screens",
+     "weight_kg": 15,
+     "power_kw": 0.35,
+     "count": 20,
+     "synonyms": [
+      "pc",
+      "computer",
+      "computers",
+      "desktop"
+     ]
+    },
+    {
+     "key": "server_rack",
+     "name": "Server rack (42U, loaded)",
+     "weight_kg": 900,
+     "power_kw": 5,
+     "count": 1,
+     "synonyms": [
+      "server rack",
+      "rack",
+      "servers"
+     ]
+    },
+    {
+     "key": "network_rack",
+     "name": "Network rack",
+     "weight_kg": 120,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "network",
+      "switch"
+     ]
+    },
+    {
+     "key": "ups",
+     "name": "UPS with battery cabinet (10 kVA)",
+     "weight_kg": 350,
+     "power_kw": 1,
+     "count": 1,
+     "synonyms": [
+      "ups",
+      "battery",
+      "batteries"
+     ]
+    },
+    {
+     "key": "printer",
+     "name": "Office printer / copier",
+     "weight_kg": 60,
+     "power_kw": 1.2,
+     "count": 1,
+     "synonyms": [
+      "printer",
+      "copier",
+      "photocopy"
+     ]
+    },
+    {
+     "key": "coffee_machine",
+     "name": "Coffee machine",
+     "weight_kg": 25,
+     "power_kw": 1.5,
+     "count": 1,
+     "synonyms": [
+      "coffee"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "office",
+   "name": "Corporate office",
+   "icon": "🗂️",
+   "live_load_psf": 50,
+   "sqft_per_person": 100,
+   "synonyms": [
+    "office",
+    "offices",
+    "corporate",
+    "head office",
+    "daftar",
+    "firm",
+    "consultancy"
+   ],
+   "spaces": [
+    {
+     "key": "workstations",
+     "name": "Open work area (desks)",
+     "area_sqft": 50,
+     "count": 12,
+     "on": true,
+     "unit": "seat",
+     "synonyms": [
+      "desk",
+      "desks",
+      "workstation",
+      "seat",
+      "seats",
+      "staff"
+     ]
+    },
+    {
+     "key": "cabin",
+     "name": "Manager cabin",
+     "area_sqft": 100,
+     "count": 3,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "cabin",
+      "cabins",
+      "manager"
+     ]
+    },
+    {
+     "key": "director_office",
+     "name": "Director / CEO office",
+     "area_sqft": 250,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "director",
+      "ceo",
+      "md"
+     ]
+    },
+    {
+     "key": "meeting_room",
+     "name": "Meeting room",
+     "area_sqft": 180,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "meeting"
+     ]
+    },
+    {
+     "key": "conference_room",
+     "name": "Conference / board room",
+     "area_sqft": 350,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "conference",
+      "board room"
+     ]
+    },
+    {
+     "key": "reception",
+     "name": "Reception and waiting",
+     "area_sqft": 200,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "reception",
+      "waiting"
+     ]
+    },
+    {
+     "key": "accounts",
+     "name": "Accounts room",
+     "area_sqft": 150,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "accounts",
+      "finance",
+      "cashier"
+     ]
+    },
+    {
+     "key": "record_room",
+     "name": "Record / file room",
+     "area_sqft": 100,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "record",
+      "file room",
+      "archive"
+     ]
+    },
+    {
+     "key": "pantry",
+     "name": "Pantry",
+     "area_sqft": 80,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "pantry",
+      "kitchenette",
+      "kitchen"
+     ]
+    },
+    {
+     "key": "prayer_room",
+     "name": "Prayer room",
+     "area_sqft": 100,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "prayer",
+      "namaz"
+     ]
+    },
+    {
+     "key": "washrooms",
+     "name": "Washrooms (men and women)",
+     "area_sqft": 60,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "washroom",
+      "toilet"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Store",
+     "area_sqft": 60,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "workstation_pc",
+     "name": "Desktop PC",
+     "weight_kg": 12,
+     "power_kw": 0.25,
+     "count": 12,
+     "synonyms": [
+      "pc",
+      "computer"
+     ]
+    },
+    {
+     "key": "printer",
+     "name": "Office printer / copier",
+     "weight_kg": 60,
+     "power_kw": 1.2,
+     "count": 1,
+     "synonyms": [
+      "printer",
+      "copier"
+     ]
+    },
+    {
+     "key": "compactor",
+     "name": "Mobile file compactor (loaded)",
+     "weight_kg": 1200,
+     "power_kw": 0,
+     "count": 0,
+     "synonyms": [
+      "compactor",
+      "file racks"
+     ]
+    },
+    {
+     "key": "safe",
+     "name": "Cash safe",
+     "weight_kg": 400,
+     "power_kw": 0,
+     "count": 0,
+     "synonyms": [
+      "safe",
+      "locker",
+      "tijori"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "clinic",
+   "name": "Clinic / medical centre",
+   "icon": "🩺",
+   "live_load_psf": 60,
+   "sqft_per_person": 100,
+   "synonyms": [
+    "clinic",
+    "clinics",
+    "medical",
+    "medical centre",
+    "medical center",
+    "hospital",
+    "dispensary",
+    "dental",
+    "lab",
+    "laboratory",
+    "dawakhana"
+   ],
+   "spaces": [
+    {
+     "key": "reception",
+     "name": "Reception and waiting",
+     "area_sqft": 250,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "reception",
+      "waiting"
+     ]
+    },
+    {
+     "key": "consultation",
+     "name": "Doctor's consultation room",
+     "area_sqft": 140,
+     "count": 3,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "consultation",
+      "doctor",
+      "doctors",
+      "opd",
+      "checkup"
+     ]
+    },
+    {
+     "key": "exam_room",
+     "name": "Examination room",
+     "area_sqft": 100,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "examination",
+      "exam"
+     ]
+    },
+    {
+     "key": "procedure_room",
+     "name": "Minor procedure / dressing room",
+     "area_sqft": 160,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "procedure",
+      "dressing",
+      "minor ot"
+     ]
+    },
+    {
+     "key": "sample_room",
+     "name": "Lab sample collection",
+     "area_sqft": 80,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "sample",
+      "collection",
+      "blood"
+     ]
+    },
+    {
+     "key": "lab",
+     "name": "Laboratory",
+     "area_sqft": 250,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "lab",
+      "laboratory"
+     ]
+    },
+    {
+     "key": "pharmacy",
+     "name": "Pharmacy",
+     "area_sqft": 150,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "pharmacy",
+      "medical store",
+      "chemist"
+     ]
+    },
+    {
+     "key": "xray",
+     "name": "X-ray room (lead lined)",
+     "area_sqft": 200,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "x-ray",
+      "xray",
+      "radiology"
+     ]
+    },
+    {
+     "key": "ultrasound",
+     "name": "Ultrasound room",
+     "area_sqft": 120,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "ultrasound"
+     ]
+    },
+    {
+     "key": "dental",
+     "name": "Dental chair room",
+     "area_sqft": 140,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "dental",
+      "dentist"
+     ]
+    },
+    {
+     "key": "nurse_station",
+     "name": "Nurse station",
+     "area_sqft": 80,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "nurse",
+      "nursing"
+     ]
+    },
+    {
+     "key": "observation",
+     "name": "Observation beds",
+     "area_sqft": 80,
+     "count": 0,
+     "on": false,
+     "unit": "bed",
+     "synonyms": [
+      "bed",
+      "beds",
+      "ward",
+      "observation"
+     ]
+    },
+    {
+     "key": "staff_room",
+     "name": "Staff room",
+     "area_sqft": 120,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "staff"
+     ]
+    },
+    {
+     "key": "washrooms",
+     "name": "Washrooms (patients and staff)",
+     "area_sqft": 50,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "washroom",
+      "toilet"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Medical store",
+     "area_sqft": 60,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "xray_machine",
+     "name": "X-ray machine",
+     "weight_kg": 700,
+     "power_kw": 30,
+     "count": 0,
+     "synonyms": [
+      "x-ray",
+      "xray"
+     ]
+    },
+    {
+     "key": "ultrasound_machine",
+     "name": "Ultrasound machine",
+     "weight_kg": 120,
+     "power_kw": 1,
+     "count": 0,
+     "synonyms": [
+      "ultrasound"
+     ]
+    },
+    {
+     "key": "dental_chair",
+     "name": "Dental chair unit",
+     "weight_kg": 200,
+     "power_kw": 1.5,
+     "count": 0,
+     "synonyms": [
+      "dental chair"
+     ]
+    },
+    {
+     "key": "autoclave",
+     "name": "Autoclave",
+     "weight_kg": 80,
+     "power_kw": 3,
+     "count": 1,
+     "synonyms": [
+      "autoclave",
+      "steriliser",
+      "sterilizer"
+     ]
+    },
+    {
+     "key": "lab_analyser",
+     "name": "Lab analyser",
+     "weight_kg": 150,
+     "power_kw": 1.5,
+     "count": 0,
+     "synonyms": [
+      "analyser",
+      "analyzer"
+     ]
+    },
+    {
+     "key": "medical_fridge",
+     "name": "Medicine fridge",
+     "weight_kg": 100,
+     "power_kw": 0.3,
+     "count": 1,
+     "synonyms": [
+      "medicine fridge",
+      "vaccine"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "retail",
+   "name": "Shops / retail",
+   "icon": "🛍️",
+   "live_load_psf": 100,
+   "sqft_per_person": 60,
+   "synonyms": [
+    "shop",
+    "shops",
+    "retail",
+    "showroom",
+    "store front",
+    "mart",
+    "market",
+    "dukaan",
+    "dukan",
+    "dukane",
+    "commercial",
+    "mall",
+    "supermarket",
+    "superstore"
+   ],
+   "spaces": [
+    {
+     "key": "shop",
+     "name": "Shop unit",
+     "area_sqft": 250,
+     "count": 4,
+     "on": true,
+     "unit": "shop",
+     "synonyms": [
+      "shop",
+      "shops",
+      "dukaan",
+      "dukan",
+      "unit"
+     ]
+    },
+    {
+     "key": "showroom",
+     "name": "Showroom",
+     "area_sqft": 800,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "showroom"
+     ]
+    },
+    {
+     "key": "supermarket",
+     "name": "Supermarket floor",
+     "area_sqft": 2000,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "supermarket",
+      "mart",
+      "superstore"
+     ]
+    },
+    {
+     "key": "corridor",
+     "name": "Shopping corridor",
+     "area_sqft": 400,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "corridor",
+      "passage"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Back store",
+     "area_sqft": 150,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store",
+      "godown"
+     ]
+    },
+    {
+     "key": "atm",
+     "name": "ATM booth",
+     "area_sqft": 40,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "atm"
+     ]
+    },
+    {
+     "key": "washrooms",
+     "name": "Washrooms",
+     "area_sqft": 50,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "washroom",
+      "toilet"
+     ]
+    },
+    {
+     "key": "stairs",
+     "name": "Staircase",
+     "area_sqft": 150,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "stair"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "display_chiller",
+     "name": "Display chiller",
+     "weight_kg": 250,
+     "power_kw": 1,
+     "count": 0,
+     "synonyms": [
+      "chiller",
+      "display fridge"
+     ]
+    },
+    {
+     "key": "shelving",
+     "name": "Loaded shelving (per bay)",
+     "weight_kg": 300,
+     "power_kw": 0,
+     "count": 0,
+     "synonyms": [
+      "rack",
+      "racks",
+      "shelves",
+      "shelving"
+     ]
+    },
+    {
+     "key": "pos",
+     "name": "Cash counter (POS)",
+     "weight_kg": 30,
+     "power_kw": 0.2,
+     "count": 2,
+     "synonyms": [
+      "cash counter",
+      "pos",
+      "counter"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "restaurant",
+   "name": "Restaurant / café",
+   "icon": "🍽️",
+   "live_load_psf": 100,
+   "sqft_per_person": 15,
+   "synonyms": [
+    "restaurant",
+    "cafe",
+    "café",
+    "food",
+    "dhaba",
+    "hotel khana",
+    "eatery",
+    "bakery",
+    "food court"
+   ],
+   "spaces": [
+    {
+     "key": "dining_seats",
+     "name": "Dining hall",
+     "area_sqft": 15,
+     "count": 60,
+     "on": true,
+     "unit": "seat",
+     "synonyms": [
+      "dining",
+      "seats",
+      "covers",
+      "hall"
+     ]
+    },
+    {
+     "key": "family_hall",
+     "name": "Family hall",
+     "area_sqft": 15,
+     "count": 0,
+     "on": false,
+     "unit": "seat",
+     "synonyms": [
+      "family hall",
+      "family"
+     ]
+    },
+    {
+     "key": "kitchen",
+     "name": "Main kitchen",
+     "area_sqft": 400,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "kitchen"
+     ]
+    },
+    {
+     "key": "cold_store",
+     "name": "Cold store / walk-in chiller",
+     "area_sqft": 80,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "cold store",
+      "chiller",
+      "freezer"
+     ]
+    },
+    {
+     "key": "dry_store",
+     "name": "Dry store",
+     "area_sqft": 100,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "dry store",
+      "store"
+     ]
+    },
+    {
+     "key": "cash_counter",
+     "name": "Cash counter and waiting",
+     "area_sqft": 100,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "cash",
+      "counter",
+      "takeaway"
+     ]
+    },
+    {
+     "key": "staff_changing",
+     "name": "Staff changing room",
+     "area_sqft": 80,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "staff",
+      "changing"
+     ]
+    },
+    {
+     "key": "washrooms",
+     "name": "Washrooms",
+     "area_sqft": 60,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "washroom",
+      "toilet"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "cooking_range",
+     "name": "Commercial cooking range",
+     "weight_kg": 300,
+     "power_kw": 0,
+     "count": 2,
+     "synonyms": [
+      "range",
+      "stove",
+      "burner"
+     ]
+    },
+    {
+     "key": "tandoor",
+     "name": "Tandoor",
+     "weight_kg": 500,
+     "power_kw": 0,
+     "count": 0,
+     "synonyms": [
+      "tandoor"
+     ]
+    },
+    {
+     "key": "walk_in_chiller",
+     "name": "Walk-in chiller",
+     "weight_kg": 900,
+     "power_kw": 3,
+     "count": 0,
+     "synonyms": [
+      "walk-in",
+      "chiller"
+     ]
+    },
+    {
+     "key": "fryer",
+     "name": "Deep fryer",
+     "weight_kg": 60,
+     "power_kw": 6,
+     "count": 1,
+     "synonyms": [
+      "fryer"
+     ]
+    },
+    {
+     "key": "dishwasher",
+     "name": "Commercial dishwasher",
+     "weight_kg": 120,
+     "power_kw": 6,
+     "count": 0,
+     "synonyms": [
+      "dishwasher"
+     ]
+    },
+    {
+     "key": "exhaust_hood",
+     "name": "Kitchen exhaust hood",
+     "weight_kg": 150,
+     "power_kw": 1.5,
+     "count": 1,
+     "synonyms": [
+      "hood",
+      "exhaust"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "school",
+   "name": "School / academy",
+   "icon": "🎓",
+   "live_load_psf": 60,
+   "sqft_per_person": 20,
+   "synonyms": [
+    "school",
+    "academy",
+    "tuition",
+    "college",
+    "institute",
+    "madrasa",
+    "madrassa",
+    "coaching",
+    "training"
+   ],
+   "spaces": [
+    {
+     "key": "classroom",
+     "name": "Classroom (30 students)",
+     "area_sqft": 600,
+     "count": 4,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "class",
+      "classroom",
+      "classrooms"
+     ]
+    },
+    {
+     "key": "principal",
+     "name": "Principal office",
+     "area_sqft": 180,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "principal",
+      "head"
+     ]
+    },
+    {
+     "key": "staff_room",
+     "name": "Staff room",
+     "area_sqft": 250,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "staff",
+      "teachers"
+     ]
+    },
+    {
+     "key": "computer_lab",
+     "name": "Computer lab",
+     "area_sqft": 600,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "computer lab",
+      "it lab"
+     ]
+    },
+    {
+     "key": "science_lab",
+     "name": "Science lab",
+     "area_sqft": 700,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "science lab",
+      "lab"
+     ]
+    },
+    {
+     "key": "library",
+     "name": "Library",
+     "area_sqft": 500,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "library"
+     ]
+    },
+    {
+     "key": "hall",
+     "name": "Assembly / multipurpose hall",
+     "area_sqft": 1500,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "hall",
+      "assembly",
+      "auditorium"
+     ]
+    },
+    {
+     "key": "reception",
+     "name": "Reception and admin",
+     "area_sqft": 200,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "reception",
+      "admin",
+      "office"
+     ]
+    },
+    {
+     "key": "washrooms",
+     "name": "Washrooms (boys and girls)",
+     "area_sqft": 120,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "washroom",
+      "toilet"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Store",
+     "area_sqft": 80,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "computer",
+     "name": "Lab computer",
+     "weight_kg": 12,
+     "power_kw": 0.25,
+     "count": 0,
+     "synonyms": [
+      "computer",
+      "pc"
+     ]
+    },
+    {
+     "key": "projector",
+     "name": "Projector / smart board",
+     "weight_kg": 15,
+     "power_kw": 0.4,
+     "count": 4,
+     "synonyms": [
+      "projector",
+      "smart board"
+     ]
+    },
+    {
+     "key": "book_racks",
+     "name": "Loaded book racks (per rack)",
+     "weight_kg": 250,
+     "power_kw": 0,
+     "count": 0,
+     "synonyms": [
+      "book",
+      "books",
+      "racks"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "gym",
+   "name": "Gym / fitness",
+   "icon": "🏋️",
+   "live_load_psf": 100,
+   "sqft_per_person": 50,
+   "synonyms": [
+    "gym",
+    "fitness",
+    "health club",
+    "yoga",
+    "exercise",
+    "crossfit"
+   ],
+   "spaces": [
+    {
+     "key": "workout",
+     "name": "Free weights and machines floor",
+     "area_sqft": 1500,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "workout",
+      "weights",
+      "gym floor"
+     ]
+    },
+    {
+     "key": "cardio",
+     "name": "Cardio area",
+     "area_sqft": 500,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "cardio",
+      "treadmill"
+     ]
+    },
+    {
+     "key": "studio",
+     "name": "Yoga / aerobics studio",
+     "area_sqft": 600,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "studio",
+      "yoga",
+      "aerobics",
+      "zumba"
+     ]
+    },
+    {
+     "key": "changing",
+     "name": "Changing rooms with showers",
+     "area_sqft": 250,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "changing",
+      "locker",
+      "shower"
+     ]
+    },
+    {
+     "key": "reception",
+     "name": "Reception",
+     "area_sqft": 120,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "reception"
+     ]
+    },
+    {
+     "key": "trainer_office",
+     "name": "Trainer office",
+     "area_sqft": 100,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "trainer",
+      "office"
+     ]
+    },
+    {
+     "key": "steam",
+     "name": "Steam / sauna",
+     "area_sqft": 80,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "steam",
+      "sauna"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Store",
+     "area_sqft": 60,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "treadmill",
+     "name": "Treadmill",
+     "weight_kg": 150,
+     "power_kw": 2.5,
+     "count": 6,
+     "synonyms": [
+      "treadmill",
+      "treadmills"
+     ]
+    },
+    {
+     "key": "multi_gym",
+     "name": "Multi-gym machine",
+     "weight_kg": 350,
+     "power_kw": 0,
+     "count": 4,
+     "synonyms": [
+      "machine",
+      "multi gym"
+     ]
+    },
+    {
+     "key": "weight_rack",
+     "name": "Dumbbell / plate rack (loaded)",
+     "weight_kg": 600,
+     "power_kw": 0,
+     "count": 2,
+     "synonyms": [
+      "dumbbell",
+      "plates",
+      "weights"
+     ]
+    },
+    {
+     "key": "power_rack",
+     "name": "Power rack with plates",
+     "weight_kg": 450,
+     "power_kw": 0,
+     "count": 1,
+     "synonyms": [
+      "squat rack",
+      "power rack"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "banquet",
+   "name": "Banquet / event hall",
+   "icon": "🎉",
+   "live_load_psf": 100,
+   "sqft_per_person": 15,
+   "synonyms": [
+    "banquet",
+    "marquee",
+    "event",
+    "events",
+    "wedding",
+    "shadi hall",
+    "community hall",
+    "hall"
+   ],
+   "spaces": [
+    {
+     "key": "hall",
+     "name": "Main hall",
+     "area_sqft": 12,
+     "count": 300,
+     "on": true,
+     "unit": "guest",
+     "synonyms": [
+      "hall",
+      "guests",
+      "guest"
+     ]
+    },
+    {
+     "key": "stage",
+     "name": "Stage",
+     "area_sqft": 400,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "stage"
+     ]
+    },
+    {
+     "key": "bridal_room",
+     "name": "Bridal room",
+     "area_sqft": 200,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "bridal",
+      "dulhan"
+     ]
+    },
+    {
+     "key": "kitchen",
+     "name": "Catering kitchen",
+     "area_sqft": 600,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "kitchen",
+      "catering"
+     ]
+    },
+    {
+     "key": "reception",
+     "name": "Reception / foyer",
+     "area_sqft": 400,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "reception",
+      "foyer",
+      "lobby"
+     ]
+    },
+    {
+     "key": "washrooms",
+     "name": "Washrooms",
+     "area_sqft": 120,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "washroom",
+      "toilet"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Furniture store",
+     "area_sqft": 300,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "cooking_range",
+     "name": "Commercial cooking range",
+     "weight_kg": 300,
+     "power_kw": 0,
+     "count": 3,
+     "synonyms": [
+      "range",
+      "stove"
+     ]
+    },
+    {
+     "key": "chiller_ac",
+     "name": "Packaged AC unit (10 ton)",
+     "weight_kg": 600,
+     "power_kw": 12,
+     "count": 0,
+     "synonyms": [
+      "package unit",
+      "packaged ac",
+      "chiller"
+     ]
+    },
+    {
+     "key": "sound_system",
+     "name": "Sound and light system",
+     "weight_kg": 300,
+     "power_kw": 5,
+     "count": 1,
+     "synonyms": [
+      "sound",
+      "speaker",
+      "light"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hotel",
+   "name": "Hotel / guest house",
+   "icon": "🛏️",
+   "live_load_psf": 40,
+   "sqft_per_person": 200,
+   "synonyms": [
+    "hotel",
+    "guest house",
+    "guesthouse",
+    "hostel",
+    "motel",
+    "inn"
+   ],
+   "spaces": [
+    {
+     "key": "guest_room",
+     "name": "Guest room with bath",
+     "area_sqft": 300,
+     "count": 8,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "room",
+      "rooms",
+      "guest room"
+     ]
+    },
+    {
+     "key": "suite",
+     "name": "Suite",
+     "area_sqft": 550,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "suite",
+      "suites"
+     ]
+    },
+    {
+     "key": "lobby",
+     "name": "Lobby and reception",
+     "area_sqft": 400,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "lobby",
+      "reception"
+     ]
+    },
+    {
+     "key": "housekeeping",
+     "name": "Housekeeping store",
+     "area_sqft": 60,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "housekeeping",
+      "linen"
+     ]
+    },
+    {
+     "key": "corridor",
+     "name": "Corridor",
+     "area_sqft": 300,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "corridor"
+     ]
+    },
+    {
+     "key": "laundry",
+     "name": "Laundry",
+     "area_sqft": 300,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "laundry"
+     ]
+    },
+    {
+     "key": "restaurant",
+     "name": "Restaurant",
+     "area_sqft": 800,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "restaurant",
+      "breakfast"
+     ]
+    },
+    {
+     "key": "staff_room",
+     "name": "Staff room",
+     "area_sqft": 120,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "staff"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "washer_extractor",
+     "name": "Commercial washer-extractor",
+     "weight_kg": 800,
+     "power_kw": 10,
+     "count": 0,
+     "synonyms": [
+      "washer",
+      "laundry machine"
+     ]
+    },
+    {
+     "key": "dryer",
+     "name": "Commercial dryer",
+     "weight_kg": 400,
+     "power_kw": 15,
+     "count": 0,
+     "synonyms": [
+      "dryer"
+     ]
+    },
+    {
+     "key": "geyser",
+     "name": "Water heater (geyser, full)",
+     "weight_kg": 150,
+     "power_kw": 0,
+     "count": 2,
+     "synonyms": [
+      "geyser"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "warehouse",
+   "name": "Warehouse / storage",
+   "icon": "📦",
+   "live_load_psf": 125,
+   "sqft_per_person": 500,
+   "synonyms": [
+    "warehouse",
+    "godown",
+    "storage",
+    "store house",
+    "depot",
+    "stock"
+   ],
+   "spaces": [
+    {
+     "key": "storage_hall",
+     "name": "Storage hall",
+     "area_sqft": 2000,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "storage",
+      "hall",
+      "godown"
+     ]
+    },
+    {
+     "key": "loading_bay",
+     "name": "Loading bay",
+     "area_sqft": 400,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "loading",
+      "dock"
+     ]
+    },
+    {
+     "key": "cold_room",
+     "name": "Cold room",
+     "area_sqft": 300,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "cold",
+      "freezer"
+     ]
+    },
+    {
+     "key": "office",
+     "name": "Office",
+     "area_sqft": 150,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "office"
+     ]
+    },
+    {
+     "key": "guard_room",
+     "name": "Guard room",
+     "area_sqft": 60,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "guard"
+     ]
+    },
+    {
+     "key": "washrooms",
+     "name": "Washroom",
+     "area_sqft": 40,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "washroom",
+      "toilet"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "pallet_rack",
+     "name": "Pallet racking (per loaded bay)",
+     "weight_kg": 3000,
+     "power_kw": 0,
+     "count": 10,
+     "synonyms": [
+      "pallet",
+      "rack",
+      "racking"
+     ]
+    },
+    {
+     "key": "forklift",
+     "name": "Forklift (with load)",
+     "weight_kg": 4500,
+     "power_kw": 0,
+     "count": 1,
+     "synonyms": [
+      "forklift"
+     ]
+    },
+    {
+     "key": "hand_pallet",
+     "name": "Hand pallet truck",
+     "weight_kg": 100,
+     "power_kw": 0,
+     "count": 2,
+     "synonyms": [
+      "hand pallet",
+      "trolley"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "factory",
+   "name": "Factory / workshop",
+   "icon": "🏭",
+   "live_load_psf": 125,
+   "sqft_per_person": 100,
+   "synonyms": [
+    "factory",
+    "workshop",
+    "industry",
+    "industrial",
+    "production",
+    "garments",
+    "stitching",
+    "manufacturing",
+    "karkhana"
+   ],
+   "spaces": [
+    {
+     "key": "production_hall",
+     "name": "Production hall",
+     "area_sqft": 2000,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "production",
+      "hall",
+      "floor"
+     ]
+    },
+    {
+     "key": "raw_store",
+     "name": "Raw material store",
+     "area_sqft": 500,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "raw",
+      "material"
+     ]
+    },
+    {
+     "key": "finished_store",
+     "name": "Finished goods store",
+     "area_sqft": 500,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "finished",
+      "goods"
+     ]
+    },
+    {
+     "key": "qc_lab",
+     "name": "Quality control room",
+     "area_sqft": 150,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "qc",
+      "quality"
+     ]
+    },
+    {
+     "key": "office",
+     "name": "Office",
+     "area_sqft": 150,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "office"
+     ]
+    },
+    {
+     "key": "canteen",
+     "name": "Workers' canteen",
+     "area_sqft": 300,
+     "count": 0,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "canteen"
+     ]
+    },
+    {
+     "key": "washrooms",
+     "name": "Workers' washrooms",
+     "area_sqft": 80,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "washroom",
+      "toilet"
+     ]
+    },
+    {
+     "key": "electric_room",
+     "name": "Electric / panel room",
+     "area_sqft": 100,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "panel",
+      "electric"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "sewing_machine",
+     "name": "Industrial sewing machine",
+     "weight_kg": 45,
+     "power_kw": 0.4,
+     "count": 20,
+     "synonyms": [
+      "sewing",
+      "stitching"
+     ]
+    },
+    {
+     "key": "lathe",
+     "name": "Lathe machine",
+     "weight_kg": 1500,
+     "power_kw": 7.5,
+     "count": 0,
+     "synonyms": [
+      "lathe"
+     ]
+    },
+    {
+     "key": "cnc",
+     "name": "CNC machine",
+     "weight_kg": 3500,
+     "power_kw": 15,
+     "count": 0,
+     "synonyms": [
+      "cnc"
+     ]
+    },
+    {
+     "key": "compressor",
+     "name": "Air compressor",
+     "weight_kg": 350,
+     "power_kw": 11,
+     "count": 1,
+     "synonyms": [
+      "compressor"
+     ]
+    },
+    {
+     "key": "press",
+     "name": "Power press",
+     "weight_kg": 4000,
+     "power_kw": 7.5,
+     "count": 0,
+     "synonyms": [
+      "press"
+     ]
+    },
+    {
+     "key": "injection_moulding",
+     "name": "Injection moulding machine",
+     "weight_kg": 6000,
+     "power_kw": 30,
+     "count": 0,
+     "synonyms": [
+      "moulding",
+      "molding",
+      "injection"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "mosque",
+   "name": "Mosque / prayer hall",
+   "icon": "🕌",
+   "live_load_psf": 100,
+   "sqft_per_person": 7,
+   "synonyms": [
+    "mosque",
+    "masjid",
+    "prayer hall",
+    "musalla",
+    "jamaat khana"
+   ],
+   "spaces": [
+    {
+     "key": "prayer_hall",
+     "name": "Prayer hall",
+     "area_sqft": 8,
+     "count": 150,
+     "on": true,
+     "unit": "worshipper",
+     "synonyms": [
+      "prayer",
+      "hall",
+      "namazi",
+      "namazi"
+     ]
+    },
+    {
+     "key": "women_area",
+     "name": "Women's prayer area",
+     "area_sqft": 8,
+     "count": 0,
+     "on": false,
+     "unit": "worshipper",
+     "synonyms": [
+      "women",
+      "ladies"
+     ]
+    },
+    {
+     "key": "wuzu",
+     "name": "Wuzu area",
+     "area_sqft": 200,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "wuzu",
+      "wudu",
+      "ablution"
+     ]
+    },
+    {
+     "key": "imam_room",
+     "name": "Imam room",
+     "area_sqft": 150,
+     "count": 1,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "imam"
+     ]
+    },
+    {
+     "key": "washrooms",
+     "name": "Washrooms",
+     "area_sqft": 50,
+     "count": 2,
+     "on": true,
+     "unit": "room",
+     "synonyms": [
+      "washroom",
+      "toilet"
+     ]
+    },
+    {
+     "key": "store",
+     "name": "Store",
+     "area_sqft": 60,
+     "count": 1,
+     "on": false,
+     "unit": "room",
+     "synonyms": [
+      "store"
+     ]
+    }
+   ],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    },
+    {
+     "key": "water_tank",
+     "name": "Overhead water tank (1000 gal, full)",
+     "weight_kg": 4800,
+     "power_kw": 0,
+     "count": 0,
+     "synonyms": [
+      "tank"
+     ]
+    },
+    {
+     "key": "sound_system",
+     "name": "Sound system",
+     "weight_kg": 40,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "speaker",
+      "sound"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "other",
+   "name": "Something else (type it)",
+   "icon": "✏️",
+   "live_load_psf": 60,
+   "sqft_per_person": 100,
+   "synonyms": [],
+   "spaces": [],
+   "machines": [
+    {
+     "key": "split_ac",
+     "name": "Split AC (1.5 ton)",
+     "weight_kg": 45,
+     "power_kw": 1.8,
+     "count": 1,
+     "synonyms": [
+      "ac",
+      "air conditioner"
+     ]
+    },
+    {
+     "key": "ceiling_fan",
+     "name": "Ceiling fan",
+     "weight_kg": 6,
+     "power_kw": 0.08,
+     "count": 1,
+     "synonyms": [
+      "fan",
+      "pankha"
+     ]
+    },
+    {
+     "key": "water_dispenser",
+     "name": "Water dispenser",
+     "weight_kg": 20,
+     "power_kw": 0.5,
+     "count": 1,
+     "synonyms": [
+      "dispenser",
+      "water cooler"
+     ]
+    },
+    {
+     "key": "fridge",
+     "name": "Fridge",
+     "weight_kg": 80,
+     "power_kw": 0.2,
+     "count": 1,
+     "synonyms": [
+      "refrigerator",
+      "fridge"
+     ]
+    }
+   ]
+  }
+ ]
+}

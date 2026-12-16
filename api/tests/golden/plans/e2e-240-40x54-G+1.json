@@ -1,0 +1,374 @@
+{
+ "name": "e2e-240-40x54-G+1",
+ "note": "Option chosen in the Phase 9 end-to-end run (40 x 54 ft, road on side 1, open sides, 2 floors). Its lobby is 4 ft wide between two columns: the main door must still fit.",
+ "site": {
+  "plot": {
+   "mode": "corners",
+   "corners": [
+    {
+     "x_ft": 0.0,
+     "y_ft": 0.0
+    },
+    {
+     "x_ft": 40.0,
+     "y_ft": 0.0
+    },
+    {
+     "x_ft": 40.0,
+     "y_ft": 54.0
+    },
+    {
+     "x_ft": 0.0,
+     "y_ft": 54.0
+    }
+   ]
+  },
+  "edges": [
+   {
+    "tag": "road",
+    "noisy": false,
+    "gap_ft": null,
+    "privacy": false,
+    "is_front": false,
+    "level_diff_ft": 0.0,
+    "road_width_ft": 30.0,
+    "neighbour_height_ft": null
+   },
+   {
+    "tag": "open",
+    "noisy": false,
+    "gap_ft": null,
+    "privacy": false,
+    "is_front": false,
+    "level_diff_ft": 0.0,
+    "road_width_ft": null,
+    "neighbour_height_ft": null
+   },
+   {
+    "tag": "open",
+    "noisy": false,
+    "gap_ft": null,
+    "privacy": false,
+    "is_front": false,
+    "level_diff_ft": 0.0,
+    "road_width_ft": null,
+    "neighbour_height_ft": null
+   },
+   {
+    "tag": "open",
+    "noisy": false,
+    "gap_ft": null,
+    "privacy": false,
+    "is_front": false,
+    "level_diff_ft": 0.0,
+    "road_width_ft": null,
+    "neighbour_height_ft": null
+   }
+  ],
+  "objects": [],
+  "north_deg": 0.0,
+  "slope_pct": 0.0,
+  "site_version": 1,
+  "level_above_road_ft": 0.0
+ },
+ "plan": {
+  "grid": {
+   "x_ft": [
+    0.0,
+    12.0,
+    24.0,
+    36.0
+   ],
+   "y_ft": [
+    5.0,
+    17.0,
+    30.0,
+    43.0
+   ]
+  },
+  "stair": {
+   "riser_in": 6.63,
+   "tread_in": 10.0,
+   "width_ft": 3.25
+  },
+  "floors": [
+   {
+    "level": 0,
+    "rooms": [
+     {
+      "id": "L0-lobby",
+      "name": "Lobby / passage",
+      "type": "passage",
+      "x_ft": 8.5,
+      "y_ft": 5.0,
+      "width_ft": 4.0,
+      "length_ft": 12.0,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L0-1",
+      "name": "Kitchen",
+      "type": "kitchen",
+      "x_ft": 0.0,
+      "y_ft": 5.0,
+      "width_ft": 8.5,
+      "length_ft": 12.0,
+      "window_sqft": 18.0
+     },
+     {
+      "id": "L0-2",
+      "name": "Family lounge",
+      "type": "lounge",
+      "x_ft": 7.0,
+      "y_ft": 17.0,
+      "width_ft": 16.5,
+      "length_ft": 13.0,
+      "window_sqft": 25.0
+     },
+     {
+      "id": "L0-3",
+      "name": "Master bedroom",
+      "type": "bedroom",
+      "x_ft": 19.5,
+      "y_ft": 30.0,
+      "width_ft": 16.5,
+      "length_ft": 13.0,
+      "window_sqft": 25.0
+     },
+     {
+      "id": "L0-4",
+      "name": "Bath (master bedroom)",
+      "type": "bath_wc",
+      "x_ft": 13.5,
+      "y_ft": 37.0,
+      "width_ft": 6.0,
+      "length_ft": 6.0,
+      "window_sqft": 2.5
+     },
+     {
+      "id": "L0-5",
+      "name": "Bedroom 2",
+      "type": "bedroom",
+      "x_ft": 23.5,
+      "y_ft": 17.0,
+      "width_ft": 12.5,
+      "length_ft": 13.0,
+      "window_sqft": 19.0
+     },
+     {
+      "id": "L0-6",
+      "name": "Bath (bedroom 2)",
+      "type": "bath_wc",
+      "x_ft": 29.5,
+      "y_ft": 10.5,
+      "width_ft": 6.5,
+      "length_ft": 6.5,
+      "window_sqft": 2.5
+     },
+     {
+      "id": "L0-7",
+      "name": "Drawing room",
+      "type": "drawing",
+      "x_ft": 12.5,
+      "y_ft": 5.0,
+      "width_ft": 17.0,
+      "length_ft": 12.0,
+      "window_sqft": 23.5
+     },
+     {
+      "id": "L0-8",
+      "name": "Guest WC",
+      "type": "wc",
+      "x_ft": 29.5,
+      "y_ft": 5.0,
+      "width_ft": 3.5,
+      "length_ft": 5.5,
+      "window_sqft": 2.5
+     },
+     {
+      "id": "L0-9",
+      "name": "Dining room",
+      "type": "dining",
+      "x_ft": 0.0,
+      "y_ft": 30.0,
+      "width_ft": 12.0,
+      "length_ft": 13.0,
+      "window_sqft": 18.0
+     },
+     {
+      "id": "L0-stair",
+      "name": "Stair",
+      "type": "stair",
+      "x_ft": 0.0,
+      "y_ft": 17.0,
+      "width_ft": 7.0,
+      "length_ft": 13.0,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L0-cup1",
+      "name": "Cupboard / duct",
+      "type": "other",
+      "x_ft": 33.0,
+      "y_ft": 5.0,
+      "width_ft": 3.0,
+      "length_ft": 5.5,
+      "window_sqft": 0.0
+     }
+    ],
+    "clear_height_ft": 9.5,
+    "floor_height_ft": 10.5
+   },
+   {
+    "level": 1,
+    "rooms": [
+     {
+      "id": "L1-lobby",
+      "name": "Lobby / passage",
+      "type": "passage",
+      "x_ft": 0.0,
+      "y_ft": 30.0,
+      "width_ft": 12.0,
+      "length_ft": 13.0,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L1-1",
+      "name": "Kitchen",
+      "type": "kitchen",
+      "x_ft": 1.5,
+      "y_ft": 5.0,
+      "width_ft": 9.5,
+      "length_ft": 12.0,
+      "window_sqft": 20.0
+     },
+     {
+      "id": "L1-2",
+      "name": "Family lounge",
+      "type": "lounge",
+      "x_ft": 7.0,
+      "y_ft": 17.0,
+      "width_ft": 17.0,
+      "length_ft": 13.0,
+      "window_sqft": 25.5
+     },
+     {
+      "id": "L1-3",
+      "name": "Master bedroom",
+      "type": "bedroom",
+      "x_ft": 19.5,
+      "y_ft": 30.0,
+      "width_ft": 16.5,
+      "length_ft": 13.0,
+      "window_sqft": 25.0
+     },
+     {
+      "id": "L1-4",
+      "name": "Bath (master bedroom)",
+      "type": "bath_wc",
+      "x_ft": 13.5,
+      "y_ft": 37.0,
+      "width_ft": 6.0,
+      "length_ft": 6.0,
+      "window_sqft": 2.5
+     },
+     {
+      "id": "L1-5",
+      "name": "Bedroom 2",
+      "type": "bedroom",
+      "x_ft": 11.0,
+      "y_ft": 5.0,
+      "width_ft": 15.0,
+      "length_ft": 12.0,
+      "window_sqft": 21.0
+     },
+     {
+      "id": "L1-6",
+      "name": "Bath (bedroom 2)",
+      "type": "bath_wc",
+      "x_ft": 26.0,
+      "y_ft": 5.0,
+      "width_ft": 4.5,
+      "length_ft": 9.0,
+      "window_sqft": 2.5
+     },
+     {
+      "id": "L1-7",
+      "name": "Bedroom 3",
+      "type": "bedroom",
+      "x_ft": 24.0,
+      "y_ft": 17.0,
+      "width_ft": 12.0,
+      "length_ft": 13.0,
+      "window_sqft": 18.0
+     },
+     {
+      "id": "L1-8",
+      "name": "Bath (bedroom 3)",
+      "type": "bath_wc",
+      "x_ft": 30.5,
+      "y_ft": 9.0,
+      "width_ft": 5.5,
+      "length_ft": 8.0,
+      "window_sqft": 2.5
+     },
+     {
+      "id": "L1-stair",
+      "name": "Stair",
+      "type": "stair",
+      "x_ft": 0.0,
+      "y_ft": 17.0,
+      "width_ft": 7.0,
+      "length_ft": 13.0,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L1-cup1",
+      "name": "Cupboard / duct",
+      "type": "other",
+      "x_ft": 26.0,
+      "y_ft": 14.0,
+      "width_ft": 4.5,
+      "length_ft": 3.0,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L1-cup2",
+      "name": "Cupboard / duct",
+      "type": "other",
+      "x_ft": 30.5,
+      "y_ft": 5.0,
+      "width_ft": 5.5,
+      "length_ft": 4.0,
+      "window_sqft": 0.0
+     }
+    ],
+    "clear_height_ft": 9.5,
+    "floor_height_ft": 10.5
+   }
+  ],
+  "plan_version": 1,
+  "parking_spaces": 0
+ },
+ "parents": {
+  "L0-1": "L0-lobby",
+  "L0-2": "L0-lobby",
+  "L0-3": "L0-2",
+  "L0-4": "L0-3",
+  "L0-5": "L0-2",
+  "L0-6": "L0-5",
+  "L0-7": "L0-lobby",
+  "L0-8": "L0-7",
+  "L0-9": "L0-2",
+  "L1-1": "L1-2",
+  "L1-2": "L1-lobby",
+  "L1-3": "L1-2",
+  "L1-4": "L1-3",
+  "L1-5": "L1-2",
+  "L1-6": "L1-5",
+  "L1-7": "L1-2",
+  "L1-8": "L1-7",
+  "L0-stair": "L0-9",
+  "L1-stair": "L1-lobby"
+ }
+}

@@ -56,7 +56,8 @@ Runs slow background jobs (later, plan generation). For now it only runs the tes
 
 ```powershell
 cd "D:\Sayalani Internship\House Architectire Produc\projects\naqsha\api"
-uv run rq worker --worker-class rq.worker.SimpleWorker --url redis://localhost:6379
+uv run rq worker --worker-class rq.worker.SimpleWorker --url redis://localhost:6379 # now not in use
+uv run rq worker --worker-class app.layout.worker.NaqshaWorker --url redis://localhost:6379 layout default
 ```
 
 > **Windows:** `SimpleWorker` is required, because the default worker does not run on Windows.

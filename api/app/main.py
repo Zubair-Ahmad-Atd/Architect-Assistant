@@ -8,9 +8,18 @@ from app.config import settings
 from app.jobs import ping_job
 
 app = FastAPI()
+
+from app.routes.rules import router as rules_router
+app.include_router(rules_router)
+
+from app.wiring import add_phase2
+add_phase2(app)
+
 engine = create_engine(settings.database_url, pool_pre_ping=True)
 r = redis.from_url(settings.redis_url)
 q = Queue(connection=r)
+
+
 
 def check(fn):
     try:

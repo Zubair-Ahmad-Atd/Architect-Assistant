@@ -1,0 +1,1012 @@
+{
+ "plan": {
+  "plan_version": 1,
+  "floors": [
+   {
+    "level": 0,
+    "floor_height_ft": 10.5,
+    "clear_height_ft": 9.5,
+    "rooms": [
+     {
+      "id": "L0-lobby",
+      "type": "passage",
+      "name": "Lobby / passage",
+      "x_ft": 16.5,
+      "y_ft": 8.0,
+      "width_ft": 4.0,
+      "length_ft": 12.0,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L0-1",
+      "type": "drawing",
+      "name": "Drawing room",
+      "x_ft": 20.5,
+      "y_ft": 8.0,
+      "width_ft": 16.0,
+      "length_ft": 12.0,
+      "window_sqft": 24.0
+     },
+     {
+      "id": "L0-2",
+      "type": "kitchen",
+      "name": "Kitchen",
+      "x_ft": 7.5,
+      "y_ft": 8.0,
+      "width_ft": 9.0,
+      "length_ft": 12.0,
+      "window_sqft": 20.0
+     },
+     {
+      "id": "L0-3",
+      "type": "bedroom",
+      "name": "Bedroom",
+      "x_ft": 2.5,
+      "y_ft": 20.0,
+      "width_ft": 12.0,
+      "length_ft": 12.0,
+      "window_sqft": 18.0
+     },
+     {
+      "id": "L0-4",
+      "type": "bath_wc",
+      "name": "Bath (bedroom)",
+      "x_ft": 2.5,
+      "y_ft": 11.0,
+      "width_ft": 5.0,
+      "length_ft": 9.0,
+      "window_sqft": 3.0
+     },
+     {
+      "id": "L0-5",
+      "type": "lounge",
+      "name": "Lounge",
+      "x_ft": 14.5,
+      "y_ft": 20.0,
+      "width_ft": 13.5,
+      "length_ft": 12.0,
+      "window_sqft": 20.0
+     },
+     {
+      "id": "L0-stair",
+      "type": "stair",
+      "name": "Stair",
+      "x_ft": 28.0,
+      "y_ft": 20.0,
+      "width_ft": 8.5,
+      "length_ft": 12.0,
+      "window_sqft": 10.0
+     },
+     {
+      "id": "L0-cup2",
+      "type": "other",
+      "name": "Cupboard / duct",
+      "x_ft": 2.5,
+      "y_ft": 8.0,
+      "width_ft": 5.0,
+      "length_ft": 3.0,
+      "window_sqft": 0.0
+     }
+    ]
+   },
+   {
+    "level": 1,
+    "floor_height_ft": 10.5,
+    "clear_height_ft": 9.5,
+    "rooms": [
+     {
+      "id": "L1-lobby",
+      "type": "passage",
+      "name": "Lobby / passage",
+      "x_ft": 18.5,
+      "y_ft": 20.0,
+      "width_ft": 9.5,
+      "length_ft": 12.0,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L1-1",
+      "type": "bedroom",
+      "name": "Bedroom 1",
+      "x_ft": 2.5,
+      "y_ft": 20.0,
+      "width_ft": 16.0,
+      "length_ft": 12.0,
+      "window_sqft": 24.0
+     },
+     {
+      "id": "L1-2",
+      "type": "bedroom",
+      "name": "Bedroom 2",
+      "x_ft": 12.0,
+      "y_ft": 8.0,
+      "width_ft": 12.0,
+      "length_ft": 12.0,
+      "window_sqft": 18.0
+     },
+     {
+      "id": "L1-3",
+      "type": "bedroom",
+      "name": "Bedroom 3",
+      "x_ft": 24.0,
+      "y_ft": 8.0,
+      "width_ft": 12.0,
+      "length_ft": 12.0,
+      "window_sqft": 18.0
+     },
+     {
+      "id": "L1-4",
+      "type": "bath_wc",
+      "name": "Bath (bedroom 1)",
+      "x_ft": 2.5,
+      "y_ft": 11.0,
+      "width_ft": 5.0,
+      "length_ft": 9.0,
+      "window_sqft": 3.0
+     },
+     {
+      "id": "L1-5",
+      "type": "bath_wc",
+      "name": "Bath (bedroom 2)",
+      "x_ft": 7.5,
+      "y_ft": 8.0,
+      "width_ft": 4.5,
+      "length_ft": 9.0,
+      "window_sqft": 3.0
+     },
+     {
+      "id": "L1-stair",
+      "type": "stair",
+      "name": "Stair",
+      "x_ft": 28.0,
+      "y_ft": 20.0,
+      "width_ft": 8.5,
+      "length_ft": 12.0,
+      "window_sqft": 10.0
+     },
+     {
+      "id": "L1-cup1",
+      "type": "other",
+      "name": "Cupboard / duct",
+      "x_ft": 7.5,
+      "y_ft": 17.0,
+      "width_ft": 4.5,
+      "length_ft": 3.0,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L1-cup2",
+      "type": "other",
+      "name": "Cupboard / duct",
+      "x_ft": 2.5,
+      "y_ft": 8.0,
+      "width_ft": 5.0,
+      "length_ft": 3.0,
+      "window_sqft": 0.0
+     }
+    ]
+   }
+  ],
+  "parking_spaces": 1,
+  "stair": {
+   "width_ft": 4.0,
+   "riser_in": 6.63,
+   "tread_in": 10.0
+  },
+  "grid": {
+   "x_ft": [
+    2.5,
+    14.5,
+    28.0,
+    36.5
+   ],
+   "y_ft": [
+    8.0,
+    20.0,
+    32.0
+   ]
+  }
+ },
+ "drawing": {
+  "drawing_version": 1,
+  "plan_hash": "061a9482dabc3e63",
+  "doors": [
+   {
+    "id": "D-main",
+    "level": 0,
+    "from": "outside",
+    "to": "L0-lobby",
+    "kind": "main",
+    "axis": "y",
+    "line": 8.0,
+    "at_ft": 17.0,
+    "width_ft": 3.0,
+    "points": [
+     [
+      17.0,
+      8.0
+     ],
+     [
+      20.0,
+      8.0
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L0-lobby",
+    "swing_dir": 1,
+    "hinge": 0
+   },
+   {
+    "id": "D-L0-lobby-L0-1",
+    "level": 0,
+    "from": "L0-lobby",
+    "to": "L0-1",
+    "kind": "door",
+    "axis": "x",
+    "line": 20.5,
+    "at_ft": 8.5,
+    "width_ft": 3.0,
+    "points": [
+     [
+      20.5,
+      8.5
+     ],
+     [
+      20.5,
+      11.5
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L0-1",
+    "swing_dir": 1,
+    "hinge": 0
+   },
+   {
+    "id": "D-L0-lobby-L0-2",
+    "level": 0,
+    "from": "L0-lobby",
+    "to": "L0-2",
+    "kind": "door",
+    "axis": "x",
+    "line": 16.5,
+    "at_ft": 8.5,
+    "width_ft": 3.0,
+    "points": [
+     [
+      16.5,
+      8.5
+     ],
+     [
+      16.5,
+      11.5
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L0-2",
+    "swing_dir": -1,
+    "hinge": 0
+   },
+   {
+    "id": "D-L0-lobby-L0-5",
+    "level": 0,
+    "from": "L0-lobby",
+    "to": "L0-5",
+    "kind": "door",
+    "axis": "y",
+    "line": 20.0,
+    "at_ft": 17.0,
+    "width_ft": 3.0,
+    "points": [
+     [
+      17.0,
+      20.0
+     ],
+     [
+      20.0,
+      20.0
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L0-5",
+    "swing_dir": 1,
+    "hinge": 0
+   },
+   {
+    "id": "D-L0-5-L0-3",
+    "level": 0,
+    "from": "L0-5",
+    "to": "L0-3",
+    "kind": "door",
+    "axis": "x",
+    "line": 14.5,
+    "at_ft": 20.5,
+    "width_ft": 3.0,
+    "points": [
+     [
+      14.5,
+      20.5
+     ],
+     [
+      14.5,
+      23.5
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L0-3",
+    "swing_dir": -1,
+    "hinge": 0
+   },
+   {
+    "id": "D-L0-5-L0-stair",
+    "level": 0,
+    "from": "L0-5",
+    "to": "L0-stair",
+    "kind": "arch",
+    "axis": "x",
+    "line": 28.0,
+    "at_ft": 20.5,
+    "width_ft": 4.0,
+    "points": [
+     [
+      28.0,
+      20.5
+     ],
+     [
+      28.0,
+      24.5
+     ]
+    ],
+    "pinned": false
+   },
+   {
+    "id": "D-L0-3-L0-4",
+    "level": 0,
+    "from": "L0-3",
+    "to": "L0-4",
+    "kind": "door",
+    "axis": "y",
+    "line": 20.0,
+    "at_ft": 4.5,
+    "width_ft": 2.5,
+    "points": [
+     [
+      4.5,
+      20.0
+     ],
+     [
+      7.0,
+      20.0
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L0-4",
+    "swing_dir": -1,
+    "hinge": 1
+   },
+   {
+    "id": "D-L1-stair-L1-lobby",
+    "level": 1,
+    "from": "L1-stair",
+    "to": "L1-lobby",
+    "kind": "arch",
+    "axis": "x",
+    "line": 28.0,
+    "at_ft": 24.0,
+    "width_ft": 4.0,
+    "points": [
+     [
+      28.0,
+      24.0
+     ],
+     [
+      28.0,
+      28.0
+     ]
+    ],
+    "pinned": false
+   },
+   {
+    "id": "D-L1-lobby-L1-1",
+    "level": 1,
+    "from": "L1-lobby",
+    "to": "L1-1",
+    "kind": "door",
+    "axis": "x",
+    "line": 18.5,
+    "at_ft": 24.5,
+    "width_ft": 3.0,
+    "points": [
+     [
+      18.5,
+      24.5
+     ],
+     [
+      18.5,
+      27.5
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L1-1",
+    "swing_dir": -1,
+    "hinge": 0
+   },
+   {
+    "id": "D-L1-lobby-L1-2",
+    "level": 1,
+    "from": "L1-lobby",
+    "to": "L1-2",
+    "kind": "door",
+    "axis": "y",
+    "line": 20.0,
+    "at_ft": 20.5,
+    "width_ft": 3.0,
+    "points": [
+     [
+      20.5,
+      20.0
+     ],
+     [
+      23.5,
+      20.0
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L1-2",
+    "swing_dir": -1,
+    "hinge": 1
+   },
+   {
+    "id": "D-L1-lobby-L1-3",
+    "level": 1,
+    "from": "L1-lobby",
+    "to": "L1-3",
+    "kind": "door",
+    "axis": "y",
+    "line": 20.0,
+    "at_ft": 24.5,
+    "width_ft": 3.0,
+    "points": [
+     [
+      24.5,
+      20.0
+     ],
+     [
+      27.5,
+      20.0
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L1-3",
+    "swing_dir": -1,
+    "hinge": 0
+   },
+   {
+    "id": "D-L1-2-L1-5",
+    "level": 1,
+    "from": "L1-2",
+    "to": "L1-5",
+    "kind": "door",
+    "axis": "x",
+    "line": 12.0,
+    "at_ft": 14.0,
+    "width_ft": 2.5,
+    "points": [
+     [
+      12.0,
+      14.0
+     ],
+     [
+      12.0,
+      16.5
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L1-5",
+    "swing_dir": -1,
+    "hinge": 1
+   },
+   {
+    "id": "D-L1-1-L1-4",
+    "level": 1,
+    "from": "L1-1",
+    "to": "L1-4",
+    "kind": "door",
+    "axis": "y",
+    "line": 20.0,
+    "at_ft": 4.5,
+    "width_ft": 2.5,
+    "points": [
+     [
+      4.5,
+      20.0
+     ],
+     [
+      7.0,
+      20.0
+     ]
+    ],
+    "pinned": false,
+    "swing_into": "L1-4",
+    "swing_dir": -1,
+    "hinge": 1
+   }
+  ],
+  "windows": [
+   {
+    "id": "W-L0-1-bottom-0",
+    "level": 0,
+    "room": "L0-1",
+    "side": "bottom",
+    "kind": "window",
+    "axis": "y",
+    "line": 8.0,
+    "at_ft": 29.25,
+    "width_ft": 6.0,
+    "sill_ft": 3.0,
+    "head_ft": 7.0,
+    "area_sqft": 24.0,
+    "points": [
+     [
+      29.25,
+      8.0
+     ],
+     [
+      35.25,
+      8.0
+     ]
+    ],
+    "faces": "S",
+    "tag": "road",
+    "open_ft": 8.0,
+    "why": "sun 7/10 (road side, faces S), 8 ft open"
+   },
+   {
+    "id": "W-L0-2-bottom-1",
+    "level": 0,
+    "room": "L0-2",
+    "side": "bottom",
+    "kind": "window",
+    "axis": "y",
+    "line": 8.0,
+    "at_ft": 8.5,
+    "width_ft": 5.0,
+    "sill_ft": 3.0,
+    "head_ft": 7.0,
+    "area_sqft": 20.0,
+    "points": [
+     [
+      8.5,
+      8.0
+     ],
+     [
+      13.5,
+      8.0
+     ]
+    ],
+    "faces": "S",
+    "tag": "road",
+    "open_ft": 8.0,
+    "why": "sun 7/10 (road side, faces S), 8 ft open"
+   },
+   {
+    "id": "W-L0-3-top-2",
+    "level": 0,
+    "room": "L0-3",
+    "side": "top",
+    "kind": "window",
+    "axis": "y",
+    "line": 32.0,
+    "at_ft": 6.25,
+    "width_ft": 4.5,
+    "sill_ft": 3.0,
+    "head_ft": 7.0,
+    "area_sqft": 18.0,
+    "points": [
+     [
+      6.25,
+      32.0
+     ],
+     [
+      10.75,
+      32.0
+     ]
+    ],
+    "faces": "N",
+    "tag": "building",
+    "open_ft": 22.0,
+    "why": "sun 1.2/10 (building side, faces N), 22 ft open"
+   },
+   {
+    "id": "W-L0-4-left-3",
+    "level": 0,
+    "room": "L0-4",
+    "side": "left",
+    "kind": "vent",
+    "axis": "x",
+    "line": 2.5,
+    "at_ft": 14.5,
+    "width_ft": 2.0,
+    "sill_ft": 6.0,
+    "head_ft": 7.5,
+    "area_sqft": 3.0,
+    "points": [
+     [
+      2.5,
+      14.5
+     ],
+     [
+      2.5,
+      16.5
+     ]
+    ],
+    "faces": "W",
+    "tag": "road",
+    "open_ft": 2.5,
+    "why": "ventilator (road side, faces W)"
+   },
+   {
+    "id": "W-L0-5-top-4",
+    "level": 0,
+    "room": "L0-5",
+    "side": "top",
+    "kind": "window",
+    "axis": "y",
+    "line": 32.0,
+    "at_ft": 18.75,
+    "width_ft": 5.0,
+    "sill_ft": 3.0,
+    "head_ft": 7.0,
+    "area_sqft": 20.0,
+    "points": [
+     [
+      18.75,
+      32.0
+     ],
+     [
+      23.75,
+      32.0
+     ]
+    ],
+    "faces": "N",
+    "tag": "building",
+    "open_ft": 22.0,
+    "why": "sun 1.2/10 (building side, faces N), 22 ft open"
+   },
+   {
+    "id": "W-L0-stair-top-5",
+    "level": 0,
+    "room": "L0-stair",
+    "side": "top",
+    "kind": "window",
+    "axis": "y",
+    "line": 32.0,
+    "at_ft": 31.0,
+    "width_ft": 2.5,
+    "sill_ft": 3.0,
+    "head_ft": 7.0,
+    "area_sqft": 10.0,
+    "points": [
+     [
+      31.0,
+      32.0
+     ],
+     [
+      33.5,
+      32.0
+     ]
+    ],
+    "faces": "N",
+    "tag": "building",
+    "open_ft": 22.0,
+    "why": "sun 1.2/10 (building side, faces N), 22 ft open"
+   },
+   {
+    "id": "W-L1-1-top-0",
+    "level": 1,
+    "room": "L1-1",
+    "side": "top",
+    "kind": "window",
+    "axis": "y",
+    "line": 32.0,
+    "at_ft": 5.5,
+    "width_ft": 6.0,
+    "sill_ft": 3.0,
+    "head_ft": 7.0,
+    "area_sqft": 24.0,
+    "points": [
+     [
+      5.5,
+      32.0
+     ],
+     [
+      11.5,
+      32.0
+     ]
+    ],
+    "faces": "N",
+    "tag": "building",
+    "open_ft": 22.0,
+    "why": "sun 1.2/10 (building side, faces N), 22 ft open"
+   },
+   {
+    "id": "W-L1-2-bottom-1",
+    "level": 1,
+    "room": "L1-2",
+    "side": "bottom",
+    "kind": "window",
+    "axis": "y",
+    "line": 8.0,
+    "at_ft": 17.0,
+    "width_ft": 4.5,
+    "sill_ft": 3.0,
+    "head_ft": 7.0,
+    "area_sqft": 18.0,
+    "points": [
+     [
+      17.0,
+      8.0
+     ],
+     [
+      21.5,
+      8.0
+     ]
+    ],
+    "faces": "S",
+    "tag": "road",
+    "open_ft": 8.0,
+    "why": "sun 7/10 (road side, faces S), 8 ft open"
+   },
+   {
+    "id": "W-L1-3-bottom-2",
+    "level": 1,
+    "room": "L1-3",
+    "side": "bottom",
+    "kind": "window",
+    "axis": "y",
+    "line": 8.0,
+    "at_ft": 29.75,
+    "width_ft": 4.5,
+    "sill_ft": 3.0,
+    "head_ft": 7.0,
+    "area_sqft": 18.0,
+    "points": [
+     [
+      29.75,
+      8.0
+     ],
+     [
+      34.25,
+      8.0
+     ]
+    ],
+    "faces": "S",
+    "tag": "road",
+    "open_ft": 8.0,
+    "why": "sun 7/10 (road side, faces S), 8 ft open"
+   },
+   {
+    "id": "W-L1-4-left-3",
+    "level": 1,
+    "room": "L1-4",
+    "side": "left",
+    "kind": "vent",
+    "axis": "x",
+    "line": 2.5,
+    "at_ft": 14.5,
+    "width_ft": 2.0,
+    "sill_ft": 6.0,
+    "head_ft": 7.5,
+    "area_sqft": 3.0,
+    "points": [
+     [
+      2.5,
+      14.5
+     ],
+     [
+      2.5,
+      16.5
+     ]
+    ],
+    "faces": "W",
+    "tag": "road",
+    "open_ft": 2.5,
+    "why": "ventilator (road side, faces W)"
+   },
+   {
+    "id": "W-L1-5-bottom-4",
+    "level": 1,
+    "room": "L1-5",
+    "side": "bottom",
+    "kind": "vent",
+    "axis": "y",
+    "line": 8.0,
+    "at_ft": 8.75,
+    "width_ft": 2.0,
+    "sill_ft": 6.0,
+    "head_ft": 7.5,
+    "area_sqft": 3.0,
+    "points": [
+     [
+      8.75,
+      8.0
+     ],
+     [
+      10.75,
+      8.0
+     ]
+    ],
+    "faces": "S",
+    "tag": "road",
+    "open_ft": 8.0,
+    "why": "ventilator (road side, faces S)"
+   },
+   {
+    "id": "W-L1-stair-top-5",
+    "level": 1,
+    "room": "L1-stair",
+    "side": "top",
+    "kind": "window",
+    "axis": "y",
+    "line": 32.0,
+    "at_ft": 31.0,
+    "width_ft": 2.5,
+    "sill_ft": 3.0,
+    "head_ft": 7.0,
+    "area_sqft": 10.0,
+    "points": [
+     [
+      31.0,
+      32.0
+     ],
+     [
+      33.5,
+      32.0
+     ]
+    ],
+    "faces": "N",
+    "tag": "building",
+    "open_ft": 22.0,
+    "why": "sun 1.2/10 (building side, faces N), 22 ft open"
+   }
+  ],
+  "ramp": null,
+  "entrance": {
+   "room": "L0-lobby",
+   "wall": {
+    "axis": "y",
+    "line": 8.0,
+    "s": 16.5,
+    "e": 20.5,
+    "side": "bottom"
+   }
+  },
+  "columns": [
+   {
+    "id": "A1",
+    "x_ft": 2.5,
+    "y_ft": 8.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "A2",
+    "x_ft": 14.5,
+    "y_ft": 8.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "A3",
+    "x_ft": 28.0,
+    "y_ft": 8.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "A4",
+    "x_ft": 36.5,
+    "y_ft": 8.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "B1",
+    "x_ft": 2.5,
+    "y_ft": 20.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "B2",
+    "x_ft": 14.5,
+    "y_ft": 20.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "B3",
+    "x_ft": 28.0,
+    "y_ft": 20.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "B4",
+    "x_ft": 36.5,
+    "y_ft": 20.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "C1",
+    "x_ft": 2.5,
+    "y_ft": 32.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "C2",
+    "x_ft": 14.5,
+    "y_ft": 32.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "C3",
+    "x_ft": 28.0,
+    "y_ft": 32.0,
+    "b_in": 9,
+    "h_in": 12
+   },
+   {
+    "id": "C4",
+    "x_ft": 36.5,
+    "y_ft": 32.0,
+    "b_in": 9,
+    "h_in": 12
+   }
+  ],
+  "grid": {
+   "x_ft": [
+    2.5,
+    14.5,
+    28.0,
+    36.5
+   ],
+   "y_ft": [
+    8.0,
+    20.0,
+    32.0
+   ]
+  },
+  "notes": [],
+  "assumed": [
+   "Plinth 1.5 ft above the ground outside (for the ramp).",
+   "Normal window sill 3 ft, head 7 ft; high window and ventilator sill 6 ft, head 7.5 ft.",
+   "A normal window needs 3 ft open in front; under 1 ft there is no opening.",
+   "Doors 3 ft (2.5 ft toilets and stores, 3.5 ft main door), swinging into the room they serve."
+  ]
+ },
+ "check": {
+  "passed": true,
+  "rules_passed": true,
+  "failed_rules": [],
+  "counts": {
+   "rules": 25,
+   "rules_failed": 0,
+   "checks": 55,
+   "flags": 0,
+   "not_checked": 70
+  },
+  "fails": [],
+  "rule_pack": "karachi_sbca v1 (dd84a07b25d3)",
+  "reachable": true,
+  "unreached": [],
+  "columns_in_rooms": []
+ },
+ "can_undo": false,
+ "levels": [
+  0,
+  1
+ ]
+}

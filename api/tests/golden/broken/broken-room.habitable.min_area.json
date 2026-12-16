@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "sample": true,
+  "name": "broken-room.habitable.min_area",
+  "plot": {
+    "area_sqyd": 240,
+    "width_ft": 40,
+    "depth_ft": 54,
+    "corner": false,
+    "road_width_ft": 40
+  },
+  "setbacks_ft": {
+    "front": 10,
+    "rear": 5,
+    "left": 0,
+    "right": 0
+  },
+  "footprint_sqft": 1400,
+  "floors": [
+    {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "covered_area_sqft": 1400,
+      "rooms": [
+        {
+          "type": "drawing",
+          "width_ft": 14,
+          "length_ft": 16,
+          "window_sqft": 24.6
+        },
+        {
+          "type": "dining",
+          "width_ft": 12,
+          "length_ft": 14,
+          "window_sqft": 18.5
+        },
+        {
+          "type": "kitchen",
+          "width_ft": 10,
+          "length_ft": 12,
+          "window_sqft": 19.2
+        },
+        {
+          "type": "bedroom",
+          "width_ft": 13,
+          "length_ft": 14,
+          "window_sqft": 20.0
+        },
+        {
+          "type": "bath_wc",
+          "width_ft": 6,
+          "length_ft": 8,
+          "window_sqft": 2.5
+        },
+        {
+          "type": "wc",
+          "width_ft": 4,
+          "length_ft": 5,
+          "window_sqft": 2.5
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "covered_area_sqft": 1350,
+      "rooms": [
+        {
+          "type": "bedroom",
+          "width_ft": 14,
+          "length_ft": 15,
+          "window_sqft": 23.1
+        },
+        {
+          "type": "bedroom",
+          "width_ft": 13,
+          "length_ft": 14,
+          "window_sqft": 20.0
+        },
+        {
+          "type": "bedroom",
+          "width_ft": 9,
+          "length_ft": 10,
+          "window_sqft": 10
+        },
+        {
+          "type": "bath_wc",
+          "width_ft": 6,
+          "length_ft": 8,
+          "window_sqft": 2.5
+        },
+        {
+          "type": "bath_wc",
+          "width_ft": 6,
+          "length_ft": 8,
+          "window_sqft": 2.5
+        },
+        {
+          "type": "lounge",
+          "width_ft": 12,
+          "length_ft": 14,
+          "window_sqft": 18.5
+        }
+      ]
+    }
+  ],
+  "stair": {
+    "width_ft": 4,
+    "riser_in": 6.5,
+    "tread_in": 10
+  },
+  "parking_spaces": 1,
+  "expected_violation": "room.habitable.min_area",
+  "broken_from": "240-40x54-G+1-a",
+  "what_is_wrong": "Bedroom 9 x 10 = 90 sq ft, min 100"
+}

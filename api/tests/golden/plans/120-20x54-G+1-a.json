@@ -1,0 +1,209 @@
+{
+ "name": "120-20x54-G+1-a",
+ "note": "Option A made by the Phase 8 generator for this golden plot (30 s solve), saved so the Phase 9 tests run without the solver.",
+ "site": {
+  "plot": {
+   "mode": "rect",
+   "width_ft": 20,
+   "depth_ft": 54
+  },
+  "edges": [
+   {
+    "tag": "road",
+    "road_width_ft": 40,
+    "is_front": true
+   },
+   {
+    "tag": "building"
+   },
+   {
+    "tag": "building"
+   },
+   {
+    "tag": "building"
+   }
+  ],
+  "north_deg": 0
+ },
+ "plan": {
+  "plan_version": 1,
+  "floors": [
+   {
+    "level": 0,
+    "floor_height_ft": 10.5,
+    "clear_height_ft": 9.5,
+    "rooms": [
+     {
+      "id": "L0-lobby",
+      "type": "passage",
+      "name": "Lobby / passage",
+      "x_ft": 15.0,
+      "y_ft": 3.0,
+      "width_ft": 4.0,
+      "length_ft": 47.0,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L0-1",
+      "type": "drawing",
+      "name": "Drawing room",
+      "x_ft": 3.0,
+      "y_ft": 3.0,
+      "width_ft": 12.0,
+      "length_ft": 12.0,
+      "window_sqft": 17.0
+     },
+     {
+      "id": "L0-2",
+      "type": "kitchen",
+      "name": "Kitchen",
+      "x_ft": 3.0,
+      "y_ft": 44.0,
+      "width_ft": 12.0,
+      "length_ft": 6.0,
+      "window_sqft": 12.5
+     },
+     {
+      "id": "L0-3",
+      "type": "bath_wc",
+      "name": "Bath",
+      "x_ft": 3.0,
+      "y_ft": 15.0,
+      "width_ft": 5.0,
+      "length_ft": 7.5,
+      "window_sqft": 2.5
+     },
+     {
+      "id": "L0-4",
+      "type": "lounge",
+      "name": "Lounge",
+      "x_ft": 3.0,
+      "y_ft": 22.5,
+      "width_ft": 12.0,
+      "length_ft": 13.0,
+      "window_sqft": 18.0
+     },
+     {
+      "id": "L0-stair",
+      "type": "stair",
+      "name": "Stair",
+      "x_ft": 3.0,
+      "y_ft": 35.5,
+      "width_ft": 12.0,
+      "length_ft": 8.5,
+      "window_sqft": 0.0
+     }
+    ]
+   },
+   {
+    "level": 1,
+    "floor_height_ft": 10.5,
+    "clear_height_ft": 9.5,
+    "rooms": [
+     {
+      "id": "L1-lobby",
+      "type": "passage",
+      "name": "Lobby / passage",
+      "x_ft": 15.0,
+      "y_ft": 15.0,
+      "width_ft": 4.0,
+      "length_ft": 29.0,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L1-1",
+      "type": "bedroom",
+      "name": "Bedroom 1",
+      "x_ft": 3.0,
+      "y_ft": 22.5,
+      "width_ft": 12.0,
+      "length_ft": 13.0,
+      "window_sqft": 18.0
+     },
+     {
+      "id": "L1-2",
+      "type": "bedroom",
+      "name": "Bedroom 2",
+      "x_ft": 7.5,
+      "y_ft": 3.0,
+      "width_ft": 11.5,
+      "length_ft": 12.0,
+      "window_sqft": 16.0
+     },
+     {
+      "id": "L1-3",
+      "type": "bath_wc",
+      "name": "Bath (bedroom 1)",
+      "x_ft": 3.0,
+      "y_ft": 15.0,
+      "width_ft": 5.0,
+      "length_ft": 7.5,
+      "window_sqft": 2.5
+     },
+     {
+      "id": "L1-4",
+      "type": "bath_wc",
+      "name": "Bath (bedroom 2)",
+      "x_ft": 3.0,
+      "y_ft": 6.0,
+      "width_ft": 4.5,
+      "length_ft": 9.0,
+      "window_sqft": 2.5
+     },
+     {
+      "id": "L1-stair",
+      "type": "stair",
+      "name": "Stair",
+      "x_ft": 3.0,
+      "y_ft": 35.5,
+      "width_ft": 12.0,
+      "length_ft": 8.5,
+      "window_sqft": 0.0
+     },
+     {
+      "id": "L1-cup2",
+      "type": "other",
+      "name": "Cupboard / duct",
+      "x_ft": 3.0,
+      "y_ft": 3.0,
+      "width_ft": 4.5,
+      "length_ft": 3.0,
+      "window_sqft": 0.0
+     }
+    ]
+   }
+  ],
+  "parking_spaces": 0,
+  "stair": {
+   "width_ft": 4.0,
+   "riser_in": 6.63,
+   "tread_in": 10.0
+  },
+  "grid": {
+   "x_ft": [
+    3.0,
+    19.0
+   ],
+   "y_ft": [
+    3.0,
+    15.0,
+    22.5,
+    35.5,
+    44.0,
+    50.0
+   ]
+  }
+ },
+ "parents": {
+  "L0-1": "L0-lobby",
+  "L0-2": "L0-lobby",
+  "L0-3": "L0-4",
+  "L0-4": "L0-lobby",
+  "L0-stair": "L0-lobby",
+  "L1-1": "L1-lobby",
+  "L1-2": "L1-lobby",
+  "L1-3": "L1-1",
+  "L1-4": "L1-2",
+  "L1-stair": "L1-lobby"
+ }
+}

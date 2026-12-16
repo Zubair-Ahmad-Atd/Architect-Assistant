@@ -1,31 +1,12 @@
-"use client";
-import { useEffect, useState } from "react";
+import type { Metadata } from "next";
+
+import LandingHero from "./landing/LandingHero";
+
+export const metadata: Metadata = {
+  title: "Plotwise | From plot to plan, in minutes",
+  description: "Draw your plot, check the city rules, generate floor plans and structure, and walk through your house in 3D.",
+};
 
 export default function Home() {
-  const [health, setHealth] = useState<any>(null);
-  const [job, setJob] = useState("");
-
-  useEffect(() => {
-    fetch("/api/health").then((r) => r.json()).then(setHealth);
-  }, []);
-
-  async function runJob() {
-    setJob("queued");
-    const { id } = await (await fetch("/api/test-job", { method: "POST" })).json();
-    for (let i = 0; i < 10; i++) {
-      await new Promise((r) => setTimeout(r, 1000));
-      const s = await (await fetch(`/api/test-job/${id}`)).json();
-      setJob(s.status);
-      if (s.status === "finished") return;
-    }
-  }
-
-  return (
-    <main style={{ padding: 32 }}>
-      <h1>Naqsha health</h1>
-      <pre>{JSON.stringify(health, null, 2)}</pre>
-      <button onClick={runJob}>Run test job</button>
-      <p>Job: {job}</p>
-    </main>
-  );
+  return <LandingHero />;
 }

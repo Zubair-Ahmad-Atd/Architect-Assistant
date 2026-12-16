@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "sample": true,
+  "name": "120-20x54-G+2-b",
+  "plot": {
+    "area_sqyd": 120,
+    "width_ft": 20,
+    "depth_ft": 54,
+    "corner": false,
+    "road_width_ft": 30
+  },
+  "setbacks_ft": {
+    "front": 3,
+    "rear": 3,
+    "left": 0,
+    "right": 0
+  },
+  "footprint_sqft": 700,
+  "floors": [
+    {
+      "level": 0,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "covered_area_sqft": 700,
+      "rooms": [
+        {
+          "type": "drawing",
+          "width_ft": 11,
+          "length_ft": 12,
+          "window_sqft": 14.5
+        },
+        {
+          "type": "kitchen",
+          "width_ft": 7,
+          "length_ft": 9,
+          "window_sqft": 10.1
+        },
+        {
+          "type": "bath_wc",
+          "width_ft": 5,
+          "length_ft": 7.5,
+          "window_sqft": 2.5
+        },
+        {
+          "type": "lounge",
+          "width_ft": 11,
+          "length_ft": 13,
+          "window_sqft": 15.7
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "covered_area_sqft": 700,
+      "rooms": [
+        {
+          "type": "bedroom",
+          "width_ft": 11,
+          "length_ft": 12,
+          "window_sqft": 14.5
+        },
+        {
+          "type": "bedroom",
+          "width_ft": 11,
+          "length_ft": 11,
+          "window_sqft": 13.3
+        },
+        {
+          "type": "bath_wc",
+          "width_ft": 5,
+          "length_ft": 7.5,
+          "window_sqft": 2.5
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "floor_height_ft": 10.5,
+      "clear_height_ft": 9.5,
+      "covered_area_sqft": 700,
+      "rooms": [
+        {
+          "type": "bedroom",
+          "width_ft": 11,
+          "length_ft": 12,
+          "window_sqft": 14.5
+        },
+        {
+          "type": "bedroom",
+          "width_ft": 11,
+          "length_ft": 11,
+          "window_sqft": 13.3
+        },
+        {
+          "type": "bath_wc",
+          "width_ft": 5,
+          "length_ft": 7.5,
+          "window_sqft": 2.5
+        }
+      ]
+    }
+  ],
+  "stair": {
+    "width_ft": 4,
+    "riser_in": 6.5,
+    "tread_in": 10
+  },
+  "parking_spaces": 0
+}

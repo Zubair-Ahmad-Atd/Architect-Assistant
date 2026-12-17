@@ -18,9 +18,15 @@ import { furnish } from "./furniture";
 
 export type MatKey =
   | "plaster" | "parapet" | "concrete" | "stone" | "marble" | "wood" | "tileS" | "tileL" | "floorPlain"
-  | "doorWood" | "frame" | "glass" | "tank" | "solar" | "furn" | "fabric" | "ceramic" | "steel";
+  | "doorWood" | "frame" | "glass" | "tank" | "solar" | "furn" | "fabric" | "ceramic" | "steel"
+  // Phase 10d: furniture, ceilings and lights
+  | "fWood" | "velvet" | "linen" | "lampShade" | "screen" | "fruit" | "stoneTop" | "mirror" | "paint" | "carGlass"
+  | "rubber" | "lamp" | "tail" | "ceiling" | "skin" | "cloth" | "hair"
+  // Phase 10e: building services
+  | "pipe" | "duct" | "unit" | "grille";
 
-export type XPart = Omit<Part, "kind"> & { kind: string; mat: MatKey };
+/** Phase 10d: `shape` picks the solid (box when missing): rounded box, soft (more rounded), cylinder, ball. */
+export type XPart = Omit<Part, "kind"> & { kind: string; mat: MatKey; shape?: "box" | "rbox" | "soft" | "cyl" | "sphere" };
 
 /** Which material a room's floor gets. */
 export const FLOOR_MAT: Record<string, MatKey> = {
@@ -282,7 +288,8 @@ export type Walker = { x: number; y: number; z: number; yaw: number; pitch: numb
   bob: number; level: number; tYaw: number; tPitch: number };
 export type WalkKeys = { fwd: boolean; back: boolean; left: boolean; right: boolean; turnL: boolean; turnR: boolean; run: boolean };
 
-export const WALK = { speed: 4.6, run: 10, accel: 9, turn: 1.9, lookEase: 14, bobFt: 0.07, bobHz: 1.9, eye: 5.5 };
+// Phase 10e: faster (was 4.6 / 10 ft a second), quicker to start and stop, quicker to turn
+export const WALK = { speed: 7.5, run: 15, accel: 12, turn: 2.4, lookEase: 14, bobFt: 0.07, bobHz: 2.2, eye: 5.5 };
 
 /** One frame of walking: speeds up and slows down smoothly, turns, eases the view toward
  * where the mouse points, slides along walls and bobs the head a little while moving. */

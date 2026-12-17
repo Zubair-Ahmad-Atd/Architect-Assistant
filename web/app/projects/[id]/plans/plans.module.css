@@ -162,3 +162,6 @@
 .airwell rect { fill: #eef3f6; }
 .airwell line { stroke: #9fb3c2; stroke-width: 0.04; }
 .airwell text { font-size: 0.6px; font-weight: 700; fill: #5a7385; paint-order: stroke; stroke: #eef3f6; stroke-width: 0.25px; }
+
+/* Phase 10e: the 3D view uses the full width; the rules check and schedule go below it */
+.main3d { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }

@@ -7,6 +7,11 @@
 // degrees, slow spin); one floor at a time (only that floor, set on the ground, with room names),
 // or with the floors below, or all floors lifted apart; a guided tour that walks you through the
 // whole house floor by floor and room by room; jump to any room while walking; brighter colours.
+// Phase 10d: real-looking furniture made from the 2D furniture (lib/phase10d), the Soft look (or the
+// Bright one), wood photo, ceilings and ceiling lights, door name plates, a street with a parked
+// car, and a little person who walks in front of the camera in the walkthrough and the tour.
+// Phase 10e: services layers (AC & air, wiring, water, drainage, gas) you switch on and off, X-ray,
+// a legend; zoom buttons (+ / − / eye / behind / above / fit) and double-click to walk or fly there.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -18,6 +23,12 @@ import {
 } from "@/lib/phase10b/scene3dx";
 import { buildTour, roomName, roomSpots, type TourPose, type TourShow } from "@/lib/phase10c/tour";
 import { DIRS, levelsOf, recolour, showLabels, showParts, trees, type Dir, type Show } from "@/lib/phase10c/views";
+import { furniture3d as furnitureItems } from "@/lib/phase10d/furniture3d";
+import { ceilings, doorPlates, furnitureBlockers } from "@/lib/phase10d/interior";
+import { softColours, street, type Look } from "@/lib/phase10d/look";
+import { furnitureParts, PALETTE_BRIGHT, PALETTE_SOFT } from "@/lib/phase10d/models";
+import { ZOOM } from "@/lib/phase10e/camera";
+import { buildServices, SYSTEMS, type Sys } from "@/lib/phase10e/services3d";
 import styles from "./model3d.module.css";
 import Viewer3D, { type Mode, type TourCtl, type WalkCmd, type WalkPos } from "./Viewer3D";
 
@@ -44,6 +55,23 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
   const [names, setNames] = useState(true);
   const [shadows, setShadows] = useState(true);
   const [furnished, setFurnished] = useState(true);
+  const [look, setLook] = useState<Look>("soft");
+  const [person, setPerson] = useState(true);
+  const [layers, setLayers] = useState<Set<Sys>>(new Set());
+  const [xray, setXray] = useState(false);
+  const [zoomCmd, setZoomCmd] = useState<{ n: number; value?: number; delta?: number } | undefined>(undefined);
+  const [view, setView] = useState<{ zoom: number; above: boolean }>({ zoom: ZOOM.behind, above: false });
+  const onZoom = useCallback((zoom: number, above: boolean) => setView((v) => (v.above === above && Math.abs(v.zoom - zoom) < 0.02 ? v : { zoom, above })), []);
+  const zoomBy = (delta: number) => setZoomCmd((c) => ({ n: (c?.n ?? 0) + 1, delta }));
+  const zoomTo = (value: number) => setZoomCmd((c) => ({ n: (c?.n ?? 0) + 1, value }));
+  function toggleLayer(k: Sys) {
+    setLayers((old) => {
+      const next = new Set(old);
+      if (next.has(k)) next.delete(k); else { next.add(k); if (!old.size) setXray(true); }    // the first layer turns X-ray on
+      if (!next.size) setXray(false);
+      return next;
+    });
+  }
   const [camKey, setCamKey] = useState(0);
   const [shown, setShown] = useState<string>("");
   const [walkCmd, setWalkCmd] = useState<WalkCmd | undefined>(undefined);
@@ -71,39 +99,71 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     const scene = buildScene(input);
     const thick = wallThickness(scene);
     const fr = frames(scene, thick, outwardOf(drawing));
-    const furn = furniture3d(input, scene);
+    void furniture3d;                                   // Phase 10b blocks, replaced by the Phase 10d models
     const site = siteParts(input, scene);
     const labels = roomLabels(scene, plan);
-    const base = recolour(dress(scene.parts, plan));
-    const extra = recolour(fr);
-    const siteP = recolour(site.parts);
+    const types = new Map(plan.floors.flatMap((f) => f.rooms.map((r) => [r.id, r.type] as [string, string])));
+    const paint = look === "soft" ? (ps: XPart[]) => softColours(ps, types) : recolour;
+    const base = paint(dress(scene.parts, plan));
+    const extra = paint(fr);
+    const siteP = paint(site.parts);
+    const main = drawing.doors.find((d) => d.kind === "main" && d.points?.length);
+    const gate: [number, number] | null = main ? (main.axis === "x" ? [main.line, main.at_ft + main.width_ft / 2] : [main.at_ft + main.width_ft / 2, main.line]) : null;
+    const st = street(site.road, gate);
+    const items = furnitureItems(input, scene);
+    const furn = furnitureParts([...items, ...st.cars], look === "soft" ? PALETTE_SOFT : PALETTE_BRIGHT);
+    const ceil = ceilings(scene, plan);
+    const plates = doorPlates(scene, plan, drawing.doors);
+    const svc = buildServices(input, scene, items, ceil.lights);
     const tr = trees(scene.ground, site.road);
-    return { scene, base, extra, furn, site, siteP, labels, trees: tr, levels: levelsOf(scene), ms: performance.now() - t };
-  }, [plan, drawing, extras]);
+    return { scene, base, extra, furn, site, siteP: [...siteP, ...st.parts], labels, trees: tr, levels: levelsOf(scene), items,
+      ceil, plates, svc, ms: performance.now() - t };
+  }, [plan, drawing, extras, look]);
+  const furnitureWalls = useMemo(() => {
+    const cache = new Map<number, ReturnType<typeof furnitureBlockers>>();
+    return (lv: number) => {
+      if (!built || !furnished) return [];
+      let r = cache.get(lv);
+      if (!r) { r = furnitureBlockers(built.items, lv); cache.set(lv, r); }
+      return r;
+    };
+  }, [built, furnished]);
 
   const tour = useMemo(() => (built ? buildTour(built.scene, plan) : null), [built, plan]);
 
   const show: Show = useMemo(() => ({ level, below, apart: apart && level === null }), [level, below, apart]);
+  const walkLevel0 = pos?.level ?? 0;
   const tshow: TourShow | null = mode === "tour" ? tourPose?.p.show ?? { level: null, mode: "all" } : null;
 
   const parts = useMemo<XPart[]>(() => {
     if (!built) return [];
-    const all = [...built.base, ...built.extra, ...(furnished ? built.furn : []), ...built.siteP];
-    if (mode === "walk") return all;
+    const furn = furnished ? built.furn : built.furn.filter((p) => p.level === -9);
+    const svc = layers.size ? built.svc.parts.filter((p) => layers.has(p.sys)) : [];
+    const all = [...built.base, ...built.extra, ...furn, ...built.siteP, ...svc];
+    // zoomed out above the person: the floors above and the ceilings are taken away so you look in
+    const top = (L: number) => all.filter((p) => p.level === -9 || p.level <= L);
+    if (mode === "walk") {
+      if (view.above) return top(walkLevel0);
+      return [...all, ...built.ceil.parts];
+    }
     if (mode === "tour" && tshow) {
       const L = tshow.level;
       if (tshow.mode === "all" || L === null) return all;
-      return all.filter((p) => p.level === -9 || p.level <= L || (tshow.mode === "inside" && p.level === L + 1 && p.kind === "slab"));
+      if (view.above && tshow.mode === "inside") return top(L);
+      const inside = tshow.mode === "inside" ? built.ceil.parts.filter((p) => p.level === L) : [];
+      return [...all.filter((p) => p.level === -9 || p.level <= L || (tshow.mode === "inside" && p.level === L + 1 && p.kind === "slab")), ...inside];
     }
     return showParts(built.scene, all, show);
-  }, [built, furnished, mode, show, tshow?.level, tshow?.mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [built, furnished, mode, show, tshow?.level, tshow?.mode, layers, view.above, walkLevel0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const labels = useMemo(() => {
     if (!built) return [];
     if (mode === "tour") return tshow?.mode === "upto" && tshow.level !== null ? built.labels.filter((l) => l.level === tshow.level) : [];
     if (mode === "walk" || !names) return [];
-    return showLabels(built.scene, built.labels, show);
-  }, [built, mode, names, show, tshow?.level, tshow?.mode]); // eslint-disable-line react-hooks/exhaustive-deps
+    // services labels (AC size, boards, tank, meters) for the layers that are on, on the floor shown
+    const svc = layers.size && show.level !== null ? built.svc.labels.filter((l) => layers.has(l.sys)) : [];
+    return showLabels(built.scene, [...built.labels, ...svc], show);
+  }, [built, mode, names, show, tshow?.level, tshow?.mode, layers]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const edit = useRef<number | null | undefined>(editStartedAt);
   edit.current = editStartedAt;
@@ -130,6 +190,7 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
       if (mode === "walk") {
         if (e.key === "PageUp") { e.preventDefault(); setWalkCmd((c) => ({ n: (c?.n ?? 0) + 1, kind: "up" })); }
         if (e.key === "PageDown") { e.preventDefault(); setWalkCmd((c) => ({ n: (c?.n ?? 0) + 1, kind: "down" })); }
+        if (e.key === "p" || e.key === "P") setPerson((v) => !v);
       } else {
         if (e.key === " ") { e.preventDefault(); togglePlay(); }
         if (e.key === "ArrowRight") { e.preventDefault(); jump(1); }
@@ -176,54 +237,125 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     seek(tour!.stops[d < 0 ? back : i].t + 0.01);
   }
 
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const on = () => setFull(document.fullscreenElement === wrapRef.current);
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  function toggleFull() {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void wrapRef.current?.requestFullscreen?.();
+  }
+
   const floorLabel = level === null ? null : built.levels.find((l) => l.level === level)?.name;
   const tp = tourPose?.p;
   const tourTag = tp && tp.label.includes(":") ? tp.label.split(":")[0] : null;
   const tourName = tp ? (tp.label.includes(":") ? tp.label.slice(tp.label.indexOf(":") + 1).trim() : tp.label) : "Starting the tour…";
 
   return (
-    <div className={styles.wrap}>
-      <div className={styles.bar}>
+    <div className={styles.wrap} ref={wrapRef}>
+      {/* Phase 10e: one tidy toolbar. Views, floors, services and display options are grouped in menus. */}
+      <div className={styles.bar} role="toolbar" aria-label="3D tools">
         <button type="button" className={`${styles.tourBtn} ${mode === "tour" ? styles.tourOn : ""}`}
-          onClick={() => (mode === "tour" ? orbit() : startTour())} title="The camera walks you through the whole house, floor by floor and room by room">
+          onClick={() => (mode === "tour" ? orbit() : startTour())} title="The camera walks you through the whole building, floor by floor and room by room">
           {mode === "tour" ? "■ Stop tour" : "▶ Guided tour"}
         </button>
-        <div className={styles.seg} role="group" aria-label="View">
-          {DIRS.map((v) => (
-            <button key={v.key} type="button" title={v.hint} aria-pressed={mode === "orbit" && dir === v.key && turn === 0}
-              onClick={() => orbit({ dir: v.key, turn: 0 })}>{v.label}</button>
-          ))}
-          <button type="button" title="Walk inside yourself, at eye height" aria-pressed={mode === "walk"}
-            onClick={() => { setMode("walk"); setCamKey((k) => k + 1); }}>Walkthrough</button>
+        <div className={styles.seg} role="group" aria-label="Look from outside or walk inside">
+          <button type="button" aria-pressed={mode === "orbit"} title="Look at the building from outside" onClick={() => orbit()}>Outside</button>
+          <button type="button" aria-pressed={mode === "walk"} title="Walk inside with the little person"
+            onClick={() => { setMode("walk"); setCamKey((k) => k + 1); }}>Walk inside</button>
         </div>
+        {mode === "orbit" && <>
+        <label className={styles.pick} title="Where you look from">
+          <span>View</span>
+          <select value={dir} onChange={(e) => orbit({ dir: e.target.value as Dir, turn: 0 })}>
+            {DIRS.map((v) => <option key={v.key} value={v.key}>{v.label}</option>)}
+          </select>
+        </label>
         <div className={styles.seg} role="group" aria-label="Turn">
-          <button type="button" title="Turn the house left (45°)" aria-label="Turn left" onClick={() => orbit({ turn: turn - 1 })}>⟲</button>
-          <button type="button" title="Turn the house right (45°)" aria-label="Turn right" onClick={() => orbit({ turn: turn + 1 })}>⟳</button>
+          <button type="button" title="Turn the building left (45°)" aria-label="Turn left" onClick={() => orbit({ turn: turn - 1 })}>⟲</button>
+          <button type="button" title="Turn the building right (45°)" aria-label="Turn right" onClick={() => orbit({ turn: turn + 1 })}>⟳</button>
         </div>
-        <label className={styles.check}><input type="checkbox" checked={spin} onChange={(e) => { setSpin(e.target.checked); if (mode !== "orbit") orbit(); }} />Spin</label>
-      </div>
-      <div className={styles.bar}>
-        <span className={styles.barLabel}>Show</span>
-        <div className={styles.seg} role="group" aria-label="Floor in 3D">
-          <button type="button" aria-pressed={level === null} onClick={() => orbit({ level: null })}>Whole house</button>
-          {built.levels.map((s) => (
-            <button key={s.level} type="button" aria-pressed={level === s.level} title={`Only the ${s.name.toLowerCase()}${s.name === "Roof" ? "" : " floor"}, with room names`}
-              onClick={() => orbit({ level: s.level })}>{s.name}</button>
+        </>}
+        <label className={styles.pick} title="Show the whole building or one floor">
+          <span>Floor</span>
+          <select value={level === null ? "all" : String(level)} onChange={(e) => orbit({ level: e.target.value === "all" ? null : Number(e.target.value) })}>
+            <option value="all">Whole building</option>
+            {built.levels.map((s) => <option key={s.level} value={s.level}>{s.name === "Roof" ? "Roof" : `${s.name} floor`}</option>)}
+          </select>
+        </label>
+        <Menu label="Services" count={layers.size} title="AC ducts, wiring, water, drainage and gas">
+          {SYSTEMS.map((x) => (
+            <label key={x.key} className={styles.menuItem} title={x.hint}>
+              <input type="checkbox" checked={layers.has(x.key)} onChange={() => toggleLayer(x.key)} />
+              <i className={styles.dot} style={{ background: x.color }} />{x.label}
+            </label>
           ))}
-        </div>
-        {level === null
-          ? <label className={styles.check}><input type="checkbox" checked={apart} onChange={(e) => { setApart(e.target.checked); orbit(); }} />Floors apart</label>
-          : <label className={styles.check}><input type="checkbox" checked={below} onChange={(e) => { setBelow(e.target.checked); orbit(); }} />With floors below</label>}
-        <label className={styles.check}><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} />Room names</label>
-        <label className={styles.check}><input type="checkbox" checked={furnished} onChange={(e) => setFurnished(e.target.checked)} />Furniture</label>
-        <label className={styles.check}><input type="checkbox" checked={shadows} onChange={(e) => setShadows(e.target.checked)} />Shadows</label>
+          <hr />
+          <label className={styles.menuItem} title="Make the walls and floors see-through so the services stand out (from outside and in the Above view)">
+            <input type="checkbox" checked={xray} onChange={(e) => setXray(e.target.checked)} />X-ray (see-through walls)
+          </label>
+          <button type="button" className={styles.small} onClick={() => { const all = layers.size === SYSTEMS.length; setLayers(all ? new Set() : new Set(SYSTEMS.map((x) => x.key))); setXray(!all); }}>
+            {layers.size === SYSTEMS.length ? "Hide all" : "Show all"}
+          </button>
+        </Menu>
+        <Menu label="Display" title="Names, furniture, shadows, colours…">
+          <label className={styles.menuItem}><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} />Room names</label>
+          <label className={styles.menuItem}><input type="checkbox" checked={furnished} onChange={(e) => setFurnished(e.target.checked)} />Furniture</label>
+          <label className={styles.menuItem}><input type="checkbox" checked={shadows} onChange={(e) => setShadows(e.target.checked)} />Shadows</label>
+          <label className={styles.menuItem} title="A little person walks in front of the camera in the walkthrough and the guided tour">
+            <input type="checkbox" checked={person} onChange={(e) => setPerson(e.target.checked)} />Person
+          </label>
+          {level === null
+            ? <label className={styles.menuItem}><input type="checkbox" checked={apart} onChange={(e) => { setApart(e.target.checked); orbit(); }} />Floors apart</label>
+            : <label className={styles.menuItem}><input type="checkbox" checked={below} onChange={(e) => { setBelow(e.target.checked); orbit(); }} />With floors below</label>}
+          <label className={styles.menuItem}><input type="checkbox" checked={spin} onChange={(e) => { setSpin(e.target.checked); if (mode !== "orbit") orbit(); }} />Spin slowly</label>
+          <hr />
+          <div className={styles.menuRow}>
+            <span>Colours</span>
+            <div className={styles.seg} role="group" aria-label="Colours">
+              <button type="button" aria-pressed={look === "soft"} title="Calm sage greens, warm wood, cream walls, pale sky" onClick={() => setLook("soft")}>Soft</button>
+              <button type="button" aria-pressed={look === "bright"} title="Strong colours with more contrast (sand walls, brick boundary)" onClick={() => setLook("bright")}>Bright</button>
+            </div>
+          </div>
+        </Menu>
+        <button type="button" className={styles.fullBtn} onClick={toggleFull} title="Fill the whole screen (Esc to leave)">
+          {full ? "Exit full screen" : "⛶ Full screen"}
+        </button>
       </div>
       <div className={styles.canvas} tabIndex={0} aria-label={`3D model, ${mode === "orbit" ? dir : mode} view`}>
         <Viewer3D scene={scene} plan={plan} parts={parts} labels={labels} trees={built.trees}
           ground={{ plot: scene.ground, road: built.site.road }} mode={mode} dir={dir} turn={turn} spin={spin} show={show}
           level={mode === "walk" ? (level !== null && level !== scene.roofLevel ? level : scene.start.level) : level} camKey={camKey}
           shadows={shadows} walkCmd={walkCmd} onWalk={setPos} onDrawn={onDrawn}
-          tour={tour} tourCtl={tourCtl} onTour={onTour} />
+          tour={tour} tourCtl={tourCtl} onTour={onTour}
+          look={look} lights={built.ceil.lights} plates={built.plates} person={person} furnitureWalls={furnitureWalls}
+          xray={xray && (mode === "orbit" || view.above)} zoomCmd={zoomCmd} onZoom={onZoom} />
+        {layers.size > 0 && (
+          <div className={styles.legend} aria-label="Services legend">
+            {SYSTEMS.filter((x) => layers.has(x.key)).map((x) => (
+              <div key={x.key}>
+                <b><i className={styles.dot} style={{ background: x.color }} />{x.label}</b>
+                {built.svc.summary[x.key].length ? built.svc.summary[x.key].map((t, i) => <span key={i}>{t}</span>) : <span>Nothing to show on this plan</span>}
+                {x.key === "water" && <span><i className={styles.dot} style={{ background: "#2f6fd6" }} />cold <i className={styles.dot} style={{ background: "#d8442f" }} />hot</span>}
+              </div>
+            ))}
+            <small>Concept from the plan, to explain it. An MEP engineer must design the real sizes and routes.</small>
+          </div>
+        )}
+        <div className={styles.zoom} role="group" aria-label="Zoom">
+          <button type="button" title="Zoom in (+)" aria-label="Zoom in" onClick={() => zoomBy(mode === "orbit" ? -1 : -ZOOM.step)}>+</button>
+          <button type="button" title="Zoom out (−)" aria-label="Zoom out" onClick={() => zoomBy(mode === "orbit" ? 1 : ZOOM.step)}>−</button>
+          {mode === "orbit"
+            ? <button type="button" title="See the whole house again" onClick={() => orbit()}>Fit</button>
+            : <>
+              <button type="button" aria-pressed={view.zoom < ZOOM.firstBelow} title="Your own eyes" onClick={() => { setPerson(true); zoomTo(ZOOM.eye); }}>Eye</button>
+              <button type="button" aria-pressed={view.zoom >= ZOOM.firstBelow && !view.above} title="Behind the person" onClick={() => { setPerson(true); zoomTo(ZOOM.behind); }}>Behind</button>
+              <button type="button" aria-pressed={view.above} title="From above: see the person and the rooms round them" onClick={() => { setPerson(true); zoomTo(ZOOM.above); }}>Above</button>
+            </>}
+        </div>
         {mode === "orbit" && floorLabel && (
           <div className={styles.floorTag}>{floorLabel === "Roof" ? "Roof" : `${floorLabel} floor`}{below ? " and below" : " only"}</div>
         )}
@@ -231,7 +363,7 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
           <>
             <div className={styles.walkHint}>
               <b>{floorName(walkLevel)} floor{here ? ` · ${here}` : ""}</b>
-              <span>W/S walk · A/D side · ←/→ turn · drag to look · Shift run</span>
+              <span>W/S walk · A/D side · ←/→ turn · drag to look · Shift run · scroll or + / − zoom · double-click a spot to walk there</span>
             </div>
             <div className={styles.walkBtns}>
               <button type="button" disabled={lvls.indexOf(walkLevel) >= lvls.length - 1}
@@ -308,9 +440,10 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
       </p>
       {scene.notes.length > 0 && <div className={styles.notes}>{scene.notes.map((n, i) => <p key={i}>{n}</p>)}</div>}
       <p className={styles.help}>
-        Drag to turn the house, scroll to zoom, right-drag to move it. Front / Back / Left / Right are as you stand on the road facing the house.
+        Drag to turn the house, scroll to zoom (toward the mouse), right-drag to move it, double-click a spot to fly to it. Front / Back / Left / Right are as you stand on the road facing the house.
         Pick a floor to see only that floor with its room names. Guided tour: space pauses, ← / → go to the previous / next room.
-        3D only: plinth 1.5 ft, doors 7 ft, parapet 3 ft, boundary wall 5 ft with a 10 ft gate (ASSUMED); finishes, trees and furniture are only a picture.
+        3D only: plinth 1.5 ft, doors 7 ft, parapet 3 ft, boundary wall 5 ft with a 10 ft gate (ASSUMED); finishes, trees, lights, the street and furniture are only a picture.
+        Furniture is the same as in the 2D plan.
       </p>
     </div>
   );
@@ -348,5 +481,27 @@ function MiniMap({ plan, level, pos, onJump }: { plan: Plan; level: number; pos:
         </g>
       )}
     </svg>
+  );
+}
+
+/** A small drop-down panel for a group of options; closes on a click outside or Esc. */
+function Menu({ label, count, title, children }: { label: string; count?: number; title?: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return (
+    <div className={styles.menu} ref={ref}>
+      <button type="button" className={styles.menuBtn} aria-expanded={open} title={title} onClick={() => setOpen((o) => !o)}>
+        {label}{count ? <b className={styles.badge}>{count}</b> : null}<span aria-hidden> ▾</span>
+      </button>
+      {open && <div className={styles.menuPanel} role="group" aria-label={label}>{children}</div>}
+    </div>
   );
 }

@@ -119,18 +119,76 @@ const P: Record<string, Painter> = {
     }
   },
   asphalt: (g, n) => noise(g, n, [88, 90, 94], 40, 13, 20000, 2),
+  // Phase 10d
+  granite: (g, n) => {
+    noise(g, n, [200, 200, 198], 60, 14, 16000, 2);
+    const r = rand(15);
+    for (let i = 0; i < 2200; i++) { g.fillStyle = `rgba(${r() > 0.5 ? "20,20,22" : "255,255,255"},${0.25 + r() * 0.4})`; g.fillRect(r() * n, r() * n, 1 + r() * 2, 1 + r() * 2); }
+  },
+  linen: (g, n) => {
+    noise(g, n, [246, 244, 239], 10, 16, 3000, 1);
+    g.strokeStyle = "rgba(0,0,0,0.035)";
+    for (let i = 0; i < n; i += 3) { g.beginPath(); g.moveTo(0, i); g.lineTo(n, i); g.stroke(); g.beginPath(); g.moveTo(i, 0); g.lineTo(i, n); g.stroke(); }
+  },
+  weave: (g, n) => {
+    // a fine, soft fabric weave (only a little light and dark)
+    g.fillStyle = "rgb(228,228,228)"; g.fillRect(0, 0, n, n);
+    const c = n / 64;
+    for (let j = 0; j < 64; j++) for (let i = 0; i < 64; i++) {
+      if ((i + j) % 2) continue;
+      g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(i * c, j * c, c, c);
+    }
+    const r = rand(20);
+    for (let k = 0; k < 4000; k++) { g.fillStyle = `rgba(0,0,0,${r() * 0.05})`; g.fillRect(r() * n, r() * n, 2, 2); }
+  },
+  ceilingTile: (g, n) => noise(g, n, [250, 249, 245], 8, 17, 5000, 2),
+  lawn: (g, n) => {
+    noise(g, n, [181, 198, 172], 26, 18, 22000, 2);
+    const r = rand(19);
+    for (let i = 0; i < 500; i++) {
+      g.strokeStyle = `rgba(${120 + r() * 30},${150 + r() * 30},${110 + r() * 20},0.35)`;
+      const x = r() * n, y = r() * n;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + r() * 3 - 1.5, y - 3 - r() * 4); g.stroke();
+    }
+  },
 };
 
 // feet covered by one repeat of each texture
 const SCALE: Record<string, number> = {
   plaster: 6, concrete: 8, stone: 3, marble: 2, wood: 4, tileS: 1, tileL: 2, floorPlain: 6, doorWood: 3, grass: 12,
-  paving: 3, asphalt: 14, parapet: 6,
+  paving: 3, asphalt: 14, parapet: 6, lawn: 12, granite: 2.5, linen: 1.5, weave: 0.5, ceilingTile: 4, photoWood: 2.6,
 };
+
+// Phase 10d: a real wood photo (Poly Haven "Wood Table 001", CC0) for furniture and wooden floors.
+// Until it has loaded (or if the file is missing) the painted wood above is used; when it arrives,
+// every material that uses it gets the new picture.
+const photoMats = new Set<THREE.MeshStandardMaterial>();
+let photo: THREE.Texture | null = null;
+let photoAsked = false;
+function photoWood(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
+  photoMats.add(m);
+  if (photo) { m.map = photo; return m; }
+  m.map = texture("wood");
+  if (!photoAsked && typeof window !== "undefined") {
+    photoAsked = true;
+    new THREE.TextureLoader().load("/textures/wood-color.jpg", (t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      photo = t;
+      photoMats.forEach((mm) => { mm.map = t; mm.needsUpdate = true; });
+      onTextureLoaded.forEach((f) => f());
+    }, undefined, () => {});
+  }
+  return m;
+}
+/** Called when a picture texture has arrived (the viewer redraws). */
+export const onTextureLoaded = new Set<() => void>();
 
 const texCache = new Map<string, THREE.Texture>();
 export function texture(name: string): THREE.Texture {
   let t = texCache.get(name);
-  if (!t) { t = canvasTex(name === "grass" || name === "asphalt" ? 512 : 256, P[name] ?? P.plaster); texCache.set(name, t); }
+  if (!t) { t = canvasTex(name === "grass" || name === "asphalt" || name === "lawn" ? 512 : 256, P[name] ?? P.plaster); texCache.set(name, t); }
   return t;
 }
 
@@ -164,7 +222,7 @@ export function worldUV(m: THREE.MeshStandardMaterial | THREE.MeshPhysicalMateri
 const matCache = new Map<string, THREE.Material>();
 
 /** The three.js material for a material key (shared, made once). */
-export function material(key: MatKey | "grass" | "paving" | "asphalt"): THREE.Material {
+export function material(key: MatKey | "grass" | "paving" | "asphalt" | "lawn"): THREE.Material {
   const hit = matCache.get(key);
   if (hit) return hit;
   let m: THREE.Material;
@@ -185,6 +243,7 @@ export function material(key: MatKey | "grass" | "paving" | "asphalt"): THREE.Ma
     case "floorPlain": m = tex("floorPlain", 0.8); break;
     case "doorWood": m = tex("doorWood", 0.6); break;
     case "grass": m = tex("grass", 1); break;
+    case "lawn": m = tex("lawn", 1); break;
     case "paving": m = tex("paving", 0.9); break;
     case "asphalt": m = tex("asphalt", 0.95); break;
     case "frame": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.35, metalness: 0.6 }); break;
@@ -195,10 +254,58 @@ export function material(key: MatKey | "grass" | "paving" | "asphalt"): THREE.Ma
     case "fabric": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95 }); break;
     case "ceramic": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.12, envMapIntensity: 1 }); break;
     case "steel": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.3, metalness: 0.7 }); break;
+    // Phase 10d: furniture, ceilings, lights, the little person
+    case "furn": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.45 }); break;
+    case "fWood": { const mm = photoWood(new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0 })); worldUV(mm, SCALE.photoWood); m = mm; break; }
+    case "velvet": {
+      // Phase 10e: a standard material (sheen made every frame slower for little gain)
+      const mm = new THREE.MeshStandardMaterial({ map: texture("weave"), color: "#ffffff", roughness: 0.86 });
+      worldUV(mm, SCALE.weave); m = mm; break;
+    }
+    case "linen": m = tex("linen", 0.95); break;
+    case "lampShade": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9, emissive: "#ffe2b0", emissiveIntensity: 0.55 }); break;
+    case "screen": m = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.08, metalness: 0.1, clearcoat: 1, envMapIntensity: 1.2 }); break;
+    case "fruit": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.45 }); break;
+    case "stoneTop": m = tex("granite", 0.22, { envMapIntensity: 0.9 }); break;
+    case "mirror": m = new THREE.MeshStandardMaterial({ color: "#e9eef0", roughness: 0.02, metalness: 1, envMapIntensity: 1.4 }); break;
+    case "paint": m = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08 }); break;
+    case "carGlass": m = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.05, metalness: 0.2, clearcoat: 1, envMapIntensity: 1.5 }); break;
+    case "rubber": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9 }); break;
+    case "lamp": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.4, emissive: "#fff1d6", emissiveIntensity: 1.6 }); break;
+    case "tail": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.3, emissive: "#8a1a10", emissiveIntensity: 0.8 }); break;
+    case "ceiling": m = tex("ceilingTile", 0.97, { side: THREE.DoubleSide }); break;
+    case "skin": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6 }); break;
+    case "cloth": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85 }); break;
+    case "hair": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.75 }); break;
+    // Phase 10e: building services (colour per instance)
+    case "pipe": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.38, metalness: 0.05 }); break;
+    case "duct": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.42, metalness: 0.55 }); break;
+    case "unit": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.35 }); break;
+    case "grille": m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6, metalness: 0.3 }); break;
     default: m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.7 }); break;
   }
   matCache.set(key, m);
   return m;
+}
+
+// Phase 10e: "X-ray" — the building turns see-through so the services inside stand out.
+const GHOST = new Set(["plaster", "parapet", "concrete", "stone", "marble", "wood", "tileS", "tileL", "floorPlain", "doorWood", "frame",
+  "ceiling", "tank", "solar"]);
+export const isGhostable = (key: string) => GHOST.has(key);
+const ghostCache = new Map<string, THREE.Material>();
+export function ghost(key: MatKey): THREE.Material {
+  let g = ghostCache.get(key);
+  if (!g) {
+    const m = (material(key) as THREE.MeshStandardMaterial).clone();
+    m.transparent = true;
+    m.opacity = key === "marble" || key === "wood" || key === "tileS" || key === "tileL" || key === "floorPlain" || key === "stone" ? 0.32 : 0.13;
+    m.depthWrite = false;
+    m.onBeforeCompile = (material(key) as THREE.MeshStandardMaterial).onBeforeCompile;
+    m.customProgramCacheKey = (material(key) as THREE.MeshStandardMaterial).customProgramCacheKey;
+    ghostCache.set(key, m);
+    g = m;
+  }
+  return g;
 }
 
 /** A sky as an equirectangular picture (z up is handled by turning the background): blue at

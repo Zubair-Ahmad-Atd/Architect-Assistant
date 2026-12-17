@@ -153,6 +153,7 @@ export default function PlansStep({ projectId, initialView = "2d" }: { projectId
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar} role="toolbar" aria-label="Plan tools" onPointerDown={() => { area.current = "2d"; }}>
+        {mode !== "3d" && (                       /* in 3D the Floor menu of the 3D toolbar picks the floor */
         <div className={styles.seg} role="group" aria-label="Floor">
           {data.levels.map((lv) => (
             <button key={lv} type="button" aria-pressed={lv === level} onClick={() => { setLevel(lv); setSel(null); }}>
@@ -160,6 +161,7 @@ export default function PlansStep({ projectId, initialView = "2d" }: { projectId
             </button>
           ))}
         </div>
+        )}
         {mode !== "3d" && (
           <>
             <span className={styles.sep} />
@@ -228,7 +230,7 @@ export default function PlansStep({ projectId, initialView = "2d" }: { projectId
         </div>
       )}
 
-      <div className={mode === "split" ? styles.mainSplit : styles.main}>
+      <div className={mode === "split" ? styles.mainSplit : mode === "3d" ? styles.main3d : styles.main}>
         {mode !== "3d" && (
           <div className={styles.canvasBox} ref={box} tabIndex={0} onPointerDown={() => { area.current = "2d"; box.current?.focus({ preventScroll: true }); }}
             aria-label="2D plan editor. V select, D add door, W add window, Delete, Ctrl+Z undo, arrows move.">
@@ -256,7 +258,7 @@ export default function PlansStep({ projectId, initialView = "2d" }: { projectId
           </div>
         )}
 
-        <aside className={mode === "split" ? styles.sideBelow : styles.side}>
+        <aside className={mode === "2d" ? styles.side : styles.sideBelow}>{/* 3D only: the rules sit below the model, not beside it */}
           {mode !== "3d" && inspector()}
 
           <section className={check.passed ? styles.ok : styles.bad} aria-label="Rules check">

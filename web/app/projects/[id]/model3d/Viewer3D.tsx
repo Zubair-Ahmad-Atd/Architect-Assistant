@@ -12,12 +12,19 @@
 // Phase 10c: six side views (corner, front, back, left, right, top), turning 45 degrees at a time,
 // a slow spin, the guided tour (lib/phase10c/tour.ts) that drives the camera by itself, trees,
 // stronger sun and deeper sky for more contrast.
+// Phase 10d: furniture models (rounded solids, lib/phase10d/models.ts), the Soft look (pale sky and
+// haze), ceilings with lights that switch on near you, name plates over the doors, and a little
+// person who walks in front of the camera in the walkthrough and on the guided tour.
+// Phase 10e: building services (ducts, wiring, pipes) with an X-ray view, one zoom from your own
+// eyes to high above the person (mouse wheel, + / − keys or buttons), double-click to walk there,
+// faster walking, and speed: shadows drawn only when something changes, sharpness that adapts.
 // The frame loop runs only when something moves (orbit easing, a flight, a spin, walking, the tour).
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 import { type Scene } from "@/lib/phase10/scene3d";
 import { partMatrix, keyOf } from "@/lib/phase10/view3d";
@@ -28,7 +35,14 @@ import { blockers } from "@/lib/phase10/scene3d";
 import type { Plan3 } from "@/lib/phase10/scene3d";
 import { sampleTour, type Tour, type TourPose } from "@/lib/phase10c/tour";
 import { viewCamera, type Dir, type Show, type Tree } from "@/lib/phase10c/views";
-import { labelTexture, material, skyTexture } from "./materials";
+import { type Light3, type Plate3 } from "@/lib/phase10d/interior";
+import { followCamera, walkGrid, walkTo, ZOOM } from "@/lib/phase10e/camera";
+import type { Grid } from "@/lib/phase10c/tour";
+import { AIR, type Look } from "@/lib/phase10d/look";
+import type { Rect } from "@/lib/phase10/scene3d";
+import { EYE_FT } from "@/lib/phase10/scene3d";
+import { Air, Person, Plates, RoomLights, type PersonState } from "./Interior3D";
+import { ghost, isGhostable, labelTexture, material, onTextureLoaded, skyTexture } from "./materials";
 
 export type WalkCmd = { n: number; kind: "up" | "down" | "teleport" | "reset"; x?: number; y?: number; level?: number; yaw?: number };
 export type Mode = "orbit" | "walk" | "tour";
@@ -56,23 +70,39 @@ type Props = {
   tour?: Tour | null;
   tourCtl?: TourCtl;
   onTour?: (p: TourPose, t: number) => void;
+  // Phase 10d
+  look: Look;
+  lights: Light3[];
+  plates: Plate3[];
+  person: boolean;                                  // show the little person (walk and tour)
+  furnitureWalls?: (level: number) => Rect[];       // furniture you cannot walk through
+  // Phase 10e
+  xray: boolean;                                    // building see-through, services stand out
+  zoomCmd?: { n: number; value?: number; delta?: number };
+  onZoom?: (zoom: number, above: boolean) => void;
 };
 
 export default function Viewer3D(props: Props) {
   const walk = props.mode === "walk";
+  const personState = useRef<PersonState>({ visible: false, x: 0, y: 0, z: 0, yaw: 0, speed: 0 });
+  const walkLevel = useRef<number | null>(null);
   const moving = props.mode !== "orbit" || props.spin;
+  const b = props.scene.bounds;
+  const airCenter = useMemo<[number, number, number]>(() => [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2], [b]);
   return (
     <Canvas
       shadows={props.shadows}
-      dpr={[1, 1.75]}
+      dpr={[0.75, 1.5]}
       frameloop={moving ? "always" : "demand"}
       camera={{ fov: walk ? 72 : 45, near: 0.25, far: 4000, position: [0, -80, 60] }}
       onCreated={({ camera, gl, scene }) => {
         camera.up.set(0, 0, 1);
+        gl.shadowMap.autoUpdate = false;         // Phase 10e: shadows are redrawn only when the model changes
+        gl.shadowMap.needsUpdate = true;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.02;
         const sky = skyTexture();
-        scene.background = sky;
+        if (!scene.background) scene.background = sky;        // the Soft look sets its own (Air)
         scene.backgroundRotation.set(Math.PI / 2, 0, 0);
         const pm = new THREE.PMREMGenerator(gl);
         scene.environment = pm.fromEquirectangular(sky).texture;
@@ -83,22 +113,29 @@ export default function Viewer3D(props: Props) {
       gl={{ antialias: true, preserveDrawingBuffer: true }}
       aria-label="3D model of the house"
     >
+      <Air look={props.look} center={airCenter} />
       <Lights scene={props.scene} shadows={props.shadows} inside={props.mode !== "orbit"} />
-      <Ground scene={props.scene} plot={props.ground.plot} road={props.ground.road} />
-      <Trees trees={props.trees} shadows={props.shadows} />
-      <Batches parts={props.parts} shadows={props.shadows} onDrawn={props.onDrawn} />
+      <RoomLights lights={props.lights} on={props.mode !== "orbit"} level={walkLevel} />
+      <Ground scene={props.scene} plot={props.ground.plot} road={props.ground.road} look={props.look} />
+      <Trees trees={props.trees} shadows={props.shadows} look={props.look} />
+      <Batches parts={props.parts} shadows={props.shadows} onDrawn={props.onDrawn} xray={props.xray} />
+      <ShadowRefresh deps={[props.parts, props.shadows, props.look, props.xray]} />
+      <AdaptiveSharpness max={props.mode === "orbit" ? 1.5 : 1.25} />
+      {props.mode !== "orbit" && <Plates plates={props.plates} />}
+      <Person state={personState} shadows={props.shadows} />
       {!walk && <Labels labels={props.labels} h={Math.max(2.3, Math.min(4.2, Math.max(props.scene.bounds.max[0] - props.scene.bounds.min[0], props.scene.bounds.max[1] - props.scene.bounds.min[1]) / 15))} />}
-      <CameraRig {...props} />
+      <CameraRig {...props} personState={personState} walkLevel={walkLevel} />
+      <TextureWatch />
     </Canvas>
   );
 }
 
 // ------------------------------------------------------------------ instanced batches, one per material
-function Batches({ parts, shadows, onDrawn }: { parts: XPart[]; shadows: boolean; onDrawn?: () => void }) {
+function Batches({ parts, shadows, onDrawn, xray }: { parts: XPart[]; shadows: boolean; onDrawn?: () => void; xray: boolean }) {
   const groups = useMemo(() => {
     const m = new Map<string, XPart[]>();
     for (const p of parts) {
-      const k = p.kind === "tank" ? "tank" : p.mat;
+      const k = `${p.kind === "tank" ? "tank" : p.mat}|${p.shape ?? (p.kind === "tank" ? "cyl" : "box")}`;
       m.set(k, [...(m.get(k) ?? []), p]);
     }
     return [...m.entries()];
@@ -111,17 +148,72 @@ function Batches({ parts, shadows, onDrawn }: { parts: XPart[]; shadows: boolean
     invalidate();
     if (onDrawn) requestAnimationFrame(() => requestAnimationFrame(onDrawn));
   }, [parts, onDrawn, invalidate]);
-  return <>{groups.map(([k, ps]) => <Instances key={`${k}-${ps.length}`} mat={k as MatKey} parts={ps} shadows={shadows} />)}</>;
+  return <>{groups.map(([k, ps]) => {
+    const [mat, shape] = k.split("|");
+    return <Instances key={`${k}-${ps.length}`} mat={mat as MatKey} shape={shape as Shape} parts={ps} shadows={shadows} xray={xray} />;
+  })}</>;
 }
 
 const cylinder = (() => { let g: THREE.CylinderGeometry | null = null; return () => {
   if (!g) { g = new THREE.CylinderGeometry(0.5, 0.5, 1, 28); g.rotateX(Math.PI / 2); } return g; }; })();
 const unitBox = (() => { let g: THREE.BoxGeometry | null = null; return () => (g ??= new THREE.BoxGeometry(1, 1, 1)); })();
+type Shape = "box" | "rbox" | "soft" | "cyl" | "sphere";
+const shapes = new Map<Shape, THREE.BufferGeometry>();
+function geometryOf(shape: Shape): THREE.BufferGeometry {
+  let g = shapes.get(shape);
+  if (!g) {
+    g = shape === "rbox" ? new RoundedBoxGeometry(1, 1, 1, 3, 0.1)
+      : shape === "soft" ? new RoundedBoxGeometry(1, 1, 1, 4, 0.3)
+        : shape === "sphere" ? new THREE.SphereGeometry(0.5, 22, 16)
+          : shape === "cyl" ? cylinder() : unitBox();
+    shapes.set(shape, g);
+  }
+  return g;
+}
 
-function Instances({ mat, parts, shadows }: { mat: MatKey; parts: XPart[]; shadows: boolean }) {
+/** Redraw once the wood photo has arrived. */
+function TextureWatch() {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => { const f = () => invalidate(); onTextureLoaded.add(f); return () => { onTextureLoaded.delete(f); }; }, [invalidate]);
+  return null;
+}
+
+/** Phase 10e: shadows are drawn again only when the model or the light changes (not every frame). */
+function ShadowRefresh({ deps }: { deps: unknown[] }) {
+  const gl = useThree((s) => s.gl);
+  const invalidate = useThree((s) => s.invalidate);
+  const frames = useRef(0);
+  useEffect(() => { frames.current = 3; invalidate(); }, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const f = () => { frames.current = 3; }; onTextureLoaded.add(f); return () => { onTextureLoaded.delete(f); }; }, []);
+  useFrame(() => { if (frames.current > 0) { frames.current--; gl.shadowMap.needsUpdate = true; } });
+  return null;
+}
+
+/** Phase 10e: keep moving smooth — lower the sharpness a little on a slow computer, raise it again when it is fast. */
+function AdaptiveSharpness({ max }: { max: number }) {
+  const setDpr = useThree((s) => s.setDpr);
+  const top = () => Math.min(max, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
+  const acc = useRef({ t: 0, n: 0, cur: 1 });
+  useEffect(() => { acc.current.cur = top(); setDpr(acc.current.cur); }, [max, setDpr]); // eslint-disable-line react-hooks/exhaustive-deps
+  useFrame((_, dt) => {
+    const a = acc.current;
+    a.t += dt; a.n++;
+    if (a.t < 1) return;
+    const ms = (a.t / a.n) * 1000;
+    a.t = 0; a.n = 0;
+    let next = a.cur;
+    if (ms > 30) next = Math.max(0.7, a.cur - 0.15);
+    else if (ms < 17) next = Math.min(top(), a.cur + 0.1);
+    if (Math.abs(next - a.cur) > 1e-3) { a.cur = next; setDpr(next); }
+  });
+  return null;
+}
+
+function Instances({ mat, shape, parts, shadows, xray }: { mat: MatKey; shape: Shape; parts: XPart[]; shadows: boolean; xray: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const invalidate = useThree((s) => s.invalidate);
   const glass = mat === "glass";
+  const flat = mat === "ceiling" || mat === "lamp";
   useLayoutEffect(() => {
     const mesh = ref.current;
     if (!mesh) return;
@@ -136,9 +228,10 @@ function Instances({ mat, parts, shadows }: { mat: MatKey; parts: XPart[]; shado
     invalidate();
   }, [parts, invalidate]);
   if (!parts.length) return null;
-  const geo = mat === "tank" ? cylinder() : unitBox();
+  const geo = geometryOf(shape);
+  const see = xray && isGhostable(mat);
   return (
-    <instancedMesh ref={ref} args={[geo, material(mat), parts.length]} castShadow={shadows && !glass} receiveShadow={!glass}
+    <instancedMesh ref={ref} args={[geo, see ? ghost(mat) : material(mat), parts.length]} castShadow={shadows && !glass && !flat && !see} receiveShadow={!glass && !see}
       frustumCulled={false} renderOrder={glass ? 2 : 0} />
   );
 }
@@ -175,7 +268,7 @@ function Lights({ scene, shadows, inside }: { scene: Scene; shadows: boolean; in
 function CameraLamp() {
   const ref = useRef<THREE.PointLight>(null);
   useFrame(({ camera }) => { ref.current?.position.set(camera.position.x, camera.position.y, camera.position.z + 2.5); });
-  return <pointLight ref={ref} intensity={55} distance={0} decay={1.35} color="#fff3e0" />;
+  return <pointLight ref={ref} intensity={16} distance={0} decay={1.35} color="#fff3e0" />;
 }
 
 function shapeOf(pts: number[][]) {
@@ -185,14 +278,14 @@ function shapeOf(pts: number[][]) {
   return s;
 }
 
-function Ground({ scene, plot, road }: { scene: Scene; plot: number[][]; road: number[][] | null }) {
+function Ground({ scene, plot, road, look }: { scene: Scene; plot: number[][]; road: number[][] | null; look: Look }) {
   const plotShape = useMemo(() => shapeOf(plot), [plot]);
   const roadShape = useMemo(() => (road ? shapeOf(road) : null), [road]);
   const { min, max } = scene.bounds;
   const cx = (min[0] + max[0]) / 2, cy = (min[1] + max[1]) / 2;
   return (
     <>
-      <mesh position={[cx, cy, -0.06]} receiveShadow material={material("grass")}>
+      <mesh position={[cx, cy, -0.06]} receiveShadow material={material(look === "soft" ? "lawn" : "grass")}>
         <planeGeometry args={[900, 900]} />
       </mesh>
       <mesh position={[0, 0, 0.02]} receiveShadow material={material("paving")}>
@@ -208,7 +301,7 @@ function Ground({ scene, plot, road }: { scene: Scene; plot: number[][]; road: n
 }
 
 // ------------------------------------------------------------------ trees round the plot
-function Trees({ trees, shadows }: { trees: Tree[]; shadows: boolean }) {
+function Trees({ trees, shadows, look }: { trees: Tree[]; shadows: boolean; look: Look }) {
   const trunk = useRef<THREE.InstancedMesh>(null);
   const crown = useRef<THREE.InstancedMesh>(null);
   const geo = useMemo(() => {
@@ -224,7 +317,7 @@ function Trees({ trees, shadows }: { trees: Tree[]; shadows: boolean }) {
     const a = trunk.current, b = crown.current;
     if (!a || !b) return;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
-    const greens = ["#3f7a34", "#4b8a3a", "#356b2e", "#5a9440"];
+    const greens = AIR[look].trees;
     trees.forEach((t, i) => {
       const th = t.h * 0.45;
       a.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, t.y, th / 2), q, new THREE.Vector3(1, 1, th)));
@@ -233,7 +326,7 @@ function Trees({ trees, shadows }: { trees: Tree[]; shadows: boolean }) {
     });
     a.instanceMatrix.needsUpdate = true; b.instanceMatrix.needsUpdate = true;
     if (b.instanceColor) b.instanceColor.needsUpdate = true;
-  }, [trees]);
+  }, [trees, look]);
   if (!trees.length) return null;
   return (
     <>
@@ -260,8 +353,9 @@ function Labels({ labels, h }: { labels: Label3[]; h: number }) {
 }
 
 // ------------------------------------------------------------------ camera: orbit with easing, flights, spin, walking, tour
-function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, walkCmd, onWalk, tour, tourCtl, onTour }: Props) {
-  const { camera, gl, invalidate } = useThree();
+function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, walkCmd, onWalk, tour, tourCtl, onTour,
+  person, furnitureWalls, personState, walkLevel, zoomCmd, onZoom }: Props & { personState: React.RefObject<PersonState>; walkLevel: React.RefObject<number | null> }) {
+  const { camera, gl, invalidate, scene: threeScene } = useThree();
   const controls = useMemo(() => {
     camera.up.set(0, 0, 1);
     const c = new OrbitControls(camera, gl.domElement);
@@ -274,10 +368,29 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
     c.zoomSpeed = 0.9;
     c.rotateSpeed = 0.7;
     c.autoRotateSpeed = 1.2;
+    c.zoomToCursor = true;            // Phase 10e: scroll zooms toward the mouse
     return c;
   }, [camera, gl]);
+  // Phase 10e fix: keep the camera near the building. Zooming out stops at a few building sizes,
+  // and zooming toward the sky cannot drag the centre of the view far away from the house.
   useEffect(() => {
-    const on = () => invalidate();
+    const { min, max } = scene.bounds;
+    const size = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2], 30);
+    controls.maxDistance = Math.max(160, size * 4.5);
+  }, [controls, scene]);
+  useEffect(() => {
+    const { min, max } = scene.bounds;
+    const m = 25;
+    const on = () => {
+      const t = controls.target;
+      const x = Math.min(Math.max(t.x, min[0] - m), max[0] + m), y = Math.min(Math.max(t.y, min[1] - m), max[1] + m), z = Math.min(Math.max(t.z, -2), max[2] + 10);
+      if (x !== t.x || y !== t.y || z !== t.z) {
+        const dx = x - t.x, dy = y - t.y, dz = z - t.z;
+        t.set(x, y, z);
+        controls.object.position.x += dx; controls.object.position.y += dy; controls.object.position.z += dz;
+      }
+      invalidate();
+    };
     controls.addEventListener("change", on);
     return () => { controls.removeEventListener("change", on); controls.dispose(); };
   }, [controls, invalidate]);
@@ -398,13 +511,125 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
   }, [mode, gl]);
 
   const reported = useRef(0);
+  // Phase 10d: the camera behind the little person eases after them (no jerks), and snaps on a jump
+  const chase = useRef<{ pos: THREE.Vector3; look: THREE.Vector3; on: boolean; last: [number, number] | null }>(
+    { pos: new THREE.Vector3(), look: new THREE.Vector3(), on: false, last: null });
+  const follow = (px: number, py: number, floorZ: number, yaw: number, pitch: number, lv: number, speed: number, dt: number) => {
+    const st = scene.storeys.find((x) => x.level === lv);
+    const ch = followCamera(px, py, floorZ, yaw, pitch, wallsAt(lv), st ? st.wallTop : floorZ + 10, zoomNow.current);
+    if (ch.above !== aboveRef.current || Math.abs(zoomNow.current - zoomSent.current) > 0.02) {
+      aboveRef.current = ch.above; zoomSent.current = zoomNow.current;
+      onZoom?.(zoomNow.current, ch.above);
+    }
+    const ps = personState.current;
+    Object.assign(ps, { visible: !ch.first, x: px, y: py, z: floorZ, yaw, speed });
+    const c = chase.current;
+    const to = new THREE.Vector3(...ch.pos), lk = new THREE.Vector3(...ch.look);
+    const k = 1 - Math.exp(-Math.min(dt, 0.1) * 7);
+    if (!c.on || (c.pos.distanceTo(to) > 14 && !zooming.current) || ch.first) { c.pos.copy(to); c.look.copy(lk); }
+    else { c.pos.lerp(to, k); c.look.lerp(lk, Math.min(1, k * 1.5)); }
+    c.on = true;
+    camera.position.copy(c.pos);
+    camera.lookAt(c.look);
+  };
+  const noPerson = () => { personState.current.visible = false; chase.current.on = false; };
+
+  // ---- Phase 10e: zoom (wheel, + / − keys, buttons) for the walk and the tour, double-click to walk there
+  const zoomWant = useRef<number>(ZOOM.behind);
+  const zoomNow = useRef<number>(ZOOM.behind);
+  const zoomSent = useRef<number>(-1);
+  const aboveRef = useRef(false);
+  const zooming = useRef(false);
+  const autoPath = useRef<{ pts: [number, number][]; level: number; stuck: number; last: [number, number] } | null>(null);
+  const marker = useRef<THREE.Mesh | null>(null);
+  const grids = useMemo(() => new Map<number, Grid | null>(), [scene, furnitureWalls]); // eslint-disable-line react-hooks/exhaustive-deps
+  const gridAt = (lv: number) => { if (!grids.has(lv)) grids.set(lv, walkGrid(scene, plan, lv, furnitureWalls?.(lv) ?? [])); return grids.get(lv)!; };
+  useEffect(() => {
+    if (!zoomCmd) return;
+    if (mode === "orbit") {
+      // dolly toward / away from the point you look at
+      const k = zoomCmd.delta !== undefined ? (zoomCmd.delta > 0 ? 1.45 : 0.68) : 1;
+      const to = controls.target.clone().add(camera.position.clone().sub(controls.target).multiplyScalar(k));
+      flight.current = { t: 0, from: camera.position.clone(), to, fromT: controls.target.clone(), toT: controls.target.clone() };
+    } else {
+      zoomWant.current = Math.max(0, Math.min(1, zoomCmd.value ?? zoomWant.current + (zoomCmd.delta ?? 0)));
+    }
+    invalidate();
+  }, [zoomCmd]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (mode === "orbit") return;
+    const el = gl.domElement;
+    const wheel = (e: WheelEvent) => { e.preventDefault(); zoomWant.current = Math.max(0, Math.min(1, zoomWant.current + Math.sign(e.deltaY) * Math.min(0.09, Math.abs(e.deltaY) * 0.0011))); };
+    const key = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest?.("input, select, textarea")) return;
+      if (e.code === "Equal" || e.code === "NumpadAdd") zoomWant.current = Math.max(0, zoomWant.current - ZOOM.step);
+      if (e.code === "Minus" || e.code === "NumpadSubtract") zoomWant.current = Math.min(1, zoomWant.current + ZOOM.step);
+    };
+    const dbl = (e: MouseEvent) => {
+      if (mode !== "walk") return;
+      const r = el.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      const w = me.current;
+      const base = scene.storeys.find((s) => s.level === w.level)?.base ?? 0;
+      const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), -base), new THREE.Vector3());
+      if (!hit) return;
+      const g = gridAt(w.level);
+      const path = g ? walkTo(g, [w.x, w.y], [hit.x, hit.y]) : null;
+      if (!path) return;
+      autoPath.current = { pts: path.slice(1), level: w.level, stuck: 0, last: [w.x, w.y] };
+      if (marker.current) { marker.current.position.set(path[path.length - 1][0], path[path.length - 1][1], base + 0.06); marker.current.visible = true; }
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    el.addEventListener("dblclick", dbl);
+    window.addEventListener("keydown", key);
+    return () => { el.removeEventListener("wheel", wheel); el.removeEventListener("dblclick", dbl); window.removeEventListener("keydown", key); };
+  }, [mode, gl, camera, scene]); // eslint-disable-line react-hooks/exhaustive-deps
+  // orbit: double-click a spot to fly there
+  useEffect(() => {
+    if (mode !== "orbit") return;
+    const el = gl.domElement;
+    const dbl = (e: MouseEvent) => {
+      const r = el.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      const hit = ray.intersectObjects(threeScene.children, true).find((h) => (h.object as THREE.Mesh).isMesh && h.distance > 0.5);
+      if (!hit) return;
+      const to = hit.point.clone().add(camera.position.clone().sub(hit.point).multiplyScalar(0.55));
+      flight.current = { t: 0, from: camera.position.clone(), to, fromT: controls.target.clone(), toT: hit.point.clone() };
+      invalidate();
+    };
+    el.addEventListener("dblclick", dbl);
+    return () => el.removeEventListener("dblclick", dbl);
+  }, [mode, gl, camera, controls, invalidate]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useFrame((state, dt) => {
+    if (mode !== "orbit") {
+      const d = zoomWant.current - zoomNow.current;
+      zooming.current = Math.abs(d) > 1e-3;
+      zoomNow.current += d * (1 - Math.exp(-Math.min(dt, 0.1) * 6));
+      if (!person) zoomNow.current = 0;
+    }
     if (mode === "tour" && tour) {
       const c = ctl.current;
       if (c?.playing) tourT.current = Math.min(tour.total, tourT.current + Math.min(dt, 0.1) * (c.speed || 1));
       const p = sampleTour(tour, tourT.current);
-      camera.position.set(...p.pos);
-      camera.lookAt(...p.look);
+      walkLevel.current = p.level;
+      const st = p.level !== null ? scene.storeys.find((x) => x.level === p.level) : undefined;
+      if (person && st && p.show.mode === "inside" && Math.abs(p.pos[2] - (st.base + EYE_FT)) < 1.2) {
+        // the little person walks the tour; the camera follows them
+        const last = chase.current.last;
+        const speed = last && dt > 0 ? Math.hypot(p.pos[0] - last[0], p.pos[1] - last[1]) / Math.max(dt, 1e-3) : 0;
+        const yaw = Math.atan2(p.look[1] - p.pos[1], p.look[0] - p.pos[0]);
+        const pitch = Math.atan2(p.look[2] - p.pos[2], Math.hypot(p.look[0] - p.pos[0], p.look[1] - p.pos[1]) || 1);
+        follow(p.pos[0], p.pos[1], st.base, yaw, pitch * 0.5, st.level, Math.min(speed, 8), dt);
+        chase.current.last = [p.pos[0], p.pos[1]];
+      } else {
+        noPerson();
+        chase.current.last = null;
+        camera.position.set(...p.pos);
+        camera.lookAt(...p.look);
+      }
       const r = tourRep.current;
       if (onTour && (p.seg !== r.seg || state.clock.elapsedTime - r.at > 0.2 || p.done)) {
         tourRep.current = { at: state.clock.elapsedTime, seg: p.seg };
@@ -415,16 +640,46 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
     if (mode === "walk") {
       const w = me.current;
       const base = scene.storeys.find((s) => s.level === w.level)?.base ?? 0;
-      me.current = walkFrame(w, keys.current, dt, wallsAt(w.level), base);
+      // furniture blocks the way too (unless you are standing in it after a jump)
+      const fw = furnitureWalls?.(w.level) ?? [];
+      const inside = fw.some((r) => w.x > r[0] - 0.7 && w.x < r[2] + 0.7 && w.y > r[1] - 0.7 && w.y < r[3] + 0.7);
+      let k = keys.current;
+      const ap = autoPath.current;
+      if (ap && (Object.values(k).some(Boolean) || ap.level !== w.level)) autoPath.current = null;          // a key takes over
+      else if (ap) {
+        let [tx, ty] = ap.pts[0];
+        if (Math.hypot(tx - w.x, ty - w.y) < 0.6) { ap.pts.shift(); if (!ap.pts.length) { autoPath.current = null; } else [tx, ty] = ap.pts[0]; }
+        if (autoPath.current) {
+          let want = Math.atan2(ty - w.y, tx - w.x);
+          while (want - w.tYaw > Math.PI) want -= 2 * Math.PI;
+          while (want - w.tYaw < -Math.PI) want += 2 * Math.PI;
+          w.tYaw = want;
+          // walk once facing the right way (turn on the spot first)
+          k = { fwd: Math.abs(want - w.yaw) < 0.9, back: false, left: false, right: false, turnL: false, turnR: false, run: Math.hypot(tx - w.x, ty - w.y) > 12 };
+          ap.stuck = Math.hypot(w.x - ap.last[0], w.y - ap.last[1]) < 0.01 && k.fwd ? ap.stuck + dt : 0;
+          ap.last = [w.x, w.y];
+          if (ap.stuck > 0.8) autoPath.current = null;
+        }
+      }
+      if (!autoPath.current && marker.current) marker.current.visible = false;
+      me.current = walkFrame(w, k, dt, inside ? wallsAt(w.level) : [...wallsAt(w.level), ...fw], base);
       const n = me.current;
-      camera.position.set(n.x, n.y, n.z);
-      camera.lookAt(n.x + Math.cos(n.yaw) * Math.cos(n.pitch), n.y + Math.sin(n.yaw) * Math.cos(n.pitch), n.z + Math.sin(n.pitch));
+      walkLevel.current = n.level;
+      if (person) {
+        follow(n.x, n.y, base, n.yaw, n.pitch, n.level, Math.hypot(n.vx, n.vy), dt);
+      } else {
+        noPerson();
+        camera.position.set(n.x, n.y, n.z);
+        camera.lookAt(n.x + Math.cos(n.yaw) * Math.cos(n.pitch), n.y + Math.sin(n.yaw) * Math.cos(n.pitch), n.z + Math.sin(n.pitch));
+      }
       if (onWalk && state.clock.elapsedTime - reported.current > 0.1) {
         reported.current = state.clock.elapsedTime;
         onWalk({ x: n.x, y: n.y, yaw: n.yaw, level: n.level });
       }
       return;
     }
+    noPerson();
+    walkLevel.current = null;
     const f = flight.current;
     if (f) {
       f.t = Math.min(1, f.t + dt / 0.9);
@@ -436,5 +691,10 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
     }
     if (controls.update()) invalidate();
   });
-  return null;
+  return (
+    <mesh ref={marker} visible={false} renderOrder={3}>
+      <ringGeometry args={[0.6, 0.95, 32]} />
+      <meshBasicMaterial color="#e8692c" transparent opacity={0.85} depthTest={false} />
+    </mesh>
+  );
 }

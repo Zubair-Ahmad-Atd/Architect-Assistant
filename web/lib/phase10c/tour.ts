@@ -26,7 +26,7 @@ export type Stop = { t: number; label: string; level: number | null; room: strin
 export type Tour = { segs: Seg[]; stops: Stop[]; total: number };
 export type TourPose = { pos: V3; look: V3; seg: number; stop: number; label: string; level: number | null; room: string | null; show: TourShow; done: boolean };
 
-export const TOUR = { walk: 4.4, look: 4.6, orbit: 16, overview: 6, fly: 2.6, cell: 0.5, clear: 0.62 };
+export const TOUR = { walk: 6, look: 4.6, orbit: 16, overview: 6, fly: 2.6, cell: 0.5, clear: 0.62 };
 
 const ease = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
 const sine = (u: number) => 0.5 - Math.cos(Math.PI * Math.max(0, Math.min(1, u))) / 2;

@@ -454,9 +454,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, opts: HeroOptions = {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w / h < 0.9 ? 58 : w / h < 1.3 ? 48 : 40;
-    // Push the subject right on wide screens (text sits on the left) and up on tall ones.
-    if (w / h > 1.2) camera.setViewOffset(w, h, -w * 0.2, 0, w, h);
-    else camera.setViewOffset(w, h, 0, h * 0.14, w, h);
+    camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
 

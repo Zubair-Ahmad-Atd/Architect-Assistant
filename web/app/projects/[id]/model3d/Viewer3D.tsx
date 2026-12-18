@@ -21,11 +21,15 @@
 // The frame loop runs only when something moves (orbit easing, a flight, a spin, walking, the tour).
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
+import { mountCedar, type Cedar, type Hint, type Pose } from "@/lib/cedar/renderer";
+import type { Door } from "@/lib/phase9/drawing";
+import type { Item3 } from "@/lib/phase10d/furniture3d";
+import { zShift } from "@/lib/phase10c/views";
 import { type Scene } from "@/lib/phase10/scene3d";
 import { partMatrix, keyOf } from "@/lib/phase10/view3d";
 import {
@@ -52,6 +56,13 @@ export type WalkPos = { x: number; y: number; yaw: number; level: number };
 type Props = {
   scene: Scene;
   plan: Plan3;
+  cutLevel: number | null;
+  detailed: boolean;
+  furnished: boolean;
+  cedar: React.RefObject<Cedar | null>;
+  doors: Door[];
+  items: Item3[];
+  onHint: (hint: Hint) => void;
   parts: XPart[];
   labels: Label3[];
   ground: { plot: number[][]; road: number[][] | null };
@@ -84,15 +95,18 @@ type Props = {
 
 export default function Viewer3D(props: Props) {
   const walk = props.mode === "walk";
+  // Keep the canvas prop in sync. Otherwise a minimap or tour update restores
+  // native pixel density on the very next render, defeating adaptive resolution.
+  const [dpr, setDpr] = useState<number | [number, number]>([0.75, 1.5]);
   const personState = useRef<PersonState>({ visible: false, x: 0, y: 0, z: 0, yaw: 0, speed: 0 });
   const walkLevel = useRef<number | null>(null);
-  const moving = props.mode !== "orbit" || props.spin;
+  const moving = props.mode === "tour" && props.tourCtl?.playing || props.mode === "orbit" && props.spin;
   const b = props.scene.bounds;
   const airCenter = useMemo<[number, number, number]>(() => [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2], [b]);
   return (
     <Canvas
-      shadows={props.shadows}
-      dpr={[0.75, 1.5]}
+      shadows={props.shadows ? "percentage" : false}
+      dpr={dpr}
       frameloop={moving ? "always" : "demand"}
       camera={{ fov: walk ? 72 : 45, near: 0.25, far: 4000, position: [0, -80, 60] }}
       onCreated={({ camera, gl, scene }) => {
@@ -120,9 +134,9 @@ export default function Viewer3D(props: Props) {
       <Trees trees={props.trees} shadows={props.shadows} look={props.look} />
       <Batches parts={props.parts} shadows={props.shadows} onDrawn={props.onDrawn} xray={props.xray} />
       <ShadowRefresh deps={[props.parts, props.shadows, props.look, props.xray]} />
-      <AdaptiveSharpness max={props.mode === "orbit" ? 1.5 : 1.25} />
+      <AdaptiveSharpness max={props.mode === "orbit" ? 1.5 : 1.25} setDpr={setDpr} />
       {props.mode !== "orbit" && <Plates plates={props.plates} />}
-      <Person state={personState} shadows={props.shadows} />
+      {!props.detailed && <Person state={personState} shadows={props.shadows} />}
       {!walk && <Labels labels={props.labels} h={Math.max(2.3, Math.min(4.2, Math.max(props.scene.bounds.max[0] - props.scene.bounds.min[0], props.scene.bounds.max[1] - props.scene.bounds.min[1]) / 15))} />}
       <CameraRig {...props} personState={personState} walkLevel={walkLevel} />
       <TextureWatch />
@@ -136,7 +150,8 @@ function Batches({ parts, shadows, onDrawn, xray }: { parts: XPart[]; shadows: b
     const m = new Map<string, XPart[]>();
     for (const p of parts) {
       const k = `${p.kind === "tank" ? "tank" : p.mat}|${p.shape ?? (p.kind === "tank" ? "cyl" : "box")}`;
-      m.set(k, [...(m.get(k) ?? []), p]);
+      if (!m.has(k)) m.set(k, []);
+      m.get(k)!.push(p);
     }
     return [...m.entries()];
   }, [parts]);
@@ -190,19 +205,26 @@ function ShadowRefresh({ deps }: { deps: unknown[] }) {
 }
 
 /** Phase 10e: keep moving smooth — lower the sharpness a little on a slow computer, raise it again when it is fast. */
-function AdaptiveSharpness({ max }: { max: number }) {
-  const setDpr = useThree((s) => s.setDpr);
+function softwareGPU(gl: THREE.WebGLRenderer) {
+  const ctx = gl.getContext(), info = ctx.getExtension("WEBGL_debug_renderer_info");
+  return !!info && /swiftshader|llvmpipe|software/i.test(ctx.getParameter(info.UNMASKED_RENDERER_WEBGL));
+}
+function AdaptiveSharpness({ max, setDpr }: { max: number; setDpr: (n: number) => void }) {
+  const gl = useThree(s => s.gl);
+  const software = useMemo(() => softwareGPU(gl), [gl]);
+  if (software) max = max > 1.25 ? .85 : .6;
   const top = () => Math.min(max, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
   const acc = useRef({ t: 0, n: 0, cur: 1 });
   useEffect(() => { acc.current.cur = top(); setDpr(acc.current.cur); }, [max, setDpr]); // eslint-disable-line react-hooks/exhaustive-deps
   useFrame((_, dt) => {
     const a = acc.current;
+    if (dt > .25 && !software) return; // Ignore the pause between on-demand frames.
     a.t += dt; a.n++;
     if (a.t < 1) return;
     const ms = (a.t / a.n) * 1000;
     a.t = 0; a.n = 0;
     let next = a.cur;
-    if (ms > 30) next = Math.max(0.7, a.cur - 0.15);
+    if (ms > 30) next = Math.max(software ? .5 : .7, a.cur - 0.15);
     else if (ms < 17) next = Math.min(top(), a.cur + 0.1);
     if (Math.abs(next - a.cur) > 1e-3) { a.cur = next; setDpr(next); }
   });
@@ -242,6 +264,7 @@ function Lights({ scene, shadows, inside }: { scene: Scene; shadows: boolean; in
   const cx = (min[0] + max[0]) / 2, cy = (min[1] + max[1]) / 2;
   const r = Math.max(max[0] - min[0], max[1] - min[1], max[2]) * 0.85 + 14;
   const light = useRef<THREE.DirectionalLight>(null);
+  const mapSize = useThree(s => softwareGPU(s.gl) ? 512 : 1536);
   useLayoutEffect(() => {
     const l = light.current;
     if (!l) return;
@@ -259,7 +282,7 @@ function Lights({ scene, shadows, inside }: { scene: Scene; shadows: boolean; in
       {inside && <CameraLamp />}
       {/* afternoon sun from the south-west, a little warm, strong enough for crisp shadows */}
       <directionalLight ref={light} position={[cx - r * 0.9, cy - r * 1.3, r * 1.9]} intensity={inside ? 2.2 : 3.1} color="#ffeccc"
-        castShadow={shadows} shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-bias={-0.0004} shadow-normalBias={0.03} />
+        castShadow={shadows} shadow-mapSize-width={mapSize} shadow-mapSize-height={mapSize} shadow-bias={-0.0004} shadow-normalBias={0.03} />
     </>
   );
 }
@@ -353,9 +376,25 @@ function Labels({ labels, h }: { labels: Label3[]; h: number }) {
 }
 
 // ------------------------------------------------------------------ camera: orbit with easing, flights, spin, walking, tour
-function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, walkCmd, onWalk, tour, tourCtl, onTour,
+function CameraRig({ scene, plan, cutLevel, detailed, furnished, cedar, doors, items, onHint, parts, lights, shadows, mode, dir, turn, spin, show, level, camKey, walkCmd, onWalk, tour, tourCtl, onTour,
   person, furnitureWalls, personState, walkLevel, zoomCmd, onZoom }: Props & { personState: React.RefObject<PersonState>; walkLevel: React.RefObject<number | null> }) {
-  const { camera, gl, invalidate, scene: threeScene } = useThree();
+  const { camera, gl, invalidate, scene: threeScene, size } = useThree();
+  useLayoutEffect(() => {
+    if (!detailed) return;
+    const assets = mountCedar({ host: threeScene, scene, plan, items, doors, lights, notify: onHint, invalidate, gl });
+    cedar.current = assets;
+    return () => {
+      cedar.current = null;
+      assets.dispose();
+    };
+  }, [cedar, detailed, threeScene, scene, plan, items, doors, lights, onHint, invalidate, gl]);
+  useLayoutEffect(() => {
+    const visible = new Set(parts.map(p => p.level));
+    cedar.current?.display(visible, mode === "orbit" ? zShift(scene, show) : () => 0,
+      furnished, shadows, mode !== "orbit" && parts.some(p => p.kind === "ceiling"), cutLevel);
+  }, [cedar, detailed, mode, scene, show, parts, furnished, shadows, cutLevel]);
+  useEffect(() => { cedar.current?.reset(); }, [cedar, mode, camKey, walkCmd, furnished]);
+  const aspect = size.width / Math.max(size.height, 1);
   const controls = useMemo(() => {
     camera.up.set(0, 0, 1);
     const c = new OrbitControls(camera, gl.domElement);
@@ -400,8 +439,10 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
   const me = useRef<Walker>(newWalker(scene));
   const keys = useRef<WalkKeys>({ fwd: false, back: false, left: false, right: false, turnL: false, turnR: false, run: false });
   const lastKey = useRef(-1);
-  const walls = useMemo(() => new Map<number, ReturnType<typeof blockers>>(), [scene]);
-  const wallsAt = (lv: number) => { let w = walls.get(lv); if (!w) { w = blockers(scene, lv); walls.set(lv, w); } return w; };
+  // Animated leaves replace the original fixed open-door collision rectangles.
+  const collisionScene = useMemo(() => detailed ? { ...scene, parts: scene.parts.filter(p => p.kind !== "door") } : scene, [scene, detailed]);
+  const walls = useMemo(() => new Map<number, ReturnType<typeof blockers>>(), [collisionScene]);
+  const wallsAt = (lv: number) => { let w = walls.get(lv); if (!w) { w = blockers(collisionScene, lv); walls.set(lv, w); } return w; };
   const cam = camera as THREE.PerspectiveCamera;
   const tourT = useRef(0);
   const tourRep = useRef({ at: -1, seg: -1 });
@@ -430,6 +471,16 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
       controls.enabled = true;
       cam.fov = 45;
       const target = viewCamera(dir, scene, show, turn);
+      // Keep the envelope in frame even in the tall, narrow split pane.
+      if (dir === "corner" && show.level !== null && !show.below) {
+        const [x,y,z] = target.target;
+        const span = Math.max(scene.bounds.max[0]-scene.bounds.min[0], scene.bounds.max[1]-scene.bounds.min[1]);
+        target.position = [x + (target.position[0]-x)*.63, y + (target.position[1]-y)*.63, z + span*1.56];
+      }
+      const fit = Math.max(1, (dir === "corner" ? 1.2 : 1.09) / Math.max(.16, aspect));
+      target.position = target.position.map((x,i) => target.target[i] + (x-target.target[i])*fit) as [number,number,number];
+      controls.maxDistance = Math.max(controls.maxDistance, 2 * Math.hypot(...target.position.map((x,i)=>x-target.target[i])));
+      cam.far = Math.max(4000, controls.maxDistance*2);
       const first = lastKey.current === -1;
       lastKey.current = camKey;
       if (first) {
@@ -443,7 +494,7 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
     }
     cam.updateProjectionMatrix();
     invalidate();
-  }, [camKey, mode, level, scene, plan, camera, cam, controls, invalidate]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [camKey, mode, level, scene, plan, camera, cam, controls, invalidate, aspect]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the tour: start from the beginning when it starts, jump when asked
   useEffect(() => { if (mode === "tour") { tourT.current = 0; tourRep.current = { at: -1, seg: -1 }; } }, [mode, tour]);
@@ -454,6 +505,7 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
   // up / down the stairs, jump from the minimap or the room list
   useEffect(() => {
     if (!walkCmd || mode !== "walk") return;
+    invalidate();
     const w = me.current;
     const lvls = scene.storeys.map((s) => s.level);
     if (walkCmd.kind === "up" || walkCmd.kind === "down") {
@@ -477,10 +529,10 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
       if ((e.target as HTMLElement)?.closest?.("input, select, textarea")) return;
       const k = keyOf(e.code);
       if (!k) return;
-      keys.current[k] = true;
+      keys.current[k] = true; invalidate();
       if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
     };
-    const up = (e: KeyboardEvent) => { const k = keyOf(e.code); if (k) keys.current[k] = false; };
+    const up = (e: KeyboardEvent) => { const k = keyOf(e.code); if (k) { keys.current[k] = false; invalidate(); } };
     let drag: { x: number; y: number } | null = null;
     const el = gl.domElement;
     const pd = (e: PointerEvent) => { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); };
@@ -489,7 +541,7 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
       const w = me.current;
       w.tYaw -= (e.clientX - drag.x) * 0.0042;
       w.tPitch = Math.max(-1.1, Math.min(1.1, w.tPitch - (e.clientY - drag.y) * 0.0035));
-      drag = { x: e.clientX, y: e.clientY };
+      drag = { x: e.clientX, y: e.clientY }; invalidate();
     };
     const pu = () => { drag = null; };
     const blur = () => { keys.current = { fwd: false, back: false, left: false, right: false, turnL: false, turnR: false, run: false }; };
@@ -514,7 +566,8 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
   // Phase 10d: the camera behind the little person eases after them (no jerks), and snaps on a jump
   const chase = useRef<{ pos: THREE.Vector3; look: THREE.Vector3; on: boolean; last: [number, number] | null }>(
     { pos: new THREE.Vector3(), look: new THREE.Vector3(), on: false, last: null });
-  const follow = (px: number, py: number, floorZ: number, yaw: number, pitch: number, lv: number, speed: number, dt: number) => {
+  const follow = (px: number, py: number, floorZ: number, yaw: number, pitch: number, lv: number, speed: number, dt: number, pose?: Pose) => {
+    const drop = (pose?.lie ?? 0)*2.8 + (pose?.sit ?? 0)*1.35;
     const st = scene.storeys.find((x) => x.level === lv);
     const ch = followCamera(px, py, floorZ, yaw, pitch, wallsAt(lv), st ? st.wallTop : floorZ + 10, zoomNow.current);
     if (ch.above !== aboveRef.current || Math.abs(zoomNow.current - zoomSent.current) > 0.02) {
@@ -522,17 +575,28 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
       onZoom?.(zoomNow.current, ch.above);
     }
     const ps = personState.current;
-    Object.assign(ps, { visible: !ch.first, x: px, y: py, z: floorZ, yaw, speed });
+    Object.assign(ps, { visible: !ch.first, x: px, y: py, z: floorZ, yaw, speed,
+      sit: pose?.sit ?? 0, lie: pose?.lie ?? 0, height: pose?.height ?? 0, reach: pose?.reach ?? 0 });
+    cedar.current?.animate(ps, dt);
     const c = chase.current;
     const to = new THREE.Vector3(...ch.pos), lk = new THREE.Vector3(...ch.look);
+    lk.z -= drop;
+    if (ch.first) to.z -= drop;
     const k = 1 - Math.exp(-Math.min(dt, 0.1) * 7);
     if (!c.on || (c.pos.distanceTo(to) > 14 && !zooming.current) || ch.first) { c.pos.copy(to); c.look.copy(lk); }
     else { c.pos.lerp(to, k); c.look.lerp(lk, Math.min(1, k * 1.5)); }
+    if (mode === "walk" && (c.pos.distanceToSquared(to) > .00005 || c.look.distanceToSquared(lk) > .00005)) invalidate();
     c.on = true;
     camera.position.copy(c.pos);
     camera.lookAt(c.look);
   };
-  const noPerson = () => { personState.current.visible = false; chase.current.on = false; };
+  const noPerson = () => {
+    if (personState.current.visible) {
+      personState.current.visible = false;
+      cedar.current?.animate(personState.current, 0);
+    }
+    chase.current.on = false;
+  };
 
   // ---- Phase 10e: zoom (wheel, + / − keys, buttons) for the walk and the tour, double-click to walk there
   const zoomWant = useRef<number>(ZOOM.behind);
@@ -559,9 +623,10 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
   useEffect(() => {
     if (mode === "orbit") return;
     const el = gl.domElement;
-    const wheel = (e: WheelEvent) => { e.preventDefault(); zoomWant.current = Math.max(0, Math.min(1, zoomWant.current + Math.sign(e.deltaY) * Math.min(0.09, Math.abs(e.deltaY) * 0.0011))); };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); invalidate(); zoomWant.current = Math.max(0, Math.min(1, zoomWant.current + Math.sign(e.deltaY) * Math.min(0.09, Math.abs(e.deltaY) * 0.0011))); };
     const key = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest?.("input, select, textarea")) return;
+      invalidate();
       if (e.code === "Equal" || e.code === "NumpadAdd") zoomWant.current = Math.max(0, zoomWant.current - ZOOM.step);
       if (e.code === "Minus" || e.code === "NumpadSubtract") zoomWant.current = Math.min(1, zoomWant.current + ZOOM.step);
     };
@@ -576,7 +641,8 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
       if (!hit) return;
       const g = gridAt(w.level);
       const path = g ? walkTo(g, [w.x, w.y], [hit.x, hit.y]) : null;
-      if (!path) return;
+      if (!path || path.length < 2) return;
+      invalidate();
       autoPath.current = { pts: path.slice(1), level: w.level, stuck: 0, last: [w.x, w.y] };
       if (marker.current) { marker.current.position.set(path[path.length - 1][0], path[path.length - 1][1], base + 0.06); marker.current.visible = true; }
     };
@@ -605,8 +671,9 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
 
   useFrame((state, dt) => {
     if (mode !== "orbit") {
+      if (dt > .12) dt = .12;
       const d = zoomWant.current - zoomNow.current;
-      zooming.current = Math.abs(d) > 1e-3;
+      zooming.current = person && Math.abs(d) > 1e-3;
       zoomNow.current += d * (1 - Math.exp(-Math.min(dt, 0.1) * 6));
       if (!person) zoomNow.current = 0;
     }
@@ -662,15 +729,23 @@ function CameraRig({ scene, plan, mode, dir, turn, spin, show, level, camKey, wa
         }
       }
       if (!autoPath.current && marker.current) marker.current.visible = false;
-      me.current = walkFrame(w, k, dt, inside ? wallsAt(w.level) : [...wallsAt(w.level), ...fw], base);
-      const n = me.current;
+      const travel = !!(k.fwd || k.back || k.left || k.right);
+      const movingParts = cedar.current?.dynamicBlockers(w.level) ?? [];
+      if (cedar.current?.posed && travel) cedar.current.use();
+      const obstacles = [...wallsAt(w.level), ...movingParts, ...(inside ? [] : fw)];
+      me.current = cedar.current?.posed ? { ...w, vx: 0, vy: 0 } : walkFrame(w, k, dt, obstacles, base);
+      const n: Walker & Pose = cedar.current?.update(me.current, dt, travel) ?? me.current;
+      if (Object.values(k).some(Boolean) || autoPath.current || zooming.current ||
+          Math.hypot(n.vx,n.vy) > .005 || Math.abs(n.tYaw - me.current.yaw) > .0001 ||
+          Math.abs(n.tPitch-n.pitch) > .0001 || cedar.current?.busy) invalidate();
       walkLevel.current = n.level;
       if (person) {
-        follow(n.x, n.y, base, n.yaw, n.pitch, n.level, Math.hypot(n.vx, n.vy), dt);
+        follow(n.x, n.y, base, n.yaw, n.pitch, n.level, Math.hypot(n.vx, n.vy), dt, n);
       } else {
         noPerson();
-        camera.position.set(n.x, n.y, n.z);
-        camera.lookAt(n.x + Math.cos(n.yaw) * Math.cos(n.pitch), n.y + Math.sin(n.yaw) * Math.cos(n.pitch), n.z + Math.sin(n.pitch));
+        const eye = n.z - (n.sit ?? 0)*1.35 - (n.lie ?? 0)*2.8;
+        camera.position.set(n.x, n.y, eye);
+        camera.lookAt(n.x + Math.cos(n.yaw) * Math.cos(n.pitch), n.y + Math.sin(n.yaw) * Math.cos(n.pitch), eye + Math.sin(n.pitch));
       }
       if (onWalk && state.clock.elapsedTime - reported.current > 0.1) {
         reported.current = state.clock.elapsedTime;

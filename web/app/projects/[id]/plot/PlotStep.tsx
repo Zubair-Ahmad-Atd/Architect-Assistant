@@ -1,4 +1,5 @@
 "use client";
+import { ScreenButton, useCanvasScreen } from "../useCanvasScreen";
 // Phase 3: the plot editor. Draw the plot (corners, typed sides, or a template), tag what is
 // on each side, place trees and poles, turn north, then save. Scores come from the server.
 
@@ -42,6 +43,8 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
   const [hist, setHist] = useState<History<EditorState>>(() => start(emptyState()));
   const [live, setLive] = useState<EditorState | null>(null);       // while dragging, not in history
   const [selection, setSelection] = useState<Selection>(null);
+  const screen = useCanvasScreen();
+  const [showTools, setShowTools] = useState(false);
   const [tool, setTool] = useState<Tool>("draw");
   const [fitKey, setFitKey] = useState(0);
   const [answer, setAnswer] = useState<SiteAnswer | null>(null);
@@ -96,7 +99,7 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
         edit((s) => ({ ...s, corners: s.corners.slice(0, -1) }));
         e.preventDefault();
       }
-    } else if (e.key === "Escape") setSelection(null);
+    } else if (e.key === "Escape" && !screen.full) setSelection(null);
     else if (e.key.startsWith("Arrow") && (selection?.kind === "feature" || selection?.kind === "object")) {
       // nudge: 0.5 ft, or 5 ft with Shift
       const step = e.shiftKey ? 5 : 0.5;
@@ -328,7 +331,7 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
       : "Drag corners to adjust (snaps to 0.5 ft). Double-click a side to add a corner.";
 
   return (
-    <div className={styles.wrap}>
+    <div className={styles.wrap} ref={screen.ref} data-full={screen.full} data-tools={showTools}>
       <div className={styles.toolbar} role="toolbar" aria-label="Plot tools">
         <div className={styles.group}>
           {([["draw", "Draw corners"], ["sides", "Type sides"], ["rect", "Rectangle"], ["l", "L-shape"]] as const).map(([k, label]) => (
@@ -337,6 +340,9 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
           ))}
         </div>
         <div className={styles.group}>
+          {screen.full && <button type="button" className={styles.tool} aria-pressed={showTools} onClick={() => setShowTools(v => !v)}>
+            {showTools ? "Hide panels" : "Site tools"}
+          </button>}
           <button type="button" className={styles.tool} onClick={doUndo} disabled={!hist.past.length} title="Ctrl+Z">Undo</button>
           <button type="button" className={styles.tool} onClick={doRedo} disabled={!hist.future.length} title="Ctrl+Y">Redo</button>
           <button type="button" className={styles.tool} onClick={() => setFitKey((k) => k + 1)}>Fit</button>
@@ -413,6 +419,9 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
 
         <div className={styles.centre}>
           <div className={styles.canvas}>
+            <div className={styles.expand}>
+              <ScreenButton screen={screen} label="Full screen plot" />
+            </div>
             <PlotCanvas
               state={state}
               selection={selection}

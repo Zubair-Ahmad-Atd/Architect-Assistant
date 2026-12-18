@@ -1,168 +1,273 @@
 "use client";
-// Plotwise landing hero: menu, headline, animated 3D scene, step tabs,
-// audience strip and the four-step band. The 3D scene lives in
-// lib/landing/heroScene.ts and is loaded only in the browser.
+
 import Link from "next/link";
-import { Manrope } from "next/font/google";
 import { useEffect, useRef, useState } from "react";
+import { examples } from "@/lib/landing/layout";
+import { Icon, Logo } from "./Icons";
+import Playground from "./Playground";
+import css from "./landing.module.css";
 
-import styles from "./landing.module.css";
-
-const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
-
-const STEPS = [
-  ["Draw your plot", "Trace any plot shape and tag what is on each side: road, park, neighbours."],
-  ["Check the city rules", "Setbacks, height and coverage from the KBCA bylaws, checked as you go."],
-  ["Generate plan and structure", "Five scored layouts for every floor, with a column grid and sizes."],
-  ["Walk through it in 3D", "Orbit, cut away floors and walk inside, then export an A3 PDF set."],
+const steps = [
+  {
+    icon: "plot",
+    title: "Draw your plot",
+    summary: "Set boundaries and mark roads, neighbours and open space.",
+  },
+  {
+    icon: "rules",
+    title: "Check city rules",
+    summary: "Review setback, coverage and height checks for your plot.",
+  },
+  {
+    icon: "plan",
+    title: "Compare floor plans",
+    summary: "Explore layouts and fine-tune walls, doors and windows.",
+  },
+  {
+    icon: "cube",
+    title: "Walk through in 3D",
+    summary: "See how rooms connect and explore each floor from inside.",
+  },
 ] as const;
-
-// Who the product is for. Swap these for real customer logos once you have permission to show them.
-const ROLES: [string, string][] = [
-  ["Architects", "M4 20 12 4l8 16M7.5 14h9"],
-  ["Builders", "M3 20h18M5 20V10l7-5 7 5v10M10 20v-6h4v6"],
-  ["Plot owners", "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4 12h8V4"],
-  ["Structural engineers", "M6 3v18M18 3v18M3 8h18M3 16h18"],
-  ["Housing societies", "M3 20V9l5-4 5 4v11M13 20v-8l4-3 4 3v8M2 20h20"],
-  ["Draftsmen", "M4 20 20 4M14 4h6v6M4 14v6h6"],
+const answers = [
+  [
+    "Can I try the planner without signing up?",
+    "Yes. Drag a room in the sample house above, or drag the garden to rotate the view. Switch to 2D to work from above. Sample edits stay on this page. Create an account to draw your own plot and save a project.",
+  ],
+  [
+    "Can I draw a plot that isn’t a rectangle?",
+    "Yes. In your project, choose Draw corners to trace the boundary point by point. You can adjust each side and mark the road, open ground and neighbouring properties.",
+  ],
+  [
+    "Can I change a generated plan?",
+    "Yes. Move walls, adjust door and window positions and compare the updated 2D drawing with its 3D view. Use Undo to step back after an edit.",
+  ],
+  [
+    "What do the city rule checks cover?",
+    "Plotwise flags potential issues with setbacks, coverage and height using the available Karachi rules and your project details. Have a qualified local professional verify the design and the applicable approvals before starting construction.",
+  ],
+  [
+    "Can I share the drawings?",
+    "Open Download in your project to export PDF sheets for review with your architect, engineer or builder.",
+  ],
 ];
 
-const NAV = [
-  ["Product", "#product"],
-  ["Customers", "#customers"],
-  ["Pricing", "#pricing"],
-  ["Learn", "#learn"],
-] as const;
-
-export default function LandingHero() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const barRefs = useRef<(HTMLElement | null)[]>([]);
-  const sceneRef = useRef<{ goTo(s: number): void; dispose(): void } | null>(null);
-  const [step, setStep] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
-
+function Overview({ initial, close }: { initial: number; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const control = useRef<{ goTo: (i: number) => void; dispose: () => void } | null>(null);
+  const [step, setStep] = useState(initial);
+  const [fallback, setFallback] = useState(false);
   useEffect(() => {
-    let cancelled = false;
-    let current = 0;
-    // three.js is imported here so it never lands in the server bundle, and only
-    // once the browser is idle, so the text and menu are ready first.
-    const start = () => import("@/lib/landing/heroScene").then(({ createHeroScene }) => {
-      if (cancelled || !canvasRef.current) return;
-      sceneRef.current = createHeroScene(canvasRef.current, {
-        onStep(s) {
-          current = s;
-          setStep(s);
-        },
-        onProgress(p) {
-          barRefs.current.forEach((el, i) => {
-            if (el) el.style.width = i < current ? "100%" : i === current ? `${(p * 100).toFixed(1)}%` : "0";
-          });
-        },
+    const dialog = ref.current!;
+    dialog.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    let closed = false;
+    import("@/lib/landing/heroScene")
+      .then(({ createHeroScene }) => {
+        if (closed || !canvas.current) return;
+        control.current = createHeroScene(canvas.current, { onStep: setStep });
+        control.current.goTo(initial);
+      })
+      .catch(() => {
+        if (!closed) setFallback(true);
       });
-    });
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(start, { timeout: 1200 })
-      : window.setTimeout(start, 200);
     return () => {
-      cancelled = true;
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
+      closed = true;
+      control.current?.dispose();
+      dialog.close();
+      document.body.style.overflow = overflow;
     };
-  }, []);
-
-  const role = ROLES.map(([name, d]) => (
-    <span key={name}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
-      {name}
-    </span>
-  ));
-
+  }, [initial]);
   return (
-    <div className={`${styles.page} ${manrope.className}`}>
-      <section className={styles.hero} aria-label="Plotwise">
-        <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
-        <div className={styles.shade} />
-
-        <nav className={styles.nav} aria-label="Main">
-          <Link className={styles.brand} href="/" aria-label="Plotwise home">
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-              <rect x="3" y="3" width="26" height="26" rx="4" fill="#c8371e" />
-              <path d="M9 23V9h14v14H15" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M15 23a6 6 0 0 1-6-6" fill="none" stroke="#fff" strokeWidth="1.6" strokeDasharray="2 2" />
-            </svg>
-            Plotwise
-          </Link>
-          <div className={styles.links}>
-            {NAV.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
-          </div>
-          <div className={styles.auth}>
-            <Link className={styles.signin} href="/login">Sign in</Link>
-            <Link className={styles.signup} href="/signup">Sign up</Link>
-          </div>
-          <button
-            className={styles.menu}
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M3 6h14M3 14h14" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+    <dialog
+      className={css.dialog}
+      ref={ref}
+      aria-label="How Plotwise works"
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <section>
+        <div className={css.dialogHeader}>
+          <h2>How Plotwise works</h2>
+          <button aria-label="Close overview" onClick={close}>
+            <Icon name="close" />
           </button>
-        </nav>
-        {menuOpen && (
-          <div className={styles.sheet} onClick={() => setMenuOpen(false)}>
-            {NAV.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
-            <Link href="/login">Sign in</Link>
-          </div>
-        )}
-
-        <div className={styles.copy}>
-          <span className={styles.pill}><i />Now planning homes in Karachi</span>
-          <h1>From plot to plan, in minutes.</h1>
-          <p>
-            Draw your plot and say what you need. Plotwise checks the city rules, lays out every floor,
-            sizes the columns and lets you walk through the house before a single brick is laid.
-          </p>
-          <div className={styles.ctas}>
-            <Link className={`${styles.btn} ${styles.primary}`} href="/signup">Start a free plan</Link>
-            <a className={`${styles.btn} ${styles.ghost}`} href="#product">See how it works</a>
-          </div>
         </div>
-
-        <div className={styles.steps} role="group" aria-label="What the scene shows">
-          {STEPS.map(([label], i) => (
-            <button key={label} type="button" aria-current={step === i} onClick={() => sceneRef.current?.goTo(i)}>
-              <b>Step {i + 1}</b>
-              <span className={styles.lbl}>{label}</span>
-              <span className={styles.bar}><i ref={(el) => { barRefs.current[i] = el; }} /></span>
+        <canvas hidden={fallback} ref={canvas} aria-hidden="true" />
+        {fallback && <div className={css.tourPoster} />}
+        <div className={css.chapters}>
+          {steps.map((s, i) => (
+            <button
+              key={s.title}
+              aria-pressed={step === i}
+              onClick={() => {
+                control.current?.goTo(i);
+                setStep(i);
+              }}
+            >
+              {i + 1}. {s.title}
             </button>
           ))}
         </div>
+        <p>{steps[step].summary}</p>
       </section>
+    </dialog>
+  );
+}
+function Brand() {
+  return (
+    <Link href="/" aria-label="Plotwise home" className={css.brand}>
+      <Logo />
+      Plotwise
+    </Link>
+  );
+}
 
-      <section className={styles.strip} id="customers" aria-label="Who Plotwise is for">
-        <p>Made for everyone who builds a home</p>
-        <div className={styles.track}>
-          {role}
-          <span aria-hidden="true" style={{ display: "contents" }}>{role}</span>
+export default function LandingHero() {
+  const [menu, setMenu] = useState(false);
+  const [tour, setTour] = useState<number | null>(null);
+  const [demo, setDemo] = useState({ index: 0, key: 0 });
+  const home = useRef<HTMLElement>(null);
+  function select(index: number) {
+    setDemo((d) => ({ index, key: d.key + 1 }));
+    const wide = window.innerWidth > 850;
+    const target = wide ? home.current : home.current?.querySelector('[aria-label="Interactive sample home"]');
+    target?.scrollIntoView({
+      block: wide ? "start" : "center",
+      behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth",
+    });
+  }
+  return (
+    <div
+      className={css.page}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setMenu(false);
+      }}
+    >
+      <header className={css.header}>
+        <div className={css.row}>
+          <Brand />
+          <nav id="navigation" aria-label="Main" data-open={menu} onClick={() => setMenu(false)}>
+            <a href="#how">How it works</a>
+            <a href="#homes">Sample homes</a>
+            <a href="#faq">FAQs</a>
+          </nav>
+          <div className={css.auth}>
+            <Link href="/login">Sign in</Link>
+            <Link href="/signup" className={css.join}>
+              Get started <Icon name="northeast" size={16} />
+            </Link>
+            <button
+              className={css.menu}
+              aria-controls="navigation"
+              aria-label={menu ? "Close menu" : "Open menu"}
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              <Icon name={menu ? "close" : "menu"} size={23} />
+            </button>
+          </div>
         </div>
-      </section>
-
-      <section className={styles.how} id="product">
-        <h2>One flow, from empty plot to drawings.</h2>
-        <p>Each step feeds the next, so a change to the plot or your needs flows through the rules, the layout and the structure.</p>
-        <div className={styles.grid}>
-          {STEPS.map(([label, text], i) => (
-            <div key={label} className={step === i ? styles.on : undefined}>
-              <h3>{i + 1}. {label}</h3>
-              <p>{text}</p>
+      </header>
+      <main>
+        <section
+          ref={home}
+          className={css.hero}
+          id="studio"
+          aria-label="Plan a home"
+          onClick={() => setMenu(false)}
+        >
+          <div className={css.heroInner}>
+            <div className={css.copy}>
+              <div className={css.location}>
+                <Icon name="pin" size={16} /> Built for Karachi
+              </div>
+              <h1>
+                From plot to
+                <br />
+                floor plan.
+              </h1>
+              <p>Draw your plot, check local building rules, and walk through your future home in 3D.</p>
+              <div className={css.actions}>
+                <Link href="/signup" className={css.primary}>
+                  Start a free plan <Icon name="arrow" size={20} />
+                </Link>
+                <button onClick={() => setTour(0)} className={css.watch}>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.55" />
+                    <path fill="currentColor" d="m10 7.8 6.3 4.2-6.3 4.2z" />
+                  </svg>
+                  Watch overview
+                </button>
+              </div>
             </div>
-          ))}
+            <Playground key={demo.key} index={demo.index} />
+          </div>
+        </section>
+        <section className={css.features} aria-label="How it works" id="how">
+          <div className={css.row}>
+            {steps.map((s, i) => (
+              <button key={s.title} onClick={() => setTour(i)} title={"See how to " + s.title.toLowerCase()}>
+                <Icon name={s.icon} size={29} />
+                <span>
+                  <strong>{s.title}</strong>
+                  <span>{s.summary}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+        <section id="homes" className={css.samples}>
+          <div className={css.intro}>
+            <h2>Explore sample homes</h2>
+            <p>Pick a house to rearrange its rooms on the same 60 × 45 ft plot.</p>
+          </div>
+          <div className={css.gallery}>
+            {examples.map((x, i) => (
+              <button key={x.name} onClick={() => select(i)} aria-label={"Try " + x.name}>
+                <span className={css.preview}>
+                  <span style={{ backgroundImage: `url(/homes/home-${i}.webp)` }} />
+                </span>
+                <span className={css.caption}>
+                  <span>
+                    <strong>{x.name}</strong>
+                    <span>{x.description}</span>
+                  </span>
+                  <Icon name="northeast" size={21} />
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+        <section id="faq" className={css.faq}>
+          <h2>Common questions</h2>
+          <div>
+            {answers.map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <Icon name="plus" />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </main>
+      <footer className={css.footer}>
+        <div className={css.row}>
+          <Brand />
+          <a href="#how">How it works</a>
+          <a href="#homes">Sample homes</a>
+          <Link href="/login">Sign in</Link>
+          <Link href="/signup">Get started</Link>
         </div>
-      </section>
+      </footer>
+      {tour !== null && <Overview initial={tour} close={() => setTour(null)} />}
     </div>
   );
 }

@@ -51,12 +51,12 @@ export function ceilings(sc: Scene, plan: Plan3): { parts: XPart[]; lights: Ligh
   return { parts, lights };
 }
 
-export type Light3 = { level: number; room: string; x: number; y: number; z: number; warm: boolean };
+export type Light3 = { off?: boolean; level: number; room: string; x: number; y: number; z: number; warm: boolean };
 
 /** The n lights nearest to a point on that storey (the viewer turns these on). */
 export function nearestLights(lights: Light3[], level: number | null, x: number, y: number, z: number, n = 3): Light3[] {
   return lights
-    .filter((l) => level === null || l.level === level)
+    .filter((l) => !l.off && (level === null || l.level === level))
     .map((l) => ({ l, d: (l.x - x) ** 2 + (l.y - y) ** 2 + (l.z - z) ** 2 * 4 }))
     .sort((a, b) => a.d - b.d)
     .slice(0, n)

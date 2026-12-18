@@ -43,15 +43,15 @@ type Props = {
 };
 
 type View = { scale: number; ox: number; oy: number };
-const HEIGHT = 620;
+const INITIAL_HEIGHT = 620;
 const PAD = 80;
 const NORTH_R = 34;
 
 export default function PlotCanvas(p: Props) {
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<Konva.Stage>(null);
-  const [width, setWidth] = useState(800);
-  const [view, setView] = useState<View>({ scale: 7, ox: PAD, oy: HEIGHT - PAD });
+  const [{ width, height }, setSize] = useState({ width: 800, height: INITIAL_HEIGHT });
+  const [view, setView] = useState<View>({ scale: 7, ox: PAD, oy: INITIAL_HEIGHT - PAD });
   const [hover, setHover] = useState<Pt | null>(null);
   const [editing, setEditing] = useState<(Omit<FieldEdit, "value"> & { x: number; y: number; value: string }) | null>(null);
   const [ghost, setGhost] = useState<{ x: number; y: number; text: string } | null>(null);
@@ -65,11 +65,14 @@ export default function PlotCanvas(p: Props) {
   const selObject = sel?.kind === "object" ? objects.find((o) => o.id === sel.id) ?? null : null;
   const facing = useMemo(() => (closed ? facingBySide(features, corners) : []), [closed, features, corners]);
 
-  // follow the container's width
+  // follow the container in normal and full-screen view
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setWidth(Math.max(320, Math.floor(e.contentRect.width))));
+    const ro = new ResizeObserver(([e]) => {
+      const w = Math.floor(e.contentRect.width), h = Math.floor(e.contentRect.height);
+      if (w && h) setSize((s) => s.width === w && s.height === h ? s : { width: w, height: h });
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -81,14 +84,15 @@ export default function PlotCanvas(p: Props) {
       : [{ x: 0, y: 0 }, { x: 60, y: 80 }];
     const b = bbox(pts);
     const w = Math.max(b.maxX - b.minX, 10), h = Math.max(b.maxY - b.minY, 10);
-    const scale = Math.min((width - 2 * PAD) / w, (HEIGHT - 2 * PAD) / h);
+    const pad = Math.min(PAD, width / 4, height / 4);
+    const scale = Math.min((width - 2 * pad) / w, (height - 2 * pad) / h);
     setView({
       scale,
       ox: (width - w * scale) / 2 - b.minX * scale,
-      oy: (HEIGHT + h * scale) / 2 + b.minY * scale,
+      oy: (height + h * scale) / 2 + b.minY * scale,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.fitKey, width]);
+  }, [p.fitKey, width, height]);
 
   const toPx = (q: Pt) => ({ x: view.ox + q.x * view.scale, y: view.oy - q.y * view.scale });
   const toFt = (x: number, y: number): Pt => ({ x: (x - view.ox) / view.scale, y: (view.oy - y) / view.scale });
@@ -152,16 +156,16 @@ export default function PlotCanvas(p: Props) {
 
   // grid lines every 5 ft (darker every 10 ft)
   const grid = useMemo(() => {
-    const a = { x: (0 - view.ox) / view.scale, y: (view.oy - HEIGHT) / view.scale };
+    const a = { x: (0 - view.ox) / view.scale, y: (view.oy - height) / view.scale };
     const b = { x: (width - view.ox) / view.scale, y: view.oy / view.scale };
     const step = view.scale < 3 ? 10 : 5;
     const lines: { pts: number[]; major: boolean }[] = [];
     for (let x = Math.ceil(a.x / step) * step; x <= b.x; x += step)
-      lines.push({ pts: [view.ox + x * view.scale, 0, view.ox + x * view.scale, HEIGHT], major: x % 10 === 0 });
+      lines.push({ pts: [view.ox + x * view.scale, 0, view.ox + x * view.scale, height], major: x % 10 === 0 });
     for (let y = Math.ceil(a.y / step) * step; y <= b.y; y += step)
       lines.push({ pts: [0, view.oy - y * view.scale, width, view.oy - y * view.scale], major: y % 10 === 0 });
     return lines;
-  }, [view, width]);
+  }, [view, width, height]);
 
   const px = corners.map(toPx);
   const flat = px.flatMap((q) => [q.x, q.y]);
@@ -198,13 +202,13 @@ export default function PlotCanvas(p: Props) {
       ref={box}
       onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }}
       onDrop={onDrop}
-      style={{ width: "100%", height: HEIGHT, cursor: closed ? "default" : "crosshair", position: "relative" }}
+      style={{ width: "100%", height: "100%", cursor: closed ? "default" : "crosshair", position: "relative" }}
       data-testid="plot-canvas"
     >
       <Stage
         ref={stage}
         width={width}
-        height={HEIGHT}
+        height={height}
         onClick={onStageClick}
         onWheel={onWheel}
         onMouseDown={onMouseDown}
@@ -213,7 +217,7 @@ export default function PlotCanvas(p: Props) {
         onMouseLeave={() => { endPan(); setHover(null); }}
       >
         <Layer listening={true}>
-          <Rect name="bg" x={0} y={0} width={width} height={HEIGHT} fill="#fbfaf8" />
+          <Rect name="bg" x={0} y={0} width={width} height={height} fill="#fbfaf8" />
           {grid.map((g, i) => (
             <Line key={i} name="bg" points={g.pts} stroke={g.major ? "#e2dfd9" : "#efede9"} strokeWidth={1} />
           ))}
@@ -521,7 +525,7 @@ export default function PlotCanvas(p: Props) {
       <div style={{ position: "absolute", left: 10, bottom: 10, display: "flex", gap: 4 }}>
         {([["+", 1.25, "Zoom in"], ["−", 0.8, "Zoom out"]] as const).map(([t, k, label]) => (
           <button key={t} type="button" aria-label={label} title={`${label} (or use the mouse wheel)`}
-            onClick={() => zoomAt(width / 2, HEIGHT / 2, k)}
+            onClick={() => zoomAt(width / 2, height / 2, k)}
             style={{ width: 30, height: 30, borderRadius: 6, border: "1px solid #d8d6d2", background: "#fff", fontSize: 17, cursor: "pointer" }}>
             {t}
           </button>

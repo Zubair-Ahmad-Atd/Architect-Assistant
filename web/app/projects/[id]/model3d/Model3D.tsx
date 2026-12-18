@@ -1,4 +1,9 @@
 "use client";
+import { cutWalls } from "@/lib/cedar/cutaway";
+import { zShift } from "@/lib/phase10c/views";
+import { cedarTypes } from "@/lib/cedar/bridge";
+import type { Cedar, Hint } from "@/lib/cedar/renderer";
+import { ScreenButton, useCanvasScreen } from "../useCanvasScreen";
 // Phase 10: the 3D panel, built from the same plan and drawing as the 2D editor, so every 2D
 // edit is redrawn here as soon as the server answers. Loaded only when 3D is opened.
 // Phase 10B: real materials, sky, frames, furniture, boundary wall, labels, a smooth walk with
@@ -45,14 +50,19 @@ const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60
 
 export default function Model3D({ projectId, plan, drawing, level: level2d, editStartedAt, extras: given }: Props) {
   const [extras, setExtras] = useState<Extras | null>(given ?? null);
+  const screen = useCanvasScreen();
   const [mode, setMode] = useState<Mode>("orbit");
   const [dir, setDir] = useState<Dir>("corner");
   const [turn, setTurn] = useState(0);
   const [spin, setSpin] = useState(false);
-  const [level, setLevel] = useState<number | null>(null);
+  const [level, setLevel] = useState<number | null>(level2d ?? null);
+  const [detailed, setDetailed] = useState(true);
+  const [action, setAction] = useState<Hint | null>(null);
+  const cedar = useRef<Cedar | null>(null);
   const [below, setBelow] = useState(false);
   const [apart, setApart] = useState(false);
-  const [names, setNames] = useState(true);
+  const [names, setNames] = useState(false);
+  const [cut, setCut] = useState(true);
   const [shadows, setShadows] = useState(true);
   const [furnished, setFurnished] = useState(true);
   const [look, setLook] = useState<Look>("soft");
@@ -111,12 +121,17 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     const gate: [number, number] | null = main ? (main.axis === "x" ? [main.line, main.at_ft + main.width_ft / 2] : [main.at_ft + main.width_ft / 2, main.line]) : null;
     const st = street(site.road, gate);
     const items = furnitureItems(input, scene);
-    const furn = furnitureParts([...items, ...st.cars], look === "soft" ? PALETTE_SOFT : PALETTE_BRIGHT);
+    const palette = look === "soft" ? PALETTE_SOFT : PALETTE_BRIGHT;
+    const furn = furnitureParts([...items.filter(o => !cedarTypes.has(o.type)), ...st.cars], palette);
+    const lightFurn = furnitureParts(items.filter(o => cedarTypes.has(o.type)), palette);
+    const windows = new Set(scene.openings.filter(o => o.kind === "window").map(o => o.id));
+    const details = base.filter(p => p.kind !== "door" && p.kind !== "tank" && p.kind !== "solar"
+      && !(p.kind === "window" && windows.has(p.ref ?? "")));
     const ceil = ceilings(scene, plan);
     const plates = doorPlates(scene, plan, drawing.doors);
     const svc = buildServices(input, scene, items, ceil.lights);
     const tr = trees(scene.ground, site.road);
-    return { scene, base, extra, furn, site, siteP: [...siteP, ...st.parts], labels, trees: tr, levels: levelsOf(scene), items,
+    return { scene, base, extra, furn, lightFurn, details, site, siteP: [...siteP, ...st.parts], labels, trees: tr, levels: levelsOf(scene), items,
       ceil, plates, svc, ms: performance.now() - t };
   }, [plan, drawing, extras, look]);
   const furnitureWalls = useMemo(() => {
@@ -135,11 +150,14 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
   const walkLevel0 = pos?.level ?? 0;
   const tshow: TourShow | null = mode === "tour" ? tourPose?.p.show ?? { level: null, mode: "all" } : null;
 
+  const interactive = detailed && !(xray && (mode === "orbit" || view.above));
+  const cutLevel = cut && mode === "orbit" && !xray && !below && level !== built?.scene.roofLevel ? level : null;
   const parts = useMemo<XPart[]>(() => {
     if (!built) return [];
-    const furn = furnished ? built.furn : built.furn.filter((p) => p.level === -9);
+    const furn = furnished ? (interactive ? built.furn : [...built.furn, ...built.lightFurn])
+      : built.furn.filter((p) => p.level === -9);
     const svc = layers.size ? built.svc.parts.filter((p) => layers.has(p.sys)) : [];
-    const all = [...built.base, ...built.extra, ...furn, ...built.siteP, ...svc];
+    const all = [...(interactive ? built.details : built.base), ...built.extra, ...furn, ...built.siteP, ...svc];
     // zoomed out above the person: the floors above and the ceilings are taken away so you look in
     const top = (L: number) => all.filter((p) => p.level === -9 || p.level <= L);
     if (mode === "walk") {
@@ -153,8 +171,11 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
       const inside = tshow.mode === "inside" ? built.ceil.parts.filter((p) => p.level === L) : [];
       return [...all.filter((p) => p.level === -9 || p.level <= L || (tshow.mode === "inside" && p.level === L + 1 && p.kind === "slab")), ...inside];
     }
-    return showParts(built.scene, all, show);
-  }, [built, furnished, mode, show, tshow?.level, tshow?.mode, layers, view.above, walkLevel0]); // eslint-disable-line react-hooks/exhaustive-deps
+    const shown = showParts(built.scene, all, show);
+    if (cutLevel === null) return shown;
+    const base = built.scene.storeys.find(f => f.level === cutLevel)?.base ?? 0;
+    return cutWalls(shown, cutLevel, base + zShift(built.scene, show)(cutLevel) + 3.15);
+  }, [built, interactive, furnished, mode, show, cutLevel, tshow?.level, tshow?.mode, layers, view.above, walkLevel0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const labels = useMemo(() => {
     if (!built) return [];
@@ -188,6 +209,10 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     const k = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest?.("input, select, textarea")) return;
       if (mode === "walk") {
+        if (interactive && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (e.code === "KeyE") { e.preventDefault(); cedar.current?.use(); }
+          if (e.code === "KeyQ") { e.preventDefault(); cedar.current?.cycle(); }
+        }
         if (e.key === "PageUp") { e.preventDefault(); setWalkCmd((c) => ({ n: (c?.n ?? 0) + 1, kind: "up" })); }
         if (e.key === "PageDown") { e.preventDefault(); setWalkCmd((c) => ({ n: (c?.n ?? 0) + 1, kind: "down" })); }
         if (e.key === "p" || e.key === "P") setPerson((v) => !v);
@@ -237,25 +262,13 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     seek(tour!.stops[d < 0 ? back : i].t + 0.01);
   }
 
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const [full, setFull] = useState(false);
-  useEffect(() => {
-    const on = () => setFull(document.fullscreenElement === wrapRef.current);
-    document.addEventListener("fullscreenchange", on);
-    return () => document.removeEventListener("fullscreenchange", on);
-  }, []);
-  function toggleFull() {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void wrapRef.current?.requestFullscreen?.();
-  }
-
   const floorLabel = level === null ? null : built.levels.find((l) => l.level === level)?.name;
   const tp = tourPose?.p;
   const tourTag = tp && tp.label.includes(":") ? tp.label.split(":")[0] : null;
   const tourName = tp ? (tp.label.includes(":") ? tp.label.slice(tp.label.indexOf(":") + 1).trim() : tp.label) : "Starting the tour…";
 
   return (
-    <div className={styles.wrap} ref={wrapRef}>
+    <div className={styles.wrap} ref={screen.ref} data-full={screen.full}>
       {/* Phase 10e: one tidy toolbar. Views, floors, services and display options are grouped in menus. */}
       <div className={styles.bar} role="toolbar" aria-label="3D tools">
         <button type="button" className={`${styles.tourBtn} ${mode === "tour" ? styles.tourOn : ""}`}
@@ -286,6 +299,10 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
             {built.levels.map((s) => <option key={s.level} value={s.level}>{s.name === "Roof" ? "Roof" : `${s.name} floor`}</option>)}
           </select>
         </label>
+        {mode === "orbit" && level !== null && level !== scene.roofLevel && !below && !xray && (
+          <button type="button" className={styles.btn} aria-pressed={cut} onClick={() => setCut(v => !v)}
+            title="Lower the walls to see the interior">{cut ? "Full walls" : "Cutaway"}</button>
+        )}
         <Menu label="Services" count={layers.size} title="AC ducts, wiring, water, drainage and gas">
           {SYSTEMS.map((x) => (
             <label key={x.key} className={styles.menuItem} title={x.hint}>
@@ -303,6 +320,9 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
         </Menu>
         <Menu label="Display" title="Names, furniture, shadows, colours…">
           <label className={styles.menuItem}><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} />Room names</label>
+          <label className={styles.menuItem} title="Detailed models and hands-on walkthrough. Turn off for a lighter view.">
+            <input type="checkbox" checked={detailed} onChange={e => setDetailed(e.target.checked)} />Cedar interiors
+          </label>
           <label className={styles.menuItem}><input type="checkbox" checked={furnished} onChange={(e) => setFurnished(e.target.checked)} />Furniture</label>
           <label className={styles.menuItem}><input type="checkbox" checked={shadows} onChange={(e) => setShadows(e.target.checked)} />Shadows</label>
           <label className={styles.menuItem} title="A little person walks in front of the camera in the walkthrough and the guided tour">
@@ -321,12 +341,11 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
             </div>
           </div>
         </Menu>
-        <button type="button" className={styles.fullBtn} onClick={toggleFull} title="Fill the whole screen (Esc to leave)">
-          {full ? "Exit full screen" : "⛶ Full screen"}
-        </button>
+        <ScreenButton screen={screen} label="Full screen 3D" />
       </div>
       <div className={styles.canvas} tabIndex={0} aria-label={`3D model, ${mode === "orbit" ? dir : mode} view`}>
-        <Viewer3D scene={scene} plan={plan} parts={parts} labels={labels} trees={built.trees}
+        <Viewer3D cutLevel={cutLevel} cedar={cedar} detailed={interactive} doors={drawing.doors} items={built.items}
+          furnished={furnished} onHint={setAction} scene={scene} plan={plan} parts={parts} labels={labels} trees={built.trees}
           ground={{ plot: scene.ground, road: built.site.road }} mode={mode} dir={dir} turn={turn} spin={spin} show={show}
           level={mode === "walk" ? (level !== null && level !== scene.roofLevel ? level : scene.start.level) : level} camKey={camKey}
           shadows={shadows} walkCmd={walkCmd} onWalk={setPos} onDrawn={onDrawn}
@@ -364,7 +383,14 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
             <div className={styles.walkHint}>
               <b>{floorName(walkLevel)} floor{here ? ` · ${here}` : ""}</b>
               <span>W/S walk · A/D side · ←/→ turn · drag to look · Shift run · scroll or + / − zoom · double-click a spot to walk there</span>
+              {interactive && <span>Move near a door or furniture · E to use · Q to switch action</span>}
             </div>
+            {interactive && action?.label && (
+              <div className={styles.actions} role="group" aria-label="Nearby actions">
+                <button type="button" onClick={() => cedar.current?.use()}><kbd>E</kbd>{action.label}</button>
+                {action.cycle && <button type="button" onClick={() => cedar.current?.cycle()}><kbd>Q</kbd>Next action</button>}
+              </div>
+            )}
             <div className={styles.walkBtns}>
               <button type="button" disabled={lvls.indexOf(walkLevel) >= lvls.length - 1}
                 onClick={() => setWalkCmd((c) => ({ n: (c?.n ?? 0) + 1, kind: "up" }))}>▲ Upstairs</button>

@@ -1,4 +1,5 @@
 "use client";
+import { ScreenButton, useCanvasScreen } from "../useCanvasScreen";
 // Phase 9: the "2D plans" step. Phase 10: a 2D / 2D + 3D / 3D switch (three.js loads only when
 // 3D is opened). Phase 10B: an architect-style editor with a real toolbar:
 //   Select (V)  click a wall, door or window; drag to move; drag a door/window end to resize
@@ -41,6 +42,8 @@ export default function PlansStep({ projectId, initialView = "2d" }: { projectId
   const [error, setError] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [sel, setSel] = useState<Selection>(null);
+  const screen = useCanvasScreen();
+  const [sidebar, setSidebar] = useState(false);
   const [tool, setTool] = useState<Tool>("select");
   const [layers, setLayers] = useState<Layers>({ dims: true, furniture: true, grid: true, tags: false });
   const [newDoorW, setNewDoorW] = useState(3);
@@ -151,7 +154,7 @@ export default function PlansStep({ projectId, initialView = "2d" }: { projectId
     : tool === "window" ? `Click on an outside wall to add a ${fmtFt(newWindowW)} window. Esc to stop.` : null;
 
   return (
-    <div className={styles.wrap}>
+    <div className={styles.wrap} ref={screen.ref} data-full={screen.full} data-sidebar={sidebar || !!sel}>
       <div className={styles.toolbar} role="toolbar" aria-label="Plan tools" onPointerDown={() => { area.current = "2d"; }}>
         {mode !== "3d" && (                       /* in 3D the Floor menu of the 3D toolbar picks the floor */
         <div className={styles.seg} role="group" aria-label="Floor">
@@ -204,6 +207,11 @@ export default function PlansStep({ projectId, initialView = "2d" }: { projectId
             <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}>{label}</button>
           ))}
         </div>
+        {screen.full && mode === "2d" && <button type="button" className={styles.btnQuiet}
+          aria-pressed={sidebar || !!sel} onClick={() => { if (sel) setSel(null); setSidebar(!sidebar && !sel); }}>
+          {sidebar || sel ? "Hide details" : "Plan details"}
+        </button>}
+        {(mode !== "3d" || screen.full) && <ScreenButton screen={screen} label="Full screen plan" />}
         <span className={`${styles.status} ${busy ? styles.statusBusy : ""}`} role="status" aria-live="polite">
           {busy ? "Checking…" : last ? `Saved and re-checked in ${last.ms} ms` : ""}
         </span>
@@ -254,7 +262,7 @@ export default function PlansStep({ projectId, initialView = "2d" }: { projectId
         )}
         {mode !== "2d" && extras && (
           <div onPointerDown={() => { area.current = "3d"; }} style={{ minWidth: 0 }}>
-          <Model3D projectId={projectId} plan={plan} drawing={drawing} level={level} editStartedAt={editAt} extras={extras} />
+          <Model3D projectId={projectId} plan={plan} drawing={drawing} level={mode === "split" ? level : undefined} editStartedAt={editAt} extras={extras} />
           </div>
         )}
 

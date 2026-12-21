@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic"; // always show the current YAML
 
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
-export const metadata = { title: "Rules · Naqsha" };
+export const metadata = { title: "Rules · Plotwise" };
 
 export default async function RulesPage() {
   let pack: RulePack | null = null;

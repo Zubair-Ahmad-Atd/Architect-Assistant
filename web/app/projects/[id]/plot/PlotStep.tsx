@@ -17,9 +17,11 @@ import {
   alignToSide, gapToPlot, featureCorners, isFeatureKind, magnet, newId, placeFeature, setGap, setPointGap,
   syncEdges, type Feature,
 } from "@/lib/plot/surroundings";
+import { area as areaText, len, SQFT_TO_SQM, UNIT_LABEL, useUnits, type Units } from "@/lib/plot/units";
+import LenInput from "./LenInput";
 import Palette from "./Palette";
-import type { FieldEdit, PaletteItem } from "./PlotCanvas";
-import SidePanel from "./SidePanel";
+import type { CanvasTool, FieldEdit, PaletteItem } from "./PlotCanvas";
+import SidePanel, { type ShapeKind } from "./SidePanel";
 import SidesTable from "./SidesTable";
 import styles from "./plot.module.css";
 
@@ -36,13 +38,14 @@ export type Selection =
   | { kind: "feature"; id: string }
   | null;
 
-type Tool = "draw" | "sides" | "rect" | "l";
 
 export default function PlotStep({ projectId, focus }: { projectId: string; focus: "plot" | "surroundings" }) {
   const [hist, setHist] = useState<History<EditorState>>(() => start(emptyState()));
   const [live, setLive] = useState<EditorState | null>(null);       // while dragging, not in history
   const [selection, setSelection] = useState<Selection>(null);
-  const [tool, setTool] = useState<Tool>("draw");
+  const [tool, setTool] = useState<CanvasTool>("draw");
+  const [shapeOpen, setShapeOpen] = useState<ShapeKind | null>(null);     // the Shape pop-up, and which tab
+  const [show, setShow] = useState({ envelope: true, dims: true, grid: true });
   const [fitKey, setFitKey] = useState(0);
   const [answer, setAnswer] = useState<SiteAnswer | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -50,6 +53,7 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
   const [dirty, setDirty] = useState(false);
   const [rectIn, setRectIn] = useState({ w: 45, d: 54, cw: 15, cd: 18 });
   const [envelope, setEnvelope] = useState<Envelope | null>(null);      // Phase 4
+  const [units, setUnits] = useUnits();
 
   const state = live ?? hist.present;
   const localProblem = state.closed ? problem(state.corners) : null;
@@ -63,6 +67,7 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
         if (s) {
           setHist(start(s));
           setAnswer(a);
+          setTool("select");
           setFitKey((k) => k + 1);
         }
       })
@@ -86,6 +91,13 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
     const t = e.target as HTMLElement;
     if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
     const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); if (canSave) void save(); return; }
+    if (!mod && !e.altKey && !e.repeat) {
+      const k = e.key.toLowerCase();
+      if (k === "v") { setTool("select"); return; }
+      if (k === "d") { setTool("draw"); return; }
+      if (k === "h") { setTool("pan"); return; }
+    }
     if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) { doRedo(); } else { doUndo(); } }
     else if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); doRedo(); }
     else if (e.key === "Delete" || e.key === "Backspace") {
@@ -96,7 +108,7 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
         edit((s) => ({ ...s, corners: s.corners.slice(0, -1) }));
         e.preventDefault();
       }
-    } else if (e.key === "Escape") setSelection(null);
+    } else if (e.key === "Escape") { setSelection(null); setShapeOpen(null); }
     else if (e.key.startsWith("Arrow") && (selection?.kind === "feature" || selection?.kind === "object")) {
       // nudge: 0.5 ft, or 5 ft with Shift
       const step = e.shiftKey ? 5 : 0.5;
@@ -147,14 +159,21 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
     const s = hist.present;
     commit({ ...s, corners, closed: true, source, edges: fitEdges(s.edges, corners.length) });
     setSelection(null);
+    setTool("select");
+    setShapeOpen(null);
     setFitKey((k) => k + 1);
   }
 
   function addCorner(p: Pt) {
-    edit((s) => ({ ...s, corners: [...s.corners, p], source: { mode: "corners" } }));
+    // with Draw picked on a finished plot, the first click starts a new outline (Ctrl+Z undoes it)
+    if (hist.present.closed) setSelection(null);
+    edit((s) => (s.closed
+      ? { ...s, corners: [p], closed: false, source: { mode: "corners" } }
+      : { ...s, corners: [...s.corners, p], source: { mode: "corners" } }));
   }
   function closeShape() {
     edit((s) => ({ ...s, closed: true, edges: fitEdges(s.edges, s.corners.length) }));
+    setTool("select");
     setFitKey((k) => k + 1);
   }
   function moveCorner(i: number, p: Pt, done: boolean) {
@@ -317,132 +336,109 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
   const angles = useMemo(() => (state.closed ? insideAngles(state.corners) : []), [state]);
   const sides = useMemo(() => (state.closed ? sideLengths(state.corners) : []), [state]);
 
-  const hint = !state.closed
-    ? state.corners.length === 0
-      ? "Click on the grid to place the first corner, or pick Rectangle, L-shape or Type sides above."
-      : state.corners.length < 3
-        ? "Keep clicking to add corners. Backspace removes the last one."
-        : "Click the first corner (red ring) to close the plot."
-    : focus === "surroundings"
-      ? "Drag Road, School, Park… next to the plot: it lines up with the nearest wall. Drag it to move, pull the handles to resize or turn, click a measurement to type it. Arrow keys nudge (Shift = 5 ft)."
-      : "Drag corners to adjust (snaps to 0.5 ft). Double-click a side to add a corner.";
+  const canSave = state.closed && !localProblem;
+  const clearPlot = () => { commit({ ...emptyState(), north_deg: hist.present.north_deg }); setSelection(null); setTool("draw"); };
+
+  // a hint only where it teaches something; the rest lives under the gear (Shortcuts)
+  const hint = tool === "pan"
+    ? "Drag to move the view · press V to go back to Select"
+    : !state.closed
+      ? tool !== "draw"
+        ? "Pick Draw (D) and click the grid to place corners, or use Shape"
+        : state.corners.length === 0
+          ? "Click the grid to place the first corner, or pick a Shape below"
+          : state.corners.length < 3
+            ? "Keep clicking to add corners · Backspace removes the last one"
+            : "Click the first corner (blue ring) to close the plot"
+      : tool === "draw"
+        ? "Click the grid to start a new outline · Ctrl+Z brings the old one back"
+        : undefined;
+
+  const saveLabel = saveStatus || (dirty ? "Unsaved changes" : answer ? "All changes saved" : "Not saved yet");
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.toolbar} role="toolbar" aria-label="Plot tools">
-        <div className={styles.group}>
-          {([["draw", "Draw corners"], ["sides", "Type sides"], ["rect", "Rectangle"], ["l", "L-shape"]] as const).map(([k, label]) => (
-            <button key={k} type="button" className={`${styles.tool} ${tool === k ? styles.toolOn : ""}`}
-              aria-pressed={tool === k} onClick={() => setTool(k)}>{label}</button>
-          ))}
-        </div>
-        <div className={styles.group}>
-          <button type="button" className={styles.tool} onClick={doUndo} disabled={!hist.past.length} title="Ctrl+Z">Undo</button>
-          <button type="button" className={styles.tool} onClick={doRedo} disabled={!hist.future.length} title="Ctrl+Y">Redo</button>
-          <button type="button" className={styles.tool} onClick={() => setFitKey((k) => k + 1)}>Fit</button>
-          <button type="button" className={styles.tool}
-            onClick={() => { commit({ ...emptyState(), north_deg: hist.present.north_deg }); setSelection(null); setTool("draw"); }}>
-            Clear
-          </button>
-        </div>
-        <div className={styles.area} aria-live="polite">
-          {area !== null ? (
-            <>
-              <strong>{fmt(area / SQFT_PER_SQYD)} sq yd</strong>
-              <span>{fmt(area, 0)} sq ft</span>
-            </>
-          ) : <span className={styles.muted}>Area shows when the plot is closed</span>}
-        </div>
-        <div className={styles.group}>
-          <span className={styles.muted}>{saveStatus || (dirty ? "Not saved" : "")}</span>
-          <button type="button" className={styles.save} onClick={save} disabled={!state.closed || !!localProblem}>Save</button>
-        </div>
-      </div>
+      <div className={styles.studio}>
+        <div className={styles.stage}>
+          <PlotCanvas
+            state={state}
+            selection={selection}
+            fitKey={fitKey}
+            units={units}
+            hint={hint}
+            tool={tool}
+            show={show}
+            onSelect={setSelection}
+            onAddCorner={addCorner}
+            onClose={closeShape}
+            onMoveCorner={moveCorner}
+            onInsertCorner={insertCorner}
+            onMoveObject={moveObject}
+            onNorth={setNorth}
+            onDropItem={applyItem}
+            onMoveFeature={moveFeature}
+            onFeatureBox={(id, box) => patchFeature(id, box)}
+            onField={onField}
+            envelope={outlines(envelope)}
+          />
 
-      {(tool === "rect" || tool === "l") && (
-        <form className={styles.template}
-          onSubmit={(e) => {
-            e.preventDefault();
-            newShape(tool === "rect" ? rect(rectIn.w, rectIn.d) : lShape(rectIn.w, rectIn.d, rectIn.cw, rectIn.cd));
-          }}>
-          <Num label="Width (front), ft" value={rectIn.w} onChange={(w) => setRectIn({ ...rectIn, w })} />
-          <Num label="Depth, ft" value={rectIn.d} onChange={(d) => setRectIn({ ...rectIn, d })} />
-          {tool === "l" && (
-            <>
-              <Num label="Cut-out width, ft" value={rectIn.cw} onChange={(cw) => setRectIn({ ...rectIn, cw })} />
-              <Num label="Cut-out depth, ft" value={rectIn.cd} onChange={(cd) => setRectIn({ ...rectIn, cd })} />
-            </>
-          )}
-          <span className={styles.muted}>
-            = {fmt((tool === "rect" ? rectIn.w * rectIn.d : rectIn.w * rectIn.d - rectIn.cw * rectIn.cd) / 9)} sq yd
-          </span>
-          <button type="submit" className={styles.save}>Make plot</button>
-        </form>
-      )}
-      {tool === "sides" && (
-        <SidesTable
-          fromDrawing={state.closed ? { lengths: sides, angles } : null}
-          initial={state.source.mode === "sides" ? state.source : null}
-          onApply={(pts, lengths, anglesAt) => newShape(pts, { mode: "sides", lengths, angles: anglesAt })}
-        />
-      )}
-
-      <div className={styles.body}>
-        <aside className={styles.left}>
-          <Palette closed={state.closed} sideSelected={selection?.kind === "side"} onPick={(item) => applyItem(item)} />
-          <fieldset className={styles.fields}>
-            <legend>Site</legend>
-            <label>North (° clockwise from up)
-              <input type="number" min={0} max={359} step={5} value={state.north_deg}
-                onChange={(e) => setNorth(clampNum(e.target.valueAsNumber, 0, 359.9), true)} />
-            </label>
-            <input type="range" min={0} max={355} step={5} value={state.north_deg} aria-label="Turn north"
-              onChange={(e) => setNorth(Number(e.target.value), false)}
-              onPointerUp={(e) => setNorth(Number((e.target as HTMLInputElement).value), true)}
-              onKeyUp={(e) => setNorth(Number((e.target as HTMLInputElement).value), true)} />
-            <label>Slope, %
-              <input type="number" min={0} max={100} step={0.5} value={state.slope_pct}
-                onChange={(e) => edit((s) => ({ ...s, slope_pct: clampNum(e.target.valueAsNumber, 0, 100) }))} />
-            </label>
-            <label>Plot level above road, ft
-              <input type="number" min={-20} max={20} step={0.5} value={state.level_above_road_ft}
-                onChange={(e) => edit((s) => ({ ...s, level_above_road_ft: clampNum(e.target.valueAsNumber, -20, 20) }))} />
-            </label>
-          </fieldset>
-        </aside>
-
-        <div className={styles.centre}>
-          <div className={styles.canvas}>
-            <PlotCanvas
-              state={state}
-              selection={selection}
-              fitKey={fitKey}
-              onSelect={setSelection}
-              onAddCorner={addCorner}
-              onClose={closeShape}
-              onMoveCorner={moveCorner}
-              onInsertCorner={insertCorner}
-              onMoveObject={moveObject}
-              onNorth={setNorth}
-              onDropItem={applyItem}
-              onMoveFeature={moveFeature}
-              onFeatureBox={(id, box) => patchFeature(id, box)}
-              onField={onField}
-              envelope={outlines(envelope)}
-            />
+          {/* top left: plot area, like the floor picker in the reference */}
+          <div className={`${styles.float} ${styles.topLeft}`} aria-live="polite">
+            <div className={styles.areaPill}>
+              {area !== null ? (
+                <><strong>{fmt(area / SQFT_PER_SQYD)} sq yd</strong><span>{areaText(area, units)}</span></>
+              ) : <span>{state.corners.length ? `${state.corners.length} corner${state.corners.length > 1 ? "s" : ""}` : "No plot yet"}</span>}
+            </div>
           </div>
-          <p className={styles.hint}>{hint}</p>
-          {(localProblem || serverError) && <p className={styles.error} role="alert">{localProblem ?? serverError}</p>}
-          {envelope && <EnvelopeSummary env={envelope} />}
+
+          {/* top right: undo / redo, then view settings */}
+          <div className={`${styles.float} ${styles.topRight}`}>
+            <div className={styles.pillGroup} role="group" aria-label="History">
+              <IconBtn label="Undo (Ctrl+Z)" onClick={doUndo} disabled={!hist.past.length} d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+              <IconBtn label="Redo (Ctrl+Y)" onClick={doRedo} disabled={!hist.future.length} d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+            </div>
+            <ViewMenu show={show} onShow={setShow} onClear={clearPlot} canClear={state.corners.length > 0 || state.features.length > 0} />
+          </div>
+
+          {/* bottom: shape and library pop-ups, then the three tools */}
+          <div className={styles.dock} role="toolbar" aria-label="Drawing tools">
+            <ShapeMenu open={shapeOpen} onOpen={setShapeOpen} units={units} rectIn={rectIn} setRectIn={setRectIn}
+              onMake={(pts, source) => newShape(pts, source)}
+              fromDrawing={state.closed ? { lengths: sides, angles } : null}
+              initialSides={state.source.mode === "sides" ? state.source : null} />
+            <span className={styles.dockSep} />
+            <Palette closed={state.closed} sideSelected={selection?.kind === "side"} onPick={(item) => applyItem(item)} />
+            <span className={styles.dockSep} />
+            <div className={styles.tools} role="radiogroup" aria-label="Tool">
+              <ToolBtn on={tool === "select"} label="Select" keyHint="V" onClick={() => setTool("select")}
+                d="M5.5 4.5 18 11l-5.6 1.6L10 18.5z" />
+              <ToolBtn on={tool === "draw"} label="Draw" keyHint="D" onClick={() => setTool("draw")}
+                d="M4.5 19.5 5.5 15 15.5 5a2.1 2.1 0 0 1 3 3l-10 10zM13.5 7l3 3" />
+              <ToolBtn on={tool === "pan"} label="Pan" keyHint="H" onClick={() => setTool("pan")}
+                d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5" />
+            </div>
+          </div>
         </div>
 
-        <aside className={styles.right}>
+        <aside className={styles.inspector}>
           <SidePanel
             state={state}
             selection={selection}
             scores={scores}
             sides={sides}
             angles={angles}
+            units={units}
+            focus={focus}
+            area={area}
+            buildable={envelope ? envelope.buildable.area_sqft : null}
+            save={{ label: saveLabel, canSave, onSave: () => void save() }}
+            onUnits={setUnits}
+            onNorth={setNorth}
+            onSlope={(v) => edit((s) => ({ ...s, slope_pct: v }))}
+            onLevel={(v) => edit((s) => ({ ...s, level_above_road_ft: clampNum(v, -20, 20) }))}
+            onPick={(item) => applyItem(item)}
+            onShape={(k) => setShapeOpen(k)}
+            onClear={clearPlot}
             onSelect={setSelection}
             onEdge={setEdge}
             onObject={(id, action) => edit((s) => ({ ...s, objects: s.objects.map((o) => (o.id === id ? { ...o, action } : o)) }))}
@@ -458,6 +454,8 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
           />
         </aside>
       </div>
+      {(localProblem || serverError) && <p className={styles.error} role="alert">{localProblem ?? serverError}</p>}
+      {envelope && <EnvelopeSummary env={envelope} units={units} />}
     </div>
   );
 }
@@ -471,45 +469,229 @@ function centre(pts: Pt[]): Pt {
 
 const clampNum = (v: number, lo: number, hi: number) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
 
-function Num({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+function Num({ label, units, value, onChange }: { label: string; units: Units; value: number; onChange: (v: number) => void }) {
   return (
-    <label className={styles.num}>
-      {label}
-      <input type="number" min={1} max={1000} step={0.5} value={value}
-        onChange={(e) => onChange(Number.isFinite(e.target.valueAsNumber) ? e.target.valueAsNumber : 0)} />
-    </label>
+    <div className={styles.num}>
+      <LenInput label={label} units={units} value={value} min={1} max={1000} onChange={(v) => onChange(v ?? 0)} />
+    </div>
   );
 }
 
-/** Phase 4: what the rules allow on this plot, under the drawing. */
-function EnvelopeSummary({ env }: { env: Envelope }) {
+function IconBtn({ label, d, onClick, disabled, danger }: { label: string; d: string; onClick: () => void; disabled?: boolean; danger?: boolean }) {
   return (
-    <div className={styles.envelope} aria-live="polite">
-      <div className={styles.envelopeHead}>
-        <strong>Buildable {fmt(env.buildable.area_sqft, 0)} sq ft</strong>
-        <span>inside the dashed setback line</span>
-        <strong>{floorsLabel(env.allowed_floors)}</strong>
-        {env.height_max_ft != null && <span>max height {env.height_max_ft} ft</span>}
-      </div>
-      <table className={styles.envelopeTable}>
-        <thead><tr><th>Floor</th><th>Most covered area</th><th>Limited by</th></tr></thead>
-        <tbody>
-          {env.floors.map((f) => (
-            <tr key={f.level}><td>{f.name}</td><td>{fmt(f.max_covered_sqft, 0)} sq ft</td><td>{LIMIT_LABEL[f.limited_by]}</td></tr>
-          ))}
-        </tbody>
-      </table>
-      <p className={styles.muted}>
-        Setbacks: {env.sides.map((s) => `side ${s.index + 1} ${s.role} ${fmt(s.setback_ft)} ft`).join(" · ")}
-        {env.chamfers.length > 0 && ` · corner cut ${env.chamfers.map((c) => `${c.length_ft} ft`).join(", ")}`}
-        {env.coverage_pct != null && ` · coverage ${env.coverage_pct}%`}{env.far != null && ` · FAR 1:${env.far}`}
-      </p>
-      {env.notes.map((n, i) => <p key={i} className={styles.muted}>{n}</p>)}
-      {(env.needs_check.length > 0 || env.assumed.length > 0) && (
-        <p className={styles.envelopeWarn}>
-          Not confirmed yet: {[...new Set([...env.assumed, ...env.needs_check])].join(", ")}. {env.signoff}
-        </p>
+    <button type="button" className={`${styles.pillBtn} ${danger ? styles.iconDanger : ""}`} onClick={onClick} disabled={disabled}
+      title={label} aria-label={label}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
+    </button>
+  );
+}
+
+/** Close a pop-up on Escape or a click outside it. */
+function useDismiss(open: boolean, ref: React.RefObject<HTMLDivElement | null>, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) close(); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("keydown", key);
+    return () => { window.removeEventListener("pointerdown", down); window.removeEventListener("keydown", key); };
+  }, [open, ref, close]);
+}
+
+function ToolBtn({ on, label, keyHint, d, onClick }: { on: boolean; label: string; keyHint: string; d: string; onClick: () => void }) {
+  return (
+    <button type="button" role="radio" aria-checked={on} aria-label={label} title={`${label} (${keyHint})`}
+      className={`${styles.toolBtn} ${on ? styles.toolBtnOn : ""}`} onClick={onClick}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
+      {on && <span>{label}</span>}
+    </button>
+  );
+}
+
+const SHAPE_TABS: [ShapeKind, string][] = [["rect", "Rectangle"], ["l", "L-shape"], ["sides", "Type sides"]];
+
+/** "Shape": start the plot from a rectangle, an L-shape or typed sides. Opens upwards from the dock. */
+function ShapeMenu({ open, onOpen, units, rectIn, setRectIn, onMake, fromDrawing, initialSides }: {
+  open: ShapeKind | null; onOpen: (k: ShapeKind | null) => void; units: Units;
+  rectIn: { w: number; d: number; cw: number; cd: number }; setRectIn: (v: { w: number; d: number; cw: number; cd: number }) => void;
+  onMake: (pts: Pt[], source?: EditorState["source"]) => void;
+  fromDrawing: { lengths: number[]; angles: number[] } | null;
+  initialSides: { lengths: number[]; angles: number[] } | null;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => onOpen(null), [onOpen]);
+  useDismiss(open !== null, ref, close);
+  const sq = open === "l" ? rectIn.w * rectIn.d - rectIn.cw * rectIn.cd : rectIn.w * rectIn.d;
+  return (
+    <div className={styles.addWrap} ref={ref}>
+      <button type="button" className={`${styles.dockBtn} ${open ? styles.dockBtnOn : ""}`} aria-expanded={open !== null}
+        aria-haspopup="dialog" onClick={() => onOpen(open ? null : "rect")} title="Start from a rectangle, an L-shape or typed sides">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+          <rect x="4.5" y="4.5" width="15" height="15" rx="1" /><circle cx="4.5" cy="4.5" r="1.6" fill="#fff" /><circle cx="19.5" cy="4.5" r="1.6" fill="#fff" />
+          <circle cx="4.5" cy="19.5" r="1.6" fill="#fff" /><circle cx="19.5" cy="19.5" r="1.6" fill="#fff" />
+        </svg>
+        <span>Shape</span>
+        <svg className={styles.caret} width="14" height="14" viewBox="0 0 24 24" aria-hidden><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+      </button>
+      {open && (
+        <div className={`${styles.library} ${open === "sides" ? styles.libraryWide : ""}`} role="dialog" aria-label="Plot shape">
+          <div className={styles.segFull} role="tablist">
+            {SHAPE_TABS.map(([k, label]) => (
+              <button key={k} type="button" role="tab" aria-selected={open === k}
+                className={`${styles.segBtn} ${open === k ? styles.segBtnOn : ""}`} onClick={() => onOpen(k)}>{label}</button>
+            ))}
+          </div>
+          {open === "sides" ? (
+            <SidesTable fromDrawing={fromDrawing} initial={initialSides}
+              onApply={(pts, lengths, anglesAt) => onMake(pts, { mode: "sides", lengths, angles: anglesAt })} />
+          ) : (
+            <form className={styles.shapeForm}
+              onSubmit={(e) => {
+                e.preventDefault();
+                onMake(open === "rect" ? rect(rectIn.w, rectIn.d) : lShape(rectIn.w, rectIn.d, rectIn.cw, rectIn.cd));
+              }}>
+              <div className={styles.pair}>
+                <Num label="Width (front)" units={units} value={rectIn.w} onChange={(w) => setRectIn({ ...rectIn, w })} />
+                <Num label="Depth" units={units} value={rectIn.d} onChange={(d) => setRectIn({ ...rectIn, d })} />
+              </div>
+              {open === "l" && (
+                <div className={styles.pair}>
+                  <Num label="Cut-out width" units={units} value={rectIn.cw} onChange={(cw) => setRectIn({ ...rectIn, cw })} />
+                  <Num label="Cut-out depth" units={units} value={rectIn.cd} onChange={(cd) => setRectIn({ ...rectIn, cd })} />
+                </div>
+              )}
+              <div className={styles.shapeFoot}>
+                <span className={styles.muted}><strong>{fmt(sq / 9)} sq yd</strong> · {areaText(sq, units === "ft" ? "ft" : "m")}</span>
+                <button type="submit" className={styles.save}>Make plot</button>
+              </div>
+            </form>
+          )}
+        </div>
       )}
+    </div>
+  );
+}
+
+/** Gear: what to show on the drawing, keyboard shortcuts, and Clear plot. */
+function ViewMenu({ show, onShow, onClear, canClear }: {
+  show: { envelope: boolean; dims: boolean; grid: boolean };
+  onShow: (v: { envelope: boolean; dims: boolean; grid: boolean }) => void;
+  onClear: () => void; canClear: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, ref, close);
+  const row = (k: keyof typeof show, label: string) => (
+    <label className={styles.toggleRow}>
+      <span>{label}</span>
+      <input type="checkbox" role="switch" className={styles.switch} checked={show[k]} onChange={(e) => onShow({ ...show, [k]: e.target.checked })} />
+    </label>
+  );
+  return (
+    <div className={styles.menuWrap} ref={ref}>
+      <button type="button" className={`${styles.roundBtn} ${open ? styles.roundBtnOn : ""}`} aria-expanded={open} aria-label="View settings"
+        title="View settings" onClick={() => setOpen((o) => !o)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+        </svg>
+      </button>
+      {open && (
+        <div className={styles.menu} role="dialog" aria-label="View settings">
+          <div className={styles.secLabel}><span>Show on the drawing</span></div>
+          {row("envelope", "Buildable area (blue dashed)")}
+          {row("dims", "Distances to the plot")}
+          {row("grid", "Grid")}
+          <div className={styles.secLabel}><span>Shortcuts</span></div>
+          <dl className={styles.keys}>
+            <dt>V · D · H</dt><dd>Select, Draw, Pan</dd>
+            <dt>Space</dt><dd>Hold to pan</dd>
+            <dt>F</dt><dd>Fit in view</dd>
+            <dt>Ctrl Z · Ctrl Y</dt><dd>Undo, redo</dd>
+            <dt>Ctrl S</dt><dd>Save</dd>
+            <dt>Delete</dt><dd>Remove selected</dd>
+            <dt>Arrows</dt><dd>Nudge (Shift = 5 ft)</dd>
+            <dt>Double-click</dt><dd>On a side: add a corner</dd>
+            <dt>Click a value</dt><dd>On the drawing: type it</dd>
+          </dl>
+          <button type="button" className={`${styles.ghostBtn} ${styles.ghostDanger}`} disabled={!canClear}
+            onClick={() => { onClear(); setOpen(false); }}>Clear plot</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const ROLE: Record<string, string> = { front: "Front", rear: "Rear", side: "Side" };
+
+/** Phase 4: what the rules allow on this plot, under the drawing. */
+function EnvelopeSummary({ env, units }: { env: Envelope; units: Units }) {
+  const unconfirmed = [...new Set([...env.assumed, ...env.needs_check])];
+  const u2 = units === "both" ? "both" : units;
+  return (
+    <section className={styles.envelope} aria-live="polite" aria-label="What the rules allow">
+      <div className={styles.envHead}>
+        <h3>What the rules allow on this plot</h3>
+        <span className={styles.muted}>Blue dashed line on the drawing = where you can build</span>
+      </div>
+      <div className={styles.stats}>
+        <Stat label="Buildable area" value={`${fmt(env.buildable.area_sqft, 0)} sq ft`}
+          sub={units === "ft" ? "inside the setbacks" : `${fmt(env.buildable.area_sqft * SQFT_TO_SQM, 1)} m² · inside the setbacks`} />
+        <Stat label="Floors allowed" value={env.allowed_floors <= 1 ? floorsLabel(env.allowed_floors) : `Ground + ${env.allowed_floors - 1}`}
+          sub={env.allowed_floors > 1 ? `${env.allowed_floors} floors` : undefined} />
+        <Stat label="Max height" value={env.height_max_ft != null ? len(env.height_max_ft, units === "m" ? "m" : "ft", 0) : "—"}
+          sub={env.height_max_ft != null && units === "both" ? len(env.height_max_ft, "m") : undefined} />
+        <Stat label="Ground coverage" value={env.coverage_pct != null ? `${env.coverage_pct}%` : "—"}
+          sub={env.coverage_cap_sqft != null ? `up to ${fmt(env.coverage_cap_sqft, 0)} sq ft` : undefined} />
+        <Stat label="FAR" value={env.far != null ? `1 : ${env.far}` : "—"}
+          sub={env.far_total_sqft != null ? `${fmt(env.far_total_sqft, 0)} sq ft in total` : undefined} />
+      </div>
+      <div className={styles.envCols}>
+        <div>
+          <h4>Most covered area per floor</h4>
+          <table className={styles.envelopeTable}>
+            <thead><tr><th>Floor</th><th>Area</th><th>Limited by</th></tr></thead>
+            <tbody>
+              {env.floors.map((f) => (
+                <tr key={f.level}><td>{f.name}</td><td>{areaText(f.max_covered_sqft, u2)}</td><td><span className={styles.pill}>{LIMIT_LABEL[f.limited_by]}</span></td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4>Setbacks (empty space to leave)</h4>
+          <ul className={styles.setbacks}>
+            {env.sides.map((s) => (
+              <li key={s.index}><span>Side {s.index + 1} <em>{ROLE[s.role] ?? s.role}</em></span><strong>{len(s.setback_ft, units)}</strong></li>
+            ))}
+            {env.chamfers.map((c) => (
+              <li key={`c${c.corner}`}><span>Corner {c.corner + 1} <em>corner cut</em></span><strong>{len(c.length_ft, units)}</strong></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {env.notes.map((n, i) => <p key={i} className={styles.muted}>{n}</p>)}
+      {unconfirmed.length > 0 && (
+        <details className={styles.envelopeWarn}>
+          <summary>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M12 4 2.5 20h19zM12 10v4.5M12 17.5h.01" /></svg>
+            {unconfirmed.length} rule{unconfirmed.length > 1 ? "s" : ""} not confirmed yet. A licensed architect must check before use.
+          </summary>
+          <p>{env.signoff}</p>
+          <div className={styles.codes}>{unconfirmed.map((c) => <code key={c}>{c}</code>)}</div>
+        </details>
+      )}
+    </section>
+  );
+}
+
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className={styles.stat}>
+      <span className={styles.statLabel}>{label}</span>
+      <strong>{value}</strong>
+      {sub && <span className={styles.statSub}>{sub}</span>}
     </div>
   );
 }

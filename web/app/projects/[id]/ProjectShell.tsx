@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, ApiError, type Project } from "@/lib/api";
 import Icon, { Logo, type IconName } from "@/lib/ui/Icon";
@@ -11,7 +11,8 @@ import DownloadStep from "./download/DownloadStep";
 import GenerateStep from "./generate/GenerateStep";
 import { useBrief } from "./brief/useBrief";
 import GroundStep from "./ground/GroundStep";
-import PlansStep from "./plans/PlansStep";
+import PlansStep, { type EditorStatus } from "./plans/PlansStep";
+import { useDismiss } from "./plans/parts";
 import PlotStep from "./plot/PlotStep";
 import FloorsUsesStep from "./requirements/FloorsUsesStep";
 import LoadStep from "./requirements/LoadStep";
@@ -25,7 +26,7 @@ import { STEPS, type StepKey } from "./steps";
 
 // One line icon per step in the side bar.
 const STEP_ICON: Record<StepKey, IconName> = {
-  plot: "plot", surroundings: "trees", ground: "layers", "floors-uses": "building", spaces: "rooms",
+  plot: "plot", ground: "layers", "floors-uses": "building", spaces: "rooms",
   load: "people", "budget-style": "wallet", services: "droplet", generate: "sparkle", "city-rules": "shield",
   plans: "ruler", model3d: "cube", structure: "columns", download: "download",
 };
@@ -43,6 +44,9 @@ export default function ProjectShell() {
   // on Generate, so unsaved changes survive moving between them. (Re)loaded when one is opened.
   const reqActive = current === "floors-uses" || current === "spaces" || current === "load" || current === "generate";
   const requirements = useRequirements(id, reqActive);
+  // 2D plans and 3D model open as a full-screen canvas editor with its own slim top bar
+  const [edStatus, setEdStatus] = useState<EditorStatus>({ text: "", busy: false });
+  const onEdStatus = useCallback((s: EditorStatus) => setEdStatus(s), []);
 
   useEffect(() => {
     if (!user) return;
@@ -67,57 +71,53 @@ export default function ProjectShell() {
     window.scrollTo({ top: 0 });
   };
 
+  // 21 Dec: one slim top bar for every step and no step side bar. The canvas steps (plot and
+  // surroundings, 2D plans, 3D model) fill the rest of the screen; the form steps scroll under the
+  // bar. Any step can be reached from the step name menu in the bar, or with Back / Next.
+  const canvas = step.key === "plot" || step.key === "plans" || step.key === "model3d";
+  const next = STEPS[index + 1], prev = STEPS[index - 1];
   return (
-    <div className={styles.page}>
-      <header className={styles.top}>
+    <div className={styles.edPage}>
+      <header className={styles.edTop}>
         <Link href="/projects" className={styles.brand} aria-label="Plotwise home"><Logo size={22} /></Link>
-        <Link href="/projects" className={styles.back}><Icon name="arrowLeft" size={15} /> Home</Link>
-        <span className={styles.slash} aria-hidden="true">/</span>
-        <h1 className={styles.title}>{project?.name ?? "Loading…"}</h1>
-        <span className={styles.stepOf}>Step {index + 1} of {STEPS.length}</span>
-      </header>
-      <div className={styles.grid}>
-        <nav aria-label="Project steps" className={styles.side}>
-          <ol className={styles.rail}>
-            {STEPS.map((s, i) => (
-              <li key={s.key}>
-                {(i === 0 || STEPS[i - 1].group !== s.group) && <span className={styles.group}>{s.group}</span>}
-                <button
-                  type="button"
-                  className={`${styles.step} ${s.key === current ? styles.cur : ""}`}
-                  aria-current={s.key === current ? "step" : undefined}
-                  onClick={() => go(i)}
-                >
-                  <Icon name={STEP_ICON[s.key]} className={styles.icon} />
-                  <span className={styles.label}>{s.label}</span>
-                  <span className={styles.num}>{i + 1}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
+        <nav className={styles.crumbs} aria-label="Where you are">
+          <Link href="/projects" className={styles.crumbLink} title="Back to My projects">{project?.name ?? "Loading…"}</Link>
+          <span className={styles.slash} aria-hidden="true">/</span>
+          <StepMenu current={current} onPick={(k) => go(STEPS.findIndex((s) => s.key === k))} />
+          <span className={styles.stepCount}>Step {index + 1} of {STEPS.length}</span>
         </nav>
-        <section className={styles.panel} aria-labelledby="step-title">
-          <div className={styles.stepHead}>
-            <span className={styles.stepIcon}><Icon name={STEP_ICON[step.key]} size={18} /></span>
-            <div className={styles.stepName}>
-              <p className={styles.kicker}>{step.group}</p>
-              <h2 id="step-title">{step.label}</h2>
-            </div>
-            {/* Back / Next stay in view at the top of every step, so nobody has to scroll down for them */}
-            <div className={styles.headNav}>
-              <button type="button" className={styles.navBtn} disabled={index === 0}
-                onClick={() => go(index - 1)} title={index > 0 ? `Back to ${STEPS[index - 1].label}` : undefined}>
-                <Icon name="arrowLeft" size={14} /> Back
-              </button>
-              <button type="button" className={`${styles.navBtn} ${styles.navNext}`} disabled={index === STEPS.length - 1}
-                onClick={() => go(index + 1)}>
-                {index < STEPS.length - 1 ? <>Next: {STEPS[index + 1].label}</> : "Next"} <Icon name="arrowLeft" size={14} className={styles.flip} />
-              </button>
-            </div>
+        {(step.key === "plans" || step.key === "model3d") && edStatus.text && (
+          <span className={`${styles.saved} ${edStatus.error ? styles.savedErr : ""}`} role="status" aria-live="polite">
+            <i className={edStatus.busy ? styles.dotBusy : edStatus.error ? styles.dotErr : styles.dotOk} />{edStatus.text}
+          </span>
+        )}
+        <div className={styles.edRight}>
+          <button type="button" className={styles.navBtn} disabled={!prev} onClick={() => go(index - 1)}
+            title={prev ? `Back to ${prev.label}` : undefined} aria-label="Back">
+            <Icon name="arrowLeft" size={14} /> <span className={styles.navText}>Back</span>
+          </button>
+          <button type="button" className={`${styles.navBtn} ${step.key === "download" ? "" : styles.navNext}`} disabled={!next}
+            onClick={() => go(index + 1)} title={next ? `Next: ${next.label}` : undefined}>
+            <span className={styles.navText}>{next ? `Next: ${next.label}` : "Next"}</span> <Icon name="arrowLeft" size={14} className={styles.flip} />
+          </button>
+          {step.key !== "download" && (
+            <button type="button" className={styles.navBtn} onClick={() => go(STEPS.findIndex((s) => s.key === "download"))}
+              title="Download the PDF set (plans, schedules, rules report)">
+              <Icon name="download" size={14} /> <span className={styles.navText}>Export</span>
+            </button>
+          )}
+        </div>
+      </header>
+      <main className={canvas ? styles.edMain : styles.formMain} aria-label={step.label}>
+        {!canvas && (
+          <div className={styles.formHead}>
+            <h2 id="step-title">{step.label}</h2>
+            <p className={styles.hint}>{step.hint}</p>
           </div>
-          <p className={styles.hint}>{step.hint}</p>
-          {step.key === "plot" || step.key === "surroundings" ? (
-            <PlotStep projectId={id} focus={step.key} />
+        )}
+        <div className={canvas ? styles.canvasBody : styles.formBody}>
+          {step.key === "plot" ? (
+            <PlotStep projectId={id} focus="site" />
           ) : step.key === "ground" ? (
             <GroundStep projectId={id} />
           ) : step.key === "services" ? (
@@ -136,23 +136,47 @@ export default function ProjectShell() {
             <StructureStep projectId={id} />
           ) : step.key === "generate" ? (
             <GenerateStep projectId={id} requirements={requirements} onGo={setCurrent} />
-          ) : step.key === "plans" ? (
-            <PlansStep key="plans" projectId={id} />
-          ) : step.key === "model3d" ? (
-            <PlansStep key="model3d" projectId={id} initialView="3d" />
+          ) : step.key === "plans" || step.key === "model3d" ? (
+            <PlansStep key={step.key} projectId={id} initialView={step.key === "model3d" ? "3d" : "2d"}
+              onStatus={onEdStatus} onGoStep={(k) => setCurrent(k)} />
           ) : step.key === "download" ? (
             <DownloadStep projectId={id} />
           ) : (
             <div className={styles.empty}>This step is built in Phase {(step as { phase: number }).phase}.</div>
           )}
-          <div className={styles.nav}>
-            <button type="button" className={styles.navBtn} disabled={index === 0}
-              onClick={() => go(index - 1)}>Back</button>
-            <button type="button" className={`${styles.navBtn} ${styles.navNext}`} disabled={index === STEPS.length - 1}
-              onClick={() => go(index + 1)}>Next</button>
-          </div>
-        </section>
-      </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/** Breadcrumb step name with a menu of every step (the step rail is hidden in the editor). */
+function StepMenu({ current, onPick }: { current: StepKey; onPick: (k: StepKey) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(open, ref, () => setOpen(false));
+  const cur = STEPS.find((s) => s.key === current)!;
+  return (
+    <div className={styles.stepMenuWrap} ref={ref}>
+      <button type="button" className={styles.stepMenuBtn} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name={STEP_ICON[cur.key]} size={15} /> {cur.label}
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+      </button>
+      {open && (
+        <div className={styles.stepMenu} role="menu" aria-label="Go to a step">
+          {STEPS.map((s, i) => (
+            <div key={s.key}>
+              {(i === 0 || STEPS[i - 1].group !== s.group) && <span className={styles.group}>{s.group}</span>}
+              <button type="button" role="menuitem" className={`${styles.step} ${s.key === current ? styles.cur : ""}`}
+                onClick={() => { setOpen(false); onPick(s.key); }}>
+                <Icon name={STEP_ICON[s.key]} className={styles.icon} />
+                <span className={styles.label}>{s.label}</span>
+                <span className={styles.num}>{i + 1}</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

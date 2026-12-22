@@ -86,3 +86,6 @@
 .wrap:fullscreen { background: #fff; padding: 8px; }
 .wrap:fullscreen .canvas { height: calc(100vh - 70px); }
 .wrap:fullscreen .status, .wrap:fullscreen .notes, .wrap:fullscreen .help { display: none; }
+/* 21 Dec canvas editor: the 3D view fills the canvas under the 2D | 3D pill */
+.fillParent { height: 100%; }
+.fillParent > .canvas { flex: 1; min-height: 0; height: auto; }

@@ -39,7 +39,7 @@ export type Selection =
   | null;
 
 
-export default function PlotStep({ projectId, focus }: { projectId: string; focus: "plot" | "surroundings" }) {
+export default function PlotStep({ projectId, focus }: { projectId: string; focus: "plot" | "surroundings" | "site" }) {
   const [hist, setHist] = useState<History<EditorState>>(() => start(emptyState()));
   const [live, setLive] = useState<EditorState | null>(null);       // while dragging, not in history
   const [selection, setSelection] = useState<Selection>(null);
@@ -357,7 +357,7 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
   const saveLabel = saveStatus || (dirty ? "Unsaved changes" : answer ? "All changes saved" : "Not saved yet");
 
   return (
-    <div className={styles.wrap}>
+    <div className={`${styles.wrap} ${styles.full}`}>
       <div className={styles.studio}>
         <div className={styles.stage}>
           <PlotCanvas
@@ -389,7 +389,10 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
                 <><strong>{fmt(area / SQFT_PER_SQYD)} sq yd</strong><span>{areaText(area, units)}</span></>
               ) : <span>{state.corners.length ? `${state.corners.length} corner${state.corners.length > 1 ? "s" : ""}` : "No plot yet"}</span>}
             </div>
+            {envelope && <RulesPill env={envelope} units={units} />}
           </div>
+
+          {(localProblem || serverError) && <p className={styles.errorToast} role="alert">{localProblem ?? serverError}</p>}
 
           {/* top right: undo / redo, then view settings */}
           <div className={`${styles.float} ${styles.topRight}`}>
@@ -454,8 +457,6 @@ export default function PlotStep({ projectId, focus }: { projectId: string; focu
           />
         </aside>
       </div>
-      {(localProblem || serverError) && <p className={styles.error} role="alert">{localProblem ?? serverError}</p>}
-      {envelope && <EnvelopeSummary env={envelope} units={units} />}
     </div>
   );
 }
@@ -624,6 +625,25 @@ function ViewMenu({ show, onShow, onClear, canClear }: {
 }
 
 const ROLE: Record<string, string> = { front: "Front", rear: "Rear", side: "Side" };
+
+/** 21 Dec full screen: what the rules allow sits in a pill on the canvas and opens as a card,
+ *  so nothing is left under the drawing to scroll down to. */
+function RulesPill({ env, units }: { env: Envelope; units: Units }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, ref, close);
+  return (
+    <div className={styles.menuWrap} ref={ref}>
+      <button type="button" className={`${styles.areaPill} ${styles.rulesPill}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}
+        title="What the city rules allow on this plot">
+        <strong>{fmt(env.buildable.area_sqft, 0)} sq ft</strong><span>buildable · {env.allowed_floors <= 1 ? floorsLabel(env.allowed_floors) : `G + ${env.allowed_floors - 1}`}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden style={{ alignSelf: "center", transform: open ? "rotate(180deg)" : undefined }}><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+      </button>
+      {open && <div className={styles.rulesCard}><EnvelopeSummary env={env} units={units} /></div>}
+    </div>
+  );
+}
 
 /** Phase 4: what the rules allow on this plot, under the drawing. */
 function EnvelopeSummary({ env, units }: { env: Envelope; units: Units }) {

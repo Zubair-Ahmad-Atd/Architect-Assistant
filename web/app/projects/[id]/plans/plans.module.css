@@ -43,8 +43,8 @@
 .sideBelow { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; align-items: start; }
 .canvasBox { display: flex; flex-direction: column; gap: 6px; position: relative; outline: none; }
 .canvasBox:focus-visible .canvas { outline: 3px solid var(--pw-accent); }
-.canvas { width: 100%; height: min(76vh, 880px); border: 1px solid var(--pw-line); border-radius: 10px; touch-action: none; user-select: none;
-  background: var(--pw-bg-soft); display: block; font-family: "Arial Narrow", Arial, "Helvetica Neue", sans-serif; }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; display: block;
+  font-family: "Arial Narrow", Arial, "Helvetica Neue", sans-serif; }
 .zoomBox { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
 .zoomBox button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--pw-line); background: rgba(255, 255, 255, 0.92); cursor: pointer; font-size: 14.5px; line-height: 1; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: #4a4e55; }
@@ -165,3 +165,12 @@
 
 /* Phase 10e: the 3D view uses the full width; the rules check and schedule go below it */
 .main3d { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+
+/* ---------- 21 Dec canvas editor: paper grid and room selection (sizes in screen px via vector-effect) */
+.canvasBg { fill: #f7f6f2; }
+.gridMinor { fill: none; stroke: #efeee9; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.gridMajor { fill: none; stroke: #e3e1da; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.roomSelBox { fill: rgba(43, 102, 224, 0.12); stroke: var(--pw-accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.roomSelDim { stroke: var(--pw-accent); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.selPill { fill: var(--pw-accent); }
+.selPillText { fill: #fff; font-family: var(--pw-font); font-weight: 600; }

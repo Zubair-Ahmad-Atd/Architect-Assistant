@@ -27,7 +27,7 @@ type Props = {
   sides: number[];
   angles: number[];
   units: Units;
-  focus: "plot" | "surroundings";
+  focus: "plot" | "surroundings" | "site";   // "site" = both on one screen (21 Dec)
   /** Plot area in sq ft (null while the plot is open or has a problem). */
   area: number | null;
   /** Buildable area inside the setbacks, sq ft, when known. */
@@ -62,7 +62,7 @@ const AROUND: FeatureKind[] = ["road", "nala", "building", "school", "mosque", "
 const SHORT: Partial<Record<FeatureKind, string>> = { nala: "Nala (drain)", market: "Shops / market", open_plot: "Empty plot" };
 
 export default function SidePanel(p: Props) {
-  const title = p.focus === "plot" ? "Plot" : "Surroundings";
+  const title = p.focus === "plot" ? "Plot" : p.focus === "site" ? "Plot and surroundings" : "Surroundings";
   return (
     <div className={styles.insp}>
       <header className={styles.inspHead}>
@@ -306,7 +306,7 @@ function Overview(p: Props) {
   const around = (
     <Section label="Around the plot" aside={items ? <span className={styles.secAside}>{items} placed</span> : undefined}>
       {placed || <p className={styles.note}>Nothing yet. Click + to put it by side 1, or drag it onto the drawing.</p>}
-      {p.focus === "surroundings" ? (
+      {p.focus !== "plot" ? (
         <>
           <div className={styles.subLabel}>Add next to the plot</div>
           {addRows(AROUND)}
@@ -353,6 +353,8 @@ function Overview(p: Props) {
 
   return p.focus === "plot" ? (
     <>{dims}<Configuration {...p} />{sidesList}{bestList}{around}{footer}</>
+  ) : p.focus === "site" ? (
+    <>{dims}<Configuration {...p} />{around}{sidesList}{bestList}{footer}</>
   ) : (
     <>{dims}{around}{sidesList}{bestList}<Configuration {...p} />{footer}</>
   );

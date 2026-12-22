@@ -53,3 +53,42 @@ li:first-child .group { margin-top: 8px; }
   .panel { padding: 16px 14px 28px; }
   .stepOf { display: none; }
 }
+
+/* ---- 21 Dec: full-screen canvas editor (2D plans, 3D model). Slim top bar, then the canvas. */
+.edPage { height: 100vh; display: flex; flex-direction: column; overflow: hidden; font-family: var(--pw-font); font-size: var(--pw-fs); color: var(--pw-text); background: var(--pw-bg); }
+.edTop { flex: none; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 12px 0 16px; box-sizing: border-box; border-bottom: 1px solid var(--pw-line); background: #fff; }
+.crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.crumbLink { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pw-text-3); text-decoration: none; font-size: var(--pw-fs-md); padding: 4px 6px; border-radius: var(--pw-radius-sm); }
+.crumbLink:hover { background: var(--pw-bg-muted); color: var(--pw-text); }
+.stepMenuWrap { position: relative; }
+.stepMenuBtn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--pw-radius-sm); background: none; font: inherit; font-size: var(--pw-fs-md); font-weight: 500; color: var(--pw-heading); cursor: pointer; }
+.stepMenuBtn:hover, .stepMenuBtn[aria-expanded="true"] { background: var(--pw-bg-muted); }
+.stepMenu { position: absolute; z-index: 50; top: calc(100% + 6px); left: 0; width: 260px; max-height: calc(100vh - 80px); overflow-y: auto; padding: 4px 8px 10px; background: #fff; border: 1px solid var(--pw-line); border-radius: var(--pw-radius-lg); box-shadow: var(--pw-shadow-lg); }
+.saved { display: inline-flex; align-items: center; gap: 7px; font-size: var(--pw-fs-sm); color: var(--pw-text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.savedErr { color: var(--pw-danger); }
+.dotOk, .dotBusy, .dotErr { width: 7px; height: 7px; border-radius: 50%; background: var(--pw-ok); }
+.dotBusy { background: #e8a317; animation: pwPulse 1s ease-in-out infinite; }
+.dotErr { background: var(--pw-danger); }
+@keyframes pwPulse { 50% { opacity: .35; } }
+.edRight { margin-left: auto; display: flex; gap: 8px; }
+.edRight .navBtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; }
+.edMain { flex: 1; min-height: 0; overflow: hidden; }
+@media (max-width: 860px) {
+  .saved, .crumbLink, .crumbLink + .slash { display: none; }
+  .edRight .navBtn:not(.navNext) { padding: 0 10px; }
+}
+
+/* 21 Dec: every step uses the slim top bar; form steps scroll below it, canvas steps fill it */
+.stepCount { margin-left: 4px; font-size: var(--pw-fs-sm); color: var(--pw-placeholder); white-space: nowrap; }
+.edRight .navNext { max-width: 280px; }
+.navText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.canvasBody { height: 100%; }
+.formMain { flex: 1; min-height: 0; overflow-y: auto; }
+.formHead { max-width: 1120px; margin: 0 auto; padding: 22px 32px 0; }
+.formHead h2 { margin: 0 0 4px; font-size: var(--pw-fs-lg); font-weight: 500; color: var(--pw-heading); letter-spacing: -.01em; }
+.formBody { max-width: 1120px; margin: 0 auto; padding: 0 32px 40px; }
+@media (max-width: 860px) {
+  .stepCount { display: none; }
+  .navText { display: none; }
+  .formHead, .formBody { padding-left: 14px; padding-right: 14px; }
+}

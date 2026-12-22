@@ -7,6 +7,7 @@ import { Manrope } from "next/font/google";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./landing.module.css";
+import PlanPlayground from "./PlanPlayground";
 
 const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
@@ -163,6 +164,8 @@ export default function LandingHero() {
           ))}
         </div>
       </section>
+
+      <PlanPlayground />
     </div>
   );
 }

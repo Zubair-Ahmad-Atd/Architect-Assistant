@@ -39,11 +39,12 @@ type Props = {
   level?: number;
   editStartedAt?: number | null;
   extras?: Extras;
+  fill?: boolean;                 // 21 Dec canvas editor: fill the parent's height
 };
 
 const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export default function Model3D({ projectId, plan, drawing, level: level2d, editStartedAt, extras: given }: Props) {
+export default function Model3D({ projectId, plan, drawing, level: level2d, editStartedAt, extras: given, fill }: Props) {
   const [extras, setExtras] = useState<Extras | null>(given ?? null);
   const [mode, setMode] = useState<Mode>("orbit");
   const [dir, setDir] = useState<Dir>("corner");
@@ -255,7 +256,7 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
   const tourName = tp ? (tp.label.includes(":") ? tp.label.slice(tp.label.indexOf(":") + 1).trim() : tp.label) : "Starting the tour…";
 
   return (
-    <div className={styles.wrap} ref={wrapRef}>
+    <div className={`${styles.wrap} ${fill ? styles.fillParent : ""}`} ref={wrapRef}>
       {/* Phase 10e: one tidy toolbar. Views, floors, services and display options are grouped in menus. */}
       <div className={styles.bar} role="toolbar" aria-label="3D tools">
         <button type="button" className={`${styles.tourBtn} ${mode === "tour" ? styles.tourOn : ""}`}

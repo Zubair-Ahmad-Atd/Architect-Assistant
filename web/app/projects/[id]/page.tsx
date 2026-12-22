@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import ProjectShell from "./ProjectShell";
 
-export const metadata = { title: "Project · Naqsha" };
+export const metadata = { title: "Project · Plotwise" };
 
 export default function ProjectPage() {
   return (

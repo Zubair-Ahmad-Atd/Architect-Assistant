@@ -1,0 +1,50 @@
+/* Plotwise look: light, calm, cool greys, one blue accent and a near-black main button.
+   Every page and step reads these, so a colour change here changes the whole app. */
+:root {
+  --pw-font: var(--font-inter), "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --pw-bg: #ffffff;          /* page */
+  --pw-bg-soft: #f8f8fa;     /* side bars, quiet panels */
+  --pw-bg-muted: #f3f3f6;    /* hover, chips, inputs at rest */
+  --pw-thumb: #dedee2;       /* empty preview tiles */
+
+  --pw-text: #2c2e38;        /* headings and body */
+  --pw-text-2: #484b5a;      /* secondary text */
+  --pw-text-3: #767b93;      /* hints, placeholders */
+  --pw-label: #767b93;       /* small upper-case group labels */
+
+  --pw-line: #e2e2e4;        /* borders */
+  --pw-line-strong: #d4d5da;
+
+  --pw-accent: #2b66e0;      /* links, current item */
+  --pw-accent-hover: #1f55c8;
+  --pw-accent-soft: #eef3fd; /* current item background */
+
+  --pw-primary: #23252e;     /* main buttons */
+  --pw-primary-hover: #000000;
+
+  --pw-danger: #d92d20;
+  --pw-danger-soft: #fef1f0;
+  --pw-ok: #12805c;
+
+  --pw-radius-sm: 6px;
+  --pw-radius: 10px;
+  --pw-radius-lg: 12px;
+  --pw-heading: #212121;    /* page titles */
+  --pw-placeholder: #999cad;
+  --pw-accent-text: #1a5ee5;  /* text on the light-blue pill */
+
+  /* type scale (small and calm, like the reference) */
+  --pw-fs-xs: 10.5px;  --pw-fs-sm: 12px;  --pw-fs: 13px;  --pw-fs-md: 14px;  --pw-fs-lg: 16.5px;  --pw-fs-xl: 19.5px;
+
+  --pw-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .06);
+  --pw-shadow-lg: 0 8px 24px rgba(16, 24, 40, .10);
+  --pw-shadow-float: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 14px rgba(16, 24, 40, .07);  /* pills floating on a canvas */
+}
+
+html, body { margin: 0; background: var(--pw-bg); color: var(--pw-text); }
+body { font-family: var(--pw-font); font-size: var(--pw-fs); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: inherit; }
+a { color: var(--pw-accent); }
+::placeholder { color: var(--pw-placeholder); opacity: 1; }
+:focus-visible { outline: 2px solid var(--pw-accent); outline-offset: 2px; }

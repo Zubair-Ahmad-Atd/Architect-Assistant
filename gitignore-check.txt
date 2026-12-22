@@ -1,0 +1,11 @@
+# Make sure your .gitignore at the repo root has these lines:
+api/.env
+api/.venv/
+api/storage/
+__pycache__/
+*.pyc
+.pytest_cache/
+web/node_modules/
+web/.next/
+web/test-results/
+web/playwright-report/

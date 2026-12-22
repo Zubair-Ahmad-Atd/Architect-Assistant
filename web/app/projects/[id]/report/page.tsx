@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import ReportView from "./ReportView";
 
-export const metadata = { title: "Rules report · Naqsha" };
+export const metadata = { title: "Rules report · Plotwise" };
 
 export default function ReportPage() {
   return (

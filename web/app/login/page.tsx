@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { login } from "@/lib/api";
+import { Logo } from "@/lib/ui/Icon";
 import styles from "../auth.module.css";
 
 export default function LoginPage() {
@@ -28,8 +29,9 @@ export default function LoginPage() {
   return (
     <main className={styles.page}>
       <div className={styles.card}>
+        <div className={styles.brand}><Logo size={24} /> Plotwise</div>
         <h1>Log in</h1>
-        <p className={styles.sub}>Naqsha building planner</p>
+        <p className={styles.sub}>From plot to plan, in minutes.</p>
         <form className={styles.form} onSubmit={onSubmit}>
           <label>Email<input name="email" type="email" autoComplete="email" required /></label>
           <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>

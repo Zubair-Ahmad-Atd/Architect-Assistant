@@ -147,7 +147,7 @@ export default function RequirementsReview({ projectId, state, onGo, onGenerate,
 
       {/* ------------------------------------------------ site */}
       <div className={`${styles.grid2} ${styles.siteGrid}`}>
-        <Card n={1} title="Plot and surroundings" onEdit={() => onGo("surroundings")} editLabel="Edit surroundings">
+        <Card n={1} title="Plot and surroundings" onEdit={() => onGo("plot")} editLabel="Edit surroundings">
           {!others ? <p className={styles.muted}>Loading…</p> : !others.editor || !others.site?.shape ? (
             <Empty text="The plot is not drawn yet." action="Draw the plot" onClick={() => onGo("plot")} />
           ) : (
@@ -192,7 +192,7 @@ export default function RequirementsReview({ projectId, state, onGo, onGenerate,
           )}
         </Card>
 
-        <Card n={2} title="Sun, air and quiet on each side" onEdit={() => onGo("surroundings")} editLabel="Edit sides">
+        <Card n={2} title="Sun, air and quiet on each side" onEdit={() => onGo("plot")} editLabel="Edit sides">
           {!rows.length ? <p className={styles.muted}>{others ? "Draw and save the plot to see each side." : "Loading…"}</p> : (
             <SideTable rows={rows} />
           )}

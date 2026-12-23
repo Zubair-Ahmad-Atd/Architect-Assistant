@@ -179,7 +179,7 @@ export function trees(plot: number[][], road: number[][] | null): Tree[] {
   return out;
 }
 
-function inPoly(poly: number[][], x: number, y: number) {
+export function inPoly(poly: number[][], x: number, y: number) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, yi] = poly[i], [xj, yj] = poly[j];

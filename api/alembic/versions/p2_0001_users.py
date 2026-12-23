@@ -1,15 +1,14 @@
 """Phase 2: users and access_tokens (FastAPI-Users).
 
 Revision ID: p2_0001_users
-Revises: (your current head, see below)
+Revises: 6618a3f61cf1
 """
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects.postgresql import UUID
 
 revision = "p2_0001_users"
-# Put your current head here. Find it with:  uv run alembic heads
-down_revision = "PUT_YOUR_HEAD_HERE"
+down_revision = "6618a3f61cf1"
 branch_labels = None
 depends_on = None
 

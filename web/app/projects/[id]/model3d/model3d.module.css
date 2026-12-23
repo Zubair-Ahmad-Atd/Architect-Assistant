@@ -1,6 +1,11 @@
 /* Phase 10B: the 3D panel. */
-.wrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px; border: 1px solid var(--pw-line); border-radius: 12px; background: #fff; }
+.wrap { position: relative; width: 100%; height: min(80dvh, 960px); container: viewer / size; }
+.wrap[data-fill="true"] { height: 100%; }
+.wrap[data-full="true"], .wrap:fullscreen {
+  position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 1000; background: var(--pw-bg);
+}
+.bar { display: flex; position: absolute; z-index: 12; right: 12px; top: 12px; box-shadow: var(--pw-shadow-float);
+  align-items: center; gap: 6px; padding: 5px; border: 1px solid var(--pw-line); border-radius: 12px; background: #fff; }
 .seg { display: inline-flex; border: 1px solid var(--pw-line); border-radius: 9px; overflow: hidden; background: var(--pw-bg-soft); }
 .seg > button { border: 0; border-right: 1px solid var(--pw-line); background: transparent; min-height: 28px; padding: 0 11px; font: inherit; font-size: 13px; cursor: pointer; }
 .seg > button:last-child { border-right: 0; }
@@ -10,9 +15,9 @@
 .btn { min-height: 28px; padding: 0 10px; border: 1px solid var(--pw-line); border-radius: 8px; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
 .on { background: var(--pw-accent-soft); color: var(--pw-accent-text); border-color: #c7d6f7; }
 .check { display: flex; align-items: center; gap: 5px; font-size: 13px; padding: 0 4px; }
-.canvas { position: relative; width: 100%; height: max(520px, min(calc(100vh - 120px), 1000px)); border: 1px solid var(--pw-line); border-radius: 10px; overflow: hidden; touch-action: none; background: #cfe0ee; }
+.canvas { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #cfe0ee; }
 .canvas:focus-visible { outline: 3px solid var(--pw-accent); }
-.walkHint { position: absolute; left: 12px; top: 12px; padding: 6px 10px; border-radius: 8px; background: rgba(22, 24, 27, 0.72); color: #fff; font-size: 12px; pointer-events: none; display: flex; flex-direction: column; gap: 2px; }
+.walkHint { position: absolute; left: 12px; top: 66px; padding: 6px 10px; border-radius: 8px; background: rgba(22, 24, 27, 0.72); color: #fff; font-size: 12px; pointer-events: none; display: flex; flex-direction: column; gap: 2px; }
 .walkHint b { font-size: 13px; }
 .walkBtns { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
 .walkBtns button { min-height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.92); font: inherit; font-size: 13px; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); }
@@ -25,15 +30,14 @@
 .status { margin: 0; font-size: 12px; color: #2f7d32; font-variant-numeric: tabular-nums; }
 .notes { border-radius: 8px; padding: 6px 10px; background: #fff6d6; color: #5c4500; font-size: 12px; }
 .notes p { margin: 2px 0; }
-.help { margin: 0; font-size: 12px; color: var(--pw-text-2); }
 .empty { border: 1px dashed var(--pw-line); border-radius: 12px; padding: 40px; text-align: center; color: var(--pw-text-2); background: var(--pw-bg-soft); }
 /* Phase 10c: guided tour, more views, one floor at a time */
 .barLabel { font-size: 12px; font-weight: 600; color: var(--pw-text-2); padding-left: 4px; }
 .tourBtn { min-height: 30px; padding: 0 14px; border: 0; border-radius: 9px; background: linear-gradient(180deg, var(--pw-accent), var(--pw-accent-hover)); color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
 .tourBtn:focus-visible { outline: 3px solid var(--pw-accent); outline-offset: 2px; }
 .tourOn { background: var(--pw-text); }
-.floorTag { position: absolute; left: 12px; top: 12px; padding: 6px 12px; border-radius: 8px; background: rgba(22, 24, 27, 0.78); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
-.tourTitle { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 18px; border-radius: 12px; background: rgba(22, 24, 27, 0.78); color: #fff; pointer-events: none; text-align: center; min-width: 220px; }
+.floorTag { position: absolute; left: 14px; bottom: 14px; padding: 6px 12px; border-radius: 8px; background: rgba(22, 24, 27, 0.78); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
+.tourTitle { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 18px; border-radius: 12px; background: rgba(22, 24, 27, 0.78); color: #fff; pointer-events: none; text-align: center; min-width: 220px; }
 .tourTitle span { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #f3b48f; font-weight: 700; }
 .tourTitle b { font-size: 15.5px; }
 .tourTitle small { font-size: 11px; color: #c9ccd1; }
@@ -46,7 +50,7 @@
 .track i { position: absolute; top: -2px; width: 2px; height: 12px; background: rgba(255, 255, 255, 0.5); }
 .track i.major { background: #fff; width: 3px; top: -4px; height: 16px; }
 .time { font-size: 12px; font-variant-numeric: tabular-nums; color: #dfe2e6; white-space: nowrap; }
-.stops { position: absolute; left: 12px; top: 12px; max-height: calc(100% - 82px); width: 210px; margin: 0; padding: 6px; list-style: none; overflow-y: auto; border-radius: 10px; background: rgba(255, 255, 255, 0.82); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.stops { position: absolute; left: 12px; top: 66px; max-height: calc(100% - 146px); width: 210px; margin: 0; padding: 6px; list-style: none; overflow-y: auto; border-radius: 10px; background: rgba(255, 255, 255, 0.82); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 .stops li button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 4px 6px; border-radius: 6px; font: inherit; font-size: 12px; color: #2b2e33; cursor: pointer; }
 .stops li button:hover { background: #f1ede6; }
 .stops li[aria-current="step"] button { background: var(--pw-accent-soft); color: var(--pw-accent-text); font-weight: 600; }
@@ -56,16 +60,35 @@
 /* Phase 10e: services, legend and zoom */
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
 .small { font-size: 12px; padding: 4px 9px; border-radius: 6px; border: 1px solid #d0d4d8; background: #fff; cursor: pointer; }
-.legend { position: absolute; top: 12px; right: 12px; max-width: 290px; background: rgba(255,255,255,0.93); border-radius: 10px; padding: 10px 12px;
-  font-size: 12px; line-height: 1.35; box-shadow: 0 2px 10px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 7px; z-index: 3; }
+.legend {
+  --legend-top: 66px; --legend-bottom: 34px;
+  position: absolute; top: var(--legend-top); right: 82px; max-width: min(320px, 52%);
+  max-height: calc(100% - var(--legend-top) - var(--legend-bottom));
+  background: rgba(255,255,255,0.96); border-radius: 10px; color: var(--pw-text); z-index: 3;
+  font-size: 12px; line-height: 1.35; box-shadow: 0 2px 10px rgba(0,0,0,0.15); display: flex; flex-direction: column;
+}
+.legendHead { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; }
+.legendHead strong { font-size: 13px; padding-left: 8px; }
+.legendHead button {
+  display: flex; align-items: center; gap: 5px; border-radius: 7px; border: 0; padding: 7px 9px;
+  font: inherit; font-weight: 600; cursor: pointer; color: var(--pw-accent-text); background: transparent;
+}
+.legendHead button:hover { background: var(--pw-accent-soft); }
+.legendHead button:focus-visible { outline: 2px solid var(--pw-accent); }
+.legendBody:not([hidden]) {
+  border-top: 1px solid var(--pw-line); padding: 8px 12px; display: flex; flex-direction: column; gap: 5px;
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+}
+/* Reserve the minimap and walking controls. Only the list scrolls. */
+.wrap[data-mode="walk"] .legend { --legend-bottom: 226px; }
 .legend b { display: block; font-size: 12.5px; }
 .legend span { display: block; color: #3d4248; }
 .legend small { color: #6a7078; font-size: 11px; }
-.zoom { position: absolute; right: 12px; bottom: 210px; display: flex; flex-direction: column; gap: 4px; z-index: 3; }
+.zoom { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; z-index: 3; }
 .zoom button { min-width: 44px; height: 34px; border: 0; border-radius: 8px; background: rgba(255,255,255,0.94); box-shadow: 0 1px 6px rgba(0,0,0,0.18);
   font-size: 13px; font-weight: 600; cursor: pointer; color: var(--pw-text); }
 .zoom button:first-child, .zoom button:nth-child(2) { font-size: 17px; line-height: 1; }
-.zoom button[aria-pressed="true"] { background: #e8692c; color: #fff; }
+.zoom button[aria-pressed="true"] { background: var(--pw-accent); color: #fff; }
 
 /* Phase 10e: one toolbar with menus, full screen */
 .pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
@@ -75,17 +98,103 @@
 .menuBtn { min-height: 28px; padding: 0 12px; border: 1px solid var(--pw-line); border-radius: 9px; background: var(--pw-bg-soft); font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .menuBtn[aria-expanded="true"] { background: var(--pw-accent-soft); color: var(--pw-accent-text); border-color: #c7d6f7; }
 .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--pw-accent); color: #fff; font-size: 11px; }
-.menuPanel { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 230px; display: flex; flex-direction: column; gap: 2px; padding: 8px;
+.menuPanel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 244px; max-height: calc(100cqh - 86px); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 8px;
   background: #fff; border: 1px solid var(--pw-line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); }
 .menuPanel hr { border: 0; border-top: 1px solid #ece9e3; margin: 6px 0; width: 100%; }
 .menuItem { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 6px; border-radius: 7px; cursor: pointer; }
-.menuItem:hover { background: #f4f1ec; }
+.menuItem:hover { background: var(--pw-bg-muted); }
 .menuItem .dot { margin-right: 0; }
 .menuRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 6px; }
-.fullBtn { margin-left: auto; min-height: 28px; padding: 0 12px; border: 1px solid var(--pw-text); border-radius: 9px; background: var(--pw-text); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
-.wrap:fullscreen { background: #fff; padding: 8px; }
-.wrap:fullscreen .canvas { height: calc(100vh - 70px); }
-.wrap:fullscreen .status, .wrap:fullscreen .notes, .wrap:fullscreen .help { display: none; }
-/* 21 Dec canvas editor: the 3D view fills the canvas under the 2D | 3D pill */
-.fillParent { height: 100%; }
-.fillParent > .canvas { flex: 1; min-height: 0; height: auto; }
+.tools { display: flex; gap: 6px; align-items: center; }
+.fullBtn, .toolsBtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px;
+  height: 30px; border: none; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  background: var(--pw-primary); color: white; font: inherit; font-weight: 600;
+}
+.toolsBtn { display: none; color: var(--pw-text); background: var(--pw-bg-muted); }
+.toolsBtn[aria-expanded=true] { color: var(--pw-accent-text); background: var(--pw-accent-soft); }
+.bar :is(button,select):focus-visible, .canvas button:focus-visible {
+  outline: 2px solid var(--pw-accent); outline-offset: 1px;
+}
+.guide { width: min(296px, 76cqw); line-height: 1.48; padding: 6px; font-size: 13px; }
+.guide p { margin: 3px 0 10px; }
+.wrap:not([data-mode="orbit"]) .zoom { top: 76px; transform: none; }
+.actions {
+  position: absolute; bottom: 60px; left: 12px;
+  display: flex; align-items: center; gap: 5px; padding: 5px;
+  background: var(--pw-primary); color: #fff; border-radius: 12px;
+  box-shadow: var(--pw-shadow-lg); max-width: calc(100% - 30px);
+}
+.actions button {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px;
+  cursor: pointer; color: inherit; border: 0; background: transparent;
+  font: inherit; font-weight: 600; border-radius: 8px; white-space: nowrap;
+}
+.actions button:first-child { background: var(--pw-accent); }
+.actions kbd { padding: 2px 5px; border-radius: 4px; border: 1px solid #ffffff80; font: inherit; }
+.walkBtns select { max-width: 200px; }
+@container viewer (max-width: 1290px) {
+  .fullBtn span, .pick > span { display: none; }
+}
+@container viewer (max-width: 1160px) {
+  .toolsBtn { display: inline-flex; }
+  .tools {
+    display: none; position: absolute; top: calc(100% + 6px); right: 0;
+    width: min(298px, 94cqw); max-height: calc(100cqh - 80px); overflow: auto;
+    background: var(--pw-bg); border: 1px solid var(--pw-line); border-radius: 12px;
+    padding: 10px; box-shadow: var(--pw-shadow-lg); flex-wrap: wrap; gap: 8px;
+  }
+  .tools[data-open=true] { display: flex; }
+  .pick { flex: 1 1 100%; justify-content: space-between; }
+  .pick > span { display: inline; }
+  .menu, .menuBtn { width: 100%; }
+  .menuPanel { position: static; min-width: 0; box-shadow: none; margin-top: 4px; max-height: none; }
+  .guide { width: auto; }
+  .tourBtn { order: -1; }
+}
+@container viewer (max-width: 920px) {
+  .mini { width: 120px; height: 120px; }
+  .wrap[data-mode="walk"] .legend { --legend-bottom: 156px; }
+  .walkBtns { max-width: calc(100% - 156px); flex-wrap: wrap; }
+  .actions { bottom: 94px; }
+  .stops { display: none; }
+  .tourBar { right: 12px; }
+}
+@container viewer (max-width: 600px) {
+  .bar { right: 7px; gap: 3px; padding: 4px; }
+  .fullBtn, .toolsBtn, .seg > button { padding: 0 6px; font-size: 12px; }
+  .walkBtns { max-width: calc(100% - 18px); bottom: 8px; left: 8px; gap: 4px; }
+  .walkBtns button { padding: 0 6px; font-size: 12px; }
+  .walkBtns select { max-width: 134px; }
+  .walkHint { max-width: calc(100% - 100px); }
+  .legend { right: 70px; max-width: calc(100% - 100px); }
+  .wrap:not([data-mode="orbit"]) .legend { --legend-top: 105px; }
+  .wrap[data-mode="walk"] .legend { --legend-bottom: 266px; }
+  .walkHint span, .time { display: none; }
+  .actions { left: 8px; bottom: 82px; max-width: calc(100% - 16px); }
+  .actions button { padding: 6px; font-size: 12px; gap: 4px; white-space: normal; }
+  .mini { bottom: 148px; width: 94px; height: 94px; }
+  .zoom button { height: 29px; font-size: 12px; }
+  .tourBar { gap: 3px; }
+  .tourBar button { min-width: 24px; padding: 2px; }
+  .tourTitle { max-width: 66%; }
+}
+@container viewer (max-width: 360px) {
+  .bar { top: 60px; }
+  .walkHint, .tourTitle { top: 112px; }
+  .legend { --legend-top: 112px; }
+  .wrap:not([data-mode="orbit"]) .legend { --legend-top: 150px; }
+  .tools { max-height: calc(100cqh - 118px); }
+}
+@container viewer (max-height: 510px) {
+  .mini, .walkHint span { display: none; }
+  .wrap[data-mode="walk"] .legend { --legend-bottom: 80px; }
+  .walkBtns { max-width: calc(100% - 30px); }
+  .zoom { gap: 2px; }
+  .zoom button { height: 26px; }
+  .tourBar { right: 12px; }
+}
+.menuRow select {
+  background: var(--pw-bg-soft); border: 1px solid var(--pw-line);
+  padding: 5px; border-radius: var(--pw-radius-sm); color: var(--pw-text); font: inherit;
+}

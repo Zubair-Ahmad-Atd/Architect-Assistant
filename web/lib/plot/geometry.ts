@@ -102,7 +102,7 @@ function onSeg(a: Pt, b: Pt, p: Pt, e: number) {
   return Math.min(a.x, b.x) - e <= p.x && p.x <= Math.max(a.x, b.x) + e &&
     Math.min(a.y, b.y) - e <= p.y && p.y <= Math.max(a.y, b.y) + e;
 }
-function segmentsTouch(p1: Pt, p2: Pt, p3: Pt, p4: Pt) {
+export function segmentsTouch(p1: Pt, p2: Pt, p3: Pt, p4: Pt) {
   const e = 1e-6;
   const d1 = orient(p3, p4, p1), d2 = orient(p3, p4, p2), d3 = orient(p1, p2, p3), d4 = orient(p1, p2, p4);
   if (((d1 > e && d2 < -e) || (d1 < -e && d2 > e)) && ((d3 > e && d4 < -e) || (d3 < -e && d4 > e))) return true;

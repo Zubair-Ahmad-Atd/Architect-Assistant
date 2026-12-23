@@ -16,8 +16,7 @@
 .editor[data-chat="true"] { grid-template-columns: var(--chat-w) minmax(0, 1fr); }
 
 .stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; outline: none; }
-.view3d { position: absolute; inset: calc(var(--inset) + var(--pill-h) + 12px) var(--inset) var(--inset) 34px; overflow: auto; }
-.editor[data-chat="true"] .view3d { left: var(--inset); }
+.view3d { position: absolute; inset: 0; overflow: hidden; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--pw-text-3); }
 
 /* ---- floating groups ------------------------------------------------------------------------ */

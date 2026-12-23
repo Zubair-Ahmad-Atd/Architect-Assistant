@@ -15,6 +15,7 @@ import {
   blockers, extent, walkMove, PLINTH_FT, type Part, type Plan3, type Rect, type Scene, type SceneInput,
 } from "@/lib/phase10/scene3d";
 import { furnish } from "./furniture";
+import { signedArea } from "@/lib/plot/geometry";
 
 export type MatKey =
   | "plaster" | "parapet" | "concrete" | "stone" | "marble" | "wood" | "tileS" | "tileL" | "floorPlain"
@@ -200,6 +201,9 @@ export const GATE_FT = 10;
 export function siteParts(input: SceneInput, sc: Scene): { parts: XPart[]; road: number[][] | null } {
   const corners = input.site?.corners ?? [];
   if (corners.length < 3) return { parts: [], road: null };
+  // The plot editor accepts both drawing directions. Keep side indices intact
+  // so each gate, road and width still belongs to the side the user selected.
+  const winding = Math.sign(signedArea(corners.map(([x, y]) => ({ x, y }))));
   const out: XPart[] = [];
   const t = 0.375;
   const front = new Set(input.site?.front ?? []);
@@ -227,12 +231,13 @@ export function siteParts(input: SceneInput, sc: Scene): { parts: XPart[]; road:
     const ux = (bx2 - ax) / len, uy = (by2 - ay) / len;
     const yaw = Math.atan2(uy, ux);
     let gaps: [number, number][] = [];
-    if (front.has(i)) {
+    if (front.has(i) && winding) {
       const along = mainPt ? (mainPt[0] - ax) * ux + (mainPt[1] - ay) * uy : len / 2;
       const g0 = Math.max(0.5, Math.min(len - GATE_FT - 0.5, along - GATE_FT / 2));
       gaps = [[g0, g0 + GATE_FT]];
-      const nx = uy, ny = -ux;      // outward normal of a counter-clockwise plot
-      const w = 30;
+      const nx = winding * uy, ny = -winding * ux;
+      const width = input.site?.edges?.[i]?.road_width_ft;
+      const w = width && Number.isFinite(width) && width > 0 ? width : 30;
       road = [[ax, ay], [bx2, by2], [bx2 + nx * w, by2 + ny * w], [ax + nx * w, ay + ny * w]];
     }
     let s = 0;
@@ -256,7 +261,7 @@ export function siteParts(input: SceneInput, sc: Scene): { parts: XPart[]; road:
       // a dark steel gate, half open
       const gl = (g1 - g0) / 2 - 0.3;
       const hx = ax + ux * (g0 + 0.6), hy = ay + uy * (g0 + 0.6);
-      const gyaw = yaw - Math.PI / 3;
+      const gyaw = yaw - winding * Math.PI / 3;
       out.push({ id: `gate-${i}`, kind: "boundary", mat: "steel", level: -9, color: "#59606a",
         c: [hx + Math.cos(gyaw) * gl / 2, hy + Math.sin(gyaw) * gl / 2, 2.6], s: [gl, 0.12, 4.6], yaw: gyaw });
     }

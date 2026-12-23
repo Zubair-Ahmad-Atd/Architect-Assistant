@@ -20,6 +20,6 @@ export interface Cedar {
   readonly posed: boolean;
 }
 export function mountCedar(opts: {
-  host: Group | Scene; scene: Building; plan: Plan3; doors: Door[]; items: Item3[]; lights: Light3[];
+  light?: boolean; host: Group | Scene; scene: Building; plan: Plan3; doors: Door[]; items: Item3[]; lights: Light3[];
   notify: (hint: Hint) => void; invalidate: () => void; gl: WebGLRenderer;
 }): Cedar;

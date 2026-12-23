@@ -1,8 +1,8 @@
 // The step rail. Requirements (floors, spaces, people and machines) come right after the site;
 // the city rules are checked later, on the plans, not at the start.
 export const STEPS = [
-  { key: "plot", group: "Your site", label: "Plot", hint: "Draw the plot or type its size and shape.", phase: 3 },
-  { key: "surroundings", group: "Your site", label: "Surroundings", hint: "What is around the plot: road, school, nala, buildings. Drag them in at real size.", phase: 3 },
+  // 21 Dec: Plot and Surroundings are one full-screen canvas step
+  { key: "plot", group: "Your site", label: "Plot and surroundings", hint: "Draw the plot or type its size and shape, then add what is around it: road, school, nala, buildings, at real size.", phase: 3 },
   { key: "ground", group: "Your site", label: "Ground", hint: "Soil, slope and water table.", phase: 4 },
   { key: "floors-uses", group: "Your requirements", label: "Floors and uses", hint: "How many floors you want, and what each floor is for: parking, software house, clinic, flats, shops…", phase: 11 },
   { key: "spaces", group: "Your requirements", label: "Spaces on each floor", hint: "Floor by floor, the rooms and spaces you need. Tick from the list, set how many, or type your own.", phase: 11 },

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { api, jsonBody, login } from "@/lib/api";
+import { Logo } from "@/lib/ui/Icon";
 import styles from "../auth.module.css";
 
 export default function SignupPage() {
@@ -35,6 +36,7 @@ export default function SignupPage() {
   return (
     <main className={styles.page}>
       <div className={styles.card}>
+        <div className={styles.brand}><Logo size={24} /> Plotwise</div>
         <h1>Sign up</h1>
         <p className={styles.sub}>Make an account to save your building projects.</p>
         <form className={styles.form} onSubmit={onSubmit}>

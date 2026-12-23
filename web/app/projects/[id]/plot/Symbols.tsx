@@ -5,22 +5,24 @@
 import type { ReactNode } from "react";
 import { Circle, Group, Line, Path, Rect, Shape, Text } from "react-konva";
 
+import { toM, type Units } from "@/lib/plot/units";
 import { FEATURE_INFO, type Feature, type FeatureKind } from "@/lib/plot/surroundings";
+import { ACCENT, FONT } from "./canvasLook";
 
 const MIN_ICON = 14;
 
 /** The plan symbol for one surrounding: fill, hatch or pattern, a small icon and its name. */
-export function FeatureSymbol({ f, L, W, selected, scale }: {
-  f: Feature; L: number; W: number; selected: boolean; scale: number;
+export function FeatureSymbol({ f, L, W, selected, scale, units = "ft" }: {
+  f: Feature; L: number; W: number; selected: boolean; scale: number; units?: Units;
 }) {
   const info = FEATURE_INFO[f.kind];
   const x0 = -L / 2, y0 = -W / 2;
-  const stroke = selected ? "#c8371e" : info.stroke;
+  const stroke = selected ? ACCENT : info.stroke;
   const sw = selected ? 3 : 1.6;
   const icon = Math.min(30, W * 0.5, L * 0.35);
   const showIcon = icon >= MIN_ICON && f.kind !== "road" && f.kind !== "nala" && f.kind !== "open_plot";
   const title = (f.name?.trim() || info.short).toUpperCase();
-  const sub = subtitle(f);
+  const sub = subtitle(f, units);
   const fs = Math.max(9, Math.min(13, W * 0.22));
   const textY = showIcon ? icon / 2 + 2 : f.kind === "road" && W >= 40 ? -W / 4 - fs * 0.9 : -fs * (sub ? 1 : 0.55);
   const showText = W >= 14 && L >= 34;
@@ -41,11 +43,11 @@ export function FeatureSymbol({ f, L, W, selected, scale }: {
       {showIcon && <Icon kind={f.kind} size={icon} y={-icon / 2 - (showText ? fs * 0.6 : 0)} />}
       {showText && (
         <>
-          <Text x={x0} y={textY - (showIcon ? fs * 0.6 : 0)} width={L} align="center" text={title}
+          <Text fontFamily={FONT} x={x0} y={textY - (showIcon ? fs * 0.6 : 0)} width={L} align="center" text={title}
             fontSize={fs} fontStyle="bold" letterSpacing={1} fill={info.ink} listening={false}
             wrap="none" ellipsis />
           {sub && W >= 26 && (
-            <Text x={x0} y={textY - (showIcon ? fs * 0.6 : 0) + fs + 2} width={L} align="center" text={sub}
+            <Text fontFamily={FONT} x={x0} y={textY - (showIcon ? fs * 0.6 : 0) + fs + 2} width={L} align="center" text={sub}
               fontSize={Math.max(9, fs - 2)} fill={info.ink} listening={false} wrap="none" ellipsis />
           )}
         </>
@@ -54,10 +56,11 @@ export function FeatureSymbol({ f, L, W, selected, scale }: {
   );
 }
 
-function subtitle(f: Feature): string {
-  if (f.kind === "road") return `${fmt0(f.width_ft)} ft wide`;
-  if (f.kind === "nala") return `${fmt0(f.width_ft)} ft wide`;
-  if (f.height_ft !== undefined && f.height_ft > 0) return `${fmt0(f.height_ft)} ft high`;
+function subtitle(f: Feature, u: Units): string {
+  const v = (ft: number) => (u === "ft" ? `${fmt0(ft)} ft` : u === "m" ? `${fmt0(toM(ft))} m` : `${fmt0(ft)} ft · ${fmt0(toM(ft))} m`);
+  if (f.kind === "road") return `${v(f.width_ft)} wide`;
+  if (f.kind === "nala") return `${v(f.width_ft)} wide`;
+  if (f.height_ft !== undefined && f.height_ft > 0) return `${v(f.height_ft)} high`;
   return "";
 }
 const fmt0 = (v: number) => (Math.round(v * 10) / 10).toString();
@@ -183,14 +186,14 @@ export function TreeShape({ r, fill = "#8cc68f", stroke = "#2f6b3a", strokeWidth
 
 /** Electric pole: the usual circle with a cross and a filled centre, and "EP". */
 export function PoleShape({ selected }: { selected: boolean }) {
-  const c = selected ? "#c8371e" : "#3a3100";
+  const c = selected ? ACCENT : "#3a3100";
   return (
     <>
       <Circle radius={7} fill="#ffe680" stroke={c} strokeWidth={selected ? 2.5 : 1.5} />
       <Line points={[-5, -5, 5, 5]} stroke={c} strokeWidth={1.2} />
       <Line points={[-5, 5, 5, -5]} stroke={c} strokeWidth={1.2} />
       <Circle radius={1.8} fill={c} />
-      <Text x={8} y={-14} text="EP" fontSize={10} fontStyle="bold" fill={c} listening={false} />
+      <Text fontFamily={FONT} x={8} y={-14} text="EP" fontSize={10} fontStyle="bold" fill={c} listening={false} />
     </>
   );
 }
@@ -217,8 +220,8 @@ export function SymbolSwatch({ kind, size = 22 }: { kind: FeatureKind | "tree" |
   if (kind === "noisy") {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-        <path d="M4 9h4l5-4v14l-5-4H4z" fill="#c8371e" />
-        <path d="M16 8.5c1.2 1 1.2 6 0 7M18.5 6.5c2.2 2 2.2 9 0 11" stroke="#c8371e" strokeWidth="1.5" fill="none" />
+        <path d="M4 9h4l5-4v14l-5-4H4z" fill="#c2410c" />
+        <path d="M16 8.5c1.2 1 1.2 6 0 7M18.5 6.5c2.2 2 2.2 9 0 11" stroke="#c2410c" strokeWidth="1.5" fill="none" />
       </svg>
     );
   }

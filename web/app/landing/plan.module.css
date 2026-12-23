@@ -1,0 +1,25 @@
+/* Plotwise plan playground. Labels and the chip are made by planScene.ts, hence :global. */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 56px clamp(16px,4vw,48px) 64px; color: #15181c; }
+.wrap h2 { margin: 0 0 10px; font-size: clamp(30px,4vw,46px); line-height: 1.06; letter-spacing: -.025em; max-width: 720px; }
+.lead { margin: 0 0 28px; color: #5b616a; max-width: 620px; font-size: 17px; }
+
+.pp { position: relative; border: 1px solid #e6e3dd; border-radius: 20px; overflow: hidden; background-color: #f6f6f4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='32.33' viewBox='0 0 56 32.33'%3E%3Cpath d='M0 16.17 28 0l28 16.17L28 32.33z' fill='none' stroke='%23e3e3e8' stroke-width='1'/%3E%3C/svg%3E"); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 14px 18px; border-bottom: 1px solid #e6e3dd; background: rgba(255,255,255,.86); }
+.crumb { font-weight: 600; color: #5b616a; }
+.crumb b { color: #15181c; }
+.stats { margin-left: auto; color: #5b616a; font-size: 15px; }
+.btn { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #e6e3dd; background: #fff; font: inherit; font-weight: 600; font-size: 14px; color: #15181c; cursor: pointer; }
+.btn:hover { background: #f6f3ee; }
+.btn:focus-visible { outline: 3px solid #8cc1ff; outline-offset: 2px; }
+.stage { position: relative; height: clamp(420px, 62vw, 640px); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+.stage canvas:focus-visible { box-shadow: inset 0 0 0 3px #8cc1ff; }
+.overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.overlay :global(.pp-dim) { position: absolute; left: 0; top: 0; color: #d9483a; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.overlay :global(.pp-live) { background: #fff; border-radius: 6px; padding: 0 5px; font-size: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.overlay :global(.pp-chip) { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; margin-top: -10px; border-radius: 999px; background: #1d1f26; color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.overlay :global(.pp-chip button) { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #c8371e; color: #fff; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+.hint { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 18px; border-top: 1px solid #e6e3dd; background: rgba(255,255,255,.86); color: #5b616a; font-size: 14px; }
+.hint kbd { font: inherit; font-weight: 600; font-size: 12px; padding: 1px 6px; border: 1px solid #e6e3dd; border-bottom-width: 2px; border-radius: 5px; background: #fff; color: #15181c; }
+@media (max-width: 600px) { .stats { margin-left: 0; width: 100%; } .keys { display: none; } .stage { height: 560px; } }

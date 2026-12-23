@@ -1,4 +1,5 @@
 "use client";
+import { type Quality, smallDevice } from "@/lib/cedar/quality";
 import { cutWalls } from "@/lib/cedar/cutaway";
 import { zShift } from "@/lib/phase10c/views";
 import { cedarTypes } from "@/lib/cedar/bridge";
@@ -18,7 +19,7 @@ import { ScreenButton, useCanvasScreen } from "../useCanvasScreen";
 // Phase 10e: services layers (AC & air, wiring, water, drainage, gas) you switch on and off, X-ray,
 // a legend; zoom buttons (+ / − / eye / behind / above / fit) and double-click to walk or fly there.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import type { Drawing, Plan } from "@/lib/phase9/drawing";
 import { buildScene, floorName } from "@/lib/phase10/scene3d";
@@ -44,13 +45,28 @@ type Props = {
   level?: number;
   editStartedAt?: number | null;
   extras?: Extras;
+  fill?: boolean;
 };
 
 const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export default function Model3D({ projectId, plan, drawing, level: level2d, editStartedAt, extras: given }: Props) {
-  const [extras, setExtras] = useState<Extras | null>(given ?? null);
+export default function Model3D({ projectId, plan, drawing, level: level2d, editStartedAt, extras: given, fill }: Props) {
+  const [loaded, setExtras] = useState<Extras | null>(null);
+  const extras = given ?? loaded;
   const screen = useCanvasScreen();
+  const toolbar = useRef<HTMLDivElement>(null);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const outside = (e: PointerEvent) => { if (!toolbar.current?.contains(e.target as Node)) setToolsOpen(false); };
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setToolsOpen(false); };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [toolsOpen]);
   const [mode, setMode] = useState<Mode>("orbit");
   const [dir, setDir] = useState<Dir>("corner");
   const [turn, setTurn] = useState(0);
@@ -59,11 +75,16 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
   const [detailed, setDetailed] = useState(true);
   const [action, setAction] = useState<Hint | null>(null);
   const cedar = useRef<Cedar | null>(null);
+  const onCedar = useCallback((value: Cedar | null) => { cedar.current = value; }, []);
   const [below, setBelow] = useState(false);
   const [apart, setApart] = useState(false);
   const [names, setNames] = useState(false);
   const [cut, setCut] = useState(true);
-  const [shadows, setShadows] = useState(true);
+  const [quality, setQuality] = useState<Quality>("auto");
+  const [software, setSoftware] = useState(false);
+  const light = quality === "light" || (quality === "auto" && (software || smallDevice(navigator)));
+  const [shadowChoice, setShadows] = useState<boolean | null>(null);
+  const shadows = shadowChoice ?? !light;
   const [furnished, setFurnished] = useState(true);
   const [look, setLook] = useState<Look>("soft");
   const [person, setPerson] = useState(true);
@@ -94,13 +115,12 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
   useEffect(() => { listRef.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }); }, [curStop, listOpen]);
 
   useEffect(() => {
-    if (given) { setExtras(given); return; }
+    if (given) return;
     let live = true;
     loadExtras(projectId).then((x) => live && setExtras(x)).catch(() => live && setExtras({ structure: null, services: null, site: null }));
     return () => { live = false; };
   }, [projectId, given]);
 
-  useEffect(() => { if (level2d !== undefined && level !== null) setLevel(level2d); }, [level2d]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const built = useMemo(() => {
     if (!extras) return null;
@@ -119,11 +139,11 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     const siteP = paint(site.parts);
     const main = drawing.doors.find((d) => d.kind === "main" && d.points?.length);
     const gate: [number, number] | null = main ? (main.axis === "x" ? [main.line, main.at_ft + main.width_ft / 2] : [main.at_ft + main.width_ft / 2, main.line]) : null;
-    const st = street(site.road, gate);
+    const st = street(site.road, gate, scene);
     const items = furnitureItems(input, scene);
     const palette = look === "soft" ? PALETTE_SOFT : PALETTE_BRIGHT;
     const furn = furnitureParts([...items.filter(o => !cedarTypes.has(o.type)), ...st.cars], palette);
-    const lightFurn = furnitureParts(items.filter(o => cedarTypes.has(o.type)), palette);
+    const lightFurn = () => furnitureParts(items.filter(o => cedarTypes.has(o.type)), palette);
     const windows = new Set(scene.openings.filter(o => o.kind === "window").map(o => o.id));
     const details = base.filter(p => p.kind !== "door" && p.kind !== "tank" && p.kind !== "solar"
       && !(p.kind === "window" && windows.has(p.ref ?? "")));
@@ -147,14 +167,17 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
   const tour = useMemo(() => (built ? buildTour(built.scene, plan) : null), [built, plan]);
 
   const show: Show = useMemo(() => ({ level, below, apart: apart && level === null }), [level, below, apart]);
-  const walkLevel0 = pos?.level ?? 0;
+  const walkLevel0 = pos?.level ?? (level === built?.scene.roofLevel ? null : level) ?? built?.scene.start.level ?? 0;
   const tshow: TourShow | null = mode === "tour" ? tourPose?.p.show ?? { level: null, mode: "all" } : null;
 
   const interactive = detailed && !(xray && (mode === "orbit" || view.above));
   const cutLevel = cut && mode === "orbit" && !xray && !below && level !== built?.scene.roofLevel ? level : null;
+  const simpleItems = useMemo(() => !interactive && built ? built.lightFurn() : [], [interactive, built]);
+  const plates = useMemo(() => (mode === "walk" ? built?.plates.filter(p => p.level === walkLevel0) : built?.plates) ?? [],
+    [walkLevel0, mode, built]);
   const parts = useMemo<XPart[]>(() => {
     if (!built) return [];
-    const furn = furnished ? (interactive ? built.furn : [...built.furn, ...built.lightFurn])
+    const furn = furnished ? (interactive ? built.furn : [...built.furn, ...simpleItems])
       : built.furn.filter((p) => p.level === -9);
     const svc = layers.size ? built.svc.parts.filter((p) => layers.has(p.sys)) : [];
     const all = [...(interactive ? built.details : built.base), ...built.extra, ...furn, ...built.siteP, ...svc];
@@ -162,7 +185,10 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     const top = (L: number) => all.filter((p) => p.level === -9 || p.level <= L);
     if (mode === "walk") {
       if (view.above) return top(walkLevel0);
-      return [...all, ...built.ceil.parts];
+      // Keep the site, adjacent slab and roof in view, skipping interiors on other floors.
+      return [...all.filter(p => p.level === -9 || p.level === walkLevel0 ||
+        (p.level === walkLevel0 + 1 && p.kind === "slab") || p.level === built.scene.roofLevel),
+        ...built.ceil.parts.filter(p => p.level === walkLevel0)];
     }
     if (mode === "tour" && tshow) {
       const L = tshow.level;
@@ -175,7 +201,7 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     if (cutLevel === null) return shown;
     const base = built.scene.storeys.find(f => f.level === cutLevel)?.base ?? 0;
     return cutWalls(shown, cutLevel, base + zShift(built.scene, show)(cutLevel) + 3.15);
-  }, [built, interactive, furnished, mode, show, cutLevel, tshow?.level, tshow?.mode, layers, view.above, walkLevel0]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [built, interactive, simpleItems, furnished, mode, show, cutLevel, tshow?.level, tshow?.mode, layers, view.above, walkLevel0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const labels = useMemo(() => {
     if (!built) return [];
@@ -184,19 +210,17 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     // services labels (AC size, boards, tank, meters) for the layers that are on, on the floor shown
     const svc = layers.size && show.level !== null ? built.svc.labels.filter((l) => layers.has(l.sys)) : [];
     return showLabels(built.scene, [...built.labels, ...svc], show);
-  }, [built, mode, names, show, tshow?.level, tshow?.mode, layers]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [built, mode, names, show, tshow?.level, tshow?.mode, layers]);
 
-  const edit = useRef<number | null | undefined>(editStartedAt);
-  edit.current = editStartedAt;
   const reported = useRef<unknown>(null);
   const onDrawn = useCallback(() => {
     if (!built || reported.current === built) return;
     const first = reported.current === null;
     reported.current = built;
-    const since = edit.current;
+    const since = editStartedAt;
     setShown(!first && since ? `2D edit shown in 3D ${Math.round(performance.now() - since)} ms after it was sent`
       : `Built in ${built.ms.toFixed(0)} ms`);
-  }, [built]);
+  }, [built, editStartedAt]);
 
   const onTour = useCallback((p: TourPose, t: number) => {
     setTourPose({ p, t });
@@ -209,6 +233,7 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     const k = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest?.("input, select, textarea")) return;
       if (mode === "walk") {
+        if (e.key === "Escape" && !screen.full && !toolsOpen) orbit();
         if (interactive && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
           if (e.code === "KeyE") { e.preventDefault(); cedar.current?.use(); }
           if (e.code === "KeyQ") { e.preventDefault(); cedar.current?.cycle(); }
@@ -225,16 +250,17 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   if (!built || !tour) return <div className={styles.empty}>Loading the 3D model…</div>;
   const { scene } = built;
-  const walkLevel = pos?.level ?? level ?? scene.start.level;
+  const walkLevel = walkLevel0;
   const lvls = scene.storeys.map((s) => s.level);
   const here = pos ? roomAt(plan, pos.level, pos.x, pos.y) : null;
 
   function orbit(next?: Partial<{ dir: Dir; turn: number; level: number | null }>) {
     setMode("orbit");
+    setToolsOpen(false);
     if (next?.dir !== undefined) setDir(next.dir);
     if (next?.turn !== undefined) setTurn(next.turn);
     if (next?.level !== undefined) setLevel(next.level);
@@ -244,6 +270,7 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
     setTourPose(null);
     setTourCtl({ playing: true, speed: tourCtl.speed });
     setMode("tour");
+    setToolsOpen(false);
     setCamKey((k) => k + 1);
   }
   function togglePlay() {
@@ -268,102 +295,121 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
   const tourName = tp ? (tp.label.includes(":") ? tp.label.slice(tp.label.indexOf(":") + 1).trim() : tp.label) : "Starting the tour…";
 
   return (
-    <div className={styles.wrap} ref={screen.ref} data-full={screen.full}>
+    <div className={styles.wrap} ref={screen.ref} data-full={screen.full} data-fill={!!fill} data-mode={mode}>
       {/* Phase 10e: one tidy toolbar. Views, floors, services and display options are grouped in menus. */}
-      <div className={styles.bar} role="toolbar" aria-label="3D tools">
-        <button type="button" className={`${styles.tourBtn} ${mode === "tour" ? styles.tourOn : ""}`}
-          onClick={() => (mode === "tour" ? orbit() : startTour())} title="The camera walks you through the whole building, floor by floor and room by room">
-          {mode === "tour" ? "■ Stop tour" : "▶ Guided tour"}
-        </button>
+      <div className={styles.bar} ref={toolbar} role="toolbar" aria-label="3D tools">
         <div className={styles.seg} role="group" aria-label="Look from outside or walk inside">
-          <button type="button" aria-pressed={mode === "orbit"} title="Look at the building from outside" onClick={() => orbit()}>Outside</button>
-          <button type="button" aria-pressed={mode === "walk"} title="Walk inside with the little person"
-            onClick={() => { setMode("walk"); setCamKey((k) => k + 1); }}>Walk inside</button>
+          <button type="button" aria-pressed={mode === "orbit"} title="Look at the building from outside" onClick={() => orbit()}>Orbit</button>
+          <button type="button" aria-pressed={mode === "walk"} title="Walk through the building with your character"
+            onClick={() => { setToolsOpen(false); setPos(null); setWalkCmd(undefined); setMode("walk"); setCamKey((k) => k + 1); }}>Walk inside</button>
         </div>
-        {mode === "orbit" && <>
-        <label className={styles.pick} title="Where you look from">
-          <span>View</span>
-          <select value={dir} onChange={(e) => orbit({ dir: e.target.value as Dir, turn: 0 })}>
-            {DIRS.map((v) => <option key={v.key} value={v.key}>{v.label}</option>)}
-          </select>
-        </label>
-        <div className={styles.seg} role="group" aria-label="Turn">
-          <button type="button" title="Turn the building left (45°)" aria-label="Turn left" onClick={() => orbit({ turn: turn - 1 })}>⟲</button>
-          <button type="button" title="Turn the building right (45°)" aria-label="Turn right" onClick={() => orbit({ turn: turn + 1 })}>⟳</button>
-        </div>
-        </>}
-        <label className={styles.pick} title="Show the whole building or one floor">
-          <span>Floor</span>
-          <select value={level === null ? "all" : String(level)} onChange={(e) => orbit({ level: e.target.value === "all" ? null : Number(e.target.value) })}>
-            <option value="all">Whole building</option>
-            {built.levels.map((s) => <option key={s.level} value={s.level}>{s.name === "Roof" ? "Roof" : `${s.name} floor`}</option>)}
-          </select>
-        </label>
-        {mode === "orbit" && level !== null && level !== scene.roofLevel && !below && !xray && (
-          <button type="button" className={styles.btn} aria-pressed={cut} onClick={() => setCut(v => !v)}
-            title="Lower the walls to see the interior">{cut ? "Full walls" : "Cutaway"}</button>
-        )}
-        <Menu label="Services" count={layers.size} title="AC ducts, wiring, water, drainage and gas">
-          {SYSTEMS.map((x) => (
-            <label key={x.key} className={styles.menuItem} title={x.hint}>
-              <input type="checkbox" checked={layers.has(x.key)} onChange={() => toggleLayer(x.key)} />
-              <i className={styles.dot} style={{ background: x.color }} />{x.label}
-            </label>
-          ))}
-          <hr />
-          <label className={styles.menuItem} title="Make the walls and floors see-through so the services stand out (from outside and in the Above view)">
-            <input type="checkbox" checked={xray} onChange={(e) => setXray(e.target.checked)} />X-ray (see-through walls)
-          </label>
-          <button type="button" className={styles.small} onClick={() => { const all = layers.size === SYSTEMS.length; setLayers(all ? new Set() : new Set(SYSTEMS.map((x) => x.key))); setXray(!all); }}>
-            {layers.size === SYSTEMS.length ? "Hide all" : "Show all"}
+        <button type="button" className={styles.toolsBtn} aria-expanded={toolsOpen}
+          onClick={() => setToolsOpen(v => !v)}>Tools</button>
+        <div className={styles.tools} data-open={toolsOpen}>
+          <button type="button" className={`${styles.tourBtn} ${mode === "tour" ? styles.tourOn : ""}`}
+            onClick={() => (mode === "tour" ? orbit() : startTour())} title="The camera walks you through the whole building, floor by floor and room by room">
+            {mode === "tour" ? "■ Stop tour" : "▶ Guided tour"}
           </button>
-        </Menu>
-        <Menu label="Display" title="Names, furniture, shadows, colours…">
-          <label className={styles.menuItem}><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} />Room names</label>
-          <label className={styles.menuItem} title="Detailed models and hands-on walkthrough. Turn off for a lighter view.">
-            <input type="checkbox" checked={detailed} onChange={e => setDetailed(e.target.checked)} />Cedar interiors
+          {mode === "orbit" && <>
+          <label className={styles.pick} title="Where you look from">
+            <span>View</span>
+            <select aria-label="View" value={dir} onChange={(e) => orbit({ dir: e.target.value as Dir, turn: 0 })}>
+              {DIRS.map((v) => <option key={v.key} value={v.key}>{v.label}</option>)}
+            </select>
           </label>
-          <label className={styles.menuItem}><input type="checkbox" checked={furnished} onChange={(e) => setFurnished(e.target.checked)} />Furniture</label>
-          <label className={styles.menuItem}><input type="checkbox" checked={shadows} onChange={(e) => setShadows(e.target.checked)} />Shadows</label>
-          <label className={styles.menuItem} title="A little person walks in front of the camera in the walkthrough and the guided tour">
-            <input type="checkbox" checked={person} onChange={(e) => setPerson(e.target.checked)} />Person
-          </label>
-          {level === null
-            ? <label className={styles.menuItem}><input type="checkbox" checked={apart} onChange={(e) => { setApart(e.target.checked); orbit(); }} />Floors apart</label>
-            : <label className={styles.menuItem}><input type="checkbox" checked={below} onChange={(e) => { setBelow(e.target.checked); orbit(); }} />With floors below</label>}
-          <label className={styles.menuItem}><input type="checkbox" checked={spin} onChange={(e) => { setSpin(e.target.checked); if (mode !== "orbit") orbit(); }} />Spin slowly</label>
-          <hr />
-          <div className={styles.menuRow}>
-            <span>Colours</span>
-            <div className={styles.seg} role="group" aria-label="Colours">
-              <button type="button" aria-pressed={look === "soft"} title="Calm sage greens, warm wood, cream walls, pale sky" onClick={() => setLook("soft")}>Soft</button>
-              <button type="button" aria-pressed={look === "bright"} title="Strong colours with more contrast (sand walls, brick boundary)" onClick={() => setLook("bright")}>Bright</button>
-            </div>
+          <div className={styles.seg} role="group" aria-label="Turn">
+            <button type="button" title="Turn the building left (45°)" aria-label="Turn left" onClick={() => orbit({ turn: turn - 1 })}>⟲</button>
+            <button type="button" title="Turn the building right (45°)" aria-label="Turn right" onClick={() => orbit({ turn: turn + 1 })}>⟳</button>
           </div>
-        </Menu>
-        <ScreenButton screen={screen} label="Full screen 3D" />
+          </>}
+          {mode === "orbit" && <label className={styles.pick} title="Show the whole building or one floor">
+            <span>Floor</span>
+            <select aria-label="Floor" value={level === null ? "all" : String(level)} onChange={(e) => orbit({ level: e.target.value === "all" ? null : Number(e.target.value) })}>
+              <option value="all">Whole building</option>
+              {built.levels.map((s) => <option key={s.level} value={s.level}>{s.name === "Roof" ? "Roof" : `${s.name} floor`}</option>)}
+            </select>
+          </label>}
+          {mode === "orbit" && level !== null && level !== scene.roofLevel && !below && !xray && (
+            <button type="button" className={styles.btn} aria-pressed={cut} onClick={() => setCut(v => !v)}
+              title="Lower the walls to see the interior">{cut ? "Full walls" : "Cutaway"}</button>
+          )}
+          <Menu label="Services" count={layers.size} title="AC ducts, wiring, water, drainage and gas">
+            {SYSTEMS.map((x) => (
+              <label key={x.key} className={styles.menuItem} title={x.hint}>
+                <input type="checkbox" checked={layers.has(x.key)} onChange={() => toggleLayer(x.key)} />
+                <i className={styles.dot} style={{ background: x.color }} />{x.label}
+              </label>
+            ))}
+            <hr />
+            <label className={styles.menuItem} title="Make the walls and floors see-through so the services stand out (from outside and in the Above view)">
+              <input type="checkbox" checked={xray} onChange={(e) => setXray(e.target.checked)} />X-ray (see-through walls)
+            </label>
+            <button type="button" className={styles.small} onClick={() => { const all = layers.size === SYSTEMS.length; setLayers(all ? new Set() : new Set(SYSTEMS.map((x) => x.key))); setXray(!all); }}>
+              {layers.size === SYSTEMS.length ? "Hide all" : "Show all"}
+            </button>
+          </Menu>
+          <Menu label="Display" title="Names, furniture, shadows, colours…">
+            <label className={styles.menuRow}>Graphics
+              <select aria-label="Graphics" value={quality} onChange={e => { setQuality(e.target.value as Quality); setShadows(null); }}>
+                <option value="auto">Auto · {smallDevice(navigator) || software ? "Light" : "Balanced"}</option>
+                <option value="light">Light</option>
+                <option value="high">High detail</option>
+              </select>
+            </label>
+            <label className={styles.menuItem}><input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} />Room names</label>
+            <label className={styles.menuItem} title="Detailed models and hands-on walkthrough. Turn off for a lighter view.">
+              <input type="checkbox" checked={detailed} onChange={e => setDetailed(e.target.checked)} />Cedar interiors
+            </label>
+            <label className={styles.menuItem}><input type="checkbox" checked={furnished} onChange={(e) => setFurnished(e.target.checked)} />Furniture</label>
+            <label className={styles.menuItem}><input type="checkbox" checked={shadows} onChange={(e) => setShadows(e.target.checked)} />Shadows</label>
+            <label className={styles.menuItem} title="Show the character in walkthrough and guided tour">
+              <input type="checkbox" checked={person} onChange={(e) => setPerson(e.target.checked)} />Person
+            </label>
+            {level === null
+              ? <label className={styles.menuItem}><input type="checkbox" checked={apart} onChange={(e) => { setApart(e.target.checked); orbit(); }} />Floors apart</label>
+              : <label className={styles.menuItem}><input type="checkbox" checked={below} onChange={(e) => { setBelow(e.target.checked); orbit(); }} />With floors below</label>}
+            <label className={styles.menuItem}><input type="checkbox" checked={spin} onChange={(e) => { setSpin(e.target.checked); if (mode !== "orbit") orbit(); }} />Spin slowly</label>
+            <hr />
+            <div className={styles.menuRow}>
+              <span>Colours</span>
+              <div className={styles.seg} role="group" aria-label="Colours">
+                <button type="button" aria-pressed={look === "soft"} title="Calm sage greens, warm wood, cream walls, pale sky" onClick={() => setLook("soft")}>Soft</button>
+                <button type="button" aria-pressed={look === "bright"} title="Strong colours with more contrast (sand walls, brick boundary)" onClick={() => setLook("bright")}>Bright</button>
+              </div>
+            </div>
+          </Menu>
+          <Menu label="Help" title="Controls and model notes" count={scene.notes.length}>
+            <div className={styles.guide}>
+              <b>Orbit</b>
+              <p>Drag to rotate, right-drag to pan and scroll to zoom. Double-click a point to move closer.</p>
+              <b>Walk inside</b>
+              <p>Move with W A S D, turn with the arrow keys or drag to look. Hold Shift to run. Double-click the floor to walk there.</p>
+              <p>Approach an object and press E to use it. Press Q to switch actions. P toggles your character. Page Up and Page Down change floors.</p>
+              <b>Guided tour</b>
+              <p>Press Space to pause and the arrow keys to skip rooms.</p>
+              <b>Model notes</b>
+              <p>3D assumes a 1.5 ft plinth, 7 ft doors, a 3 ft parapet and 5 ft boundary with a 10 ft gate. Finishes and extra furnishings are illustrative.</p>
+              <p className={styles.status} role="status" aria-live="polite">
+                {shown} · {scene.openings.length} doors and windows
+                {mode === "orbit" && level !== null ? ` · showing ${below ? "up to" : "only"} the ${(floorLabel ?? "").toLowerCase()}${floorLabel === "Roof" ? "" : " floor"}` : ""}
+                {mode === "tour" ? ` · guided tour ${fmtTime(tour.total)}, ${tour.stops.length} stops` : ""}
+              </p>
+              {scene.notes.length > 0 && <div className={styles.notes}>{scene.notes.map((n, i) => <p key={i}>{n}</p>)}</div>}
+            </div>
+          </Menu>
+        </div>
+        <ScreenButton screen={screen} className={styles.fullBtn} label="Full screen 3D" />
       </div>
       <div className={styles.canvas} tabIndex={0} aria-label={`3D model, ${mode === "orbit" ? dir : mode} view`}>
-        <Viewer3D cutLevel={cutLevel} cedar={cedar} detailed={interactive} doors={drawing.doors} items={built.items}
+        <Viewer3D light={light} onSoftware={setSoftware} cutLevel={cutLevel} onCedar={onCedar} detailed={interactive} doors={drawing.doors} items={built.items}
           furnished={furnished} onHint={setAction} scene={scene} plan={plan} parts={parts} labels={labels} trees={built.trees}
           ground={{ plot: scene.ground, road: built.site.road }} mode={mode} dir={dir} turn={turn} spin={spin} show={show}
           level={mode === "walk" ? (level !== null && level !== scene.roofLevel ? level : scene.start.level) : level} camKey={camKey}
           shadows={shadows} walkCmd={walkCmd} onWalk={setPos} onDrawn={onDrawn}
           tour={tour} tourCtl={tourCtl} onTour={onTour}
-          look={look} lights={built.ceil.lights} plates={built.plates} person={person} furnitureWalls={furnitureWalls}
+          look={look} lights={built.ceil.lights} plates={plates} person={person} furnitureWalls={furnitureWalls}
           xray={xray && (mode === "orbit" || view.above)} zoomCmd={zoomCmd} onZoom={onZoom} />
-        {layers.size > 0 && (
-          <div className={styles.legend} aria-label="Services legend">
-            {SYSTEMS.filter((x) => layers.has(x.key)).map((x) => (
-              <div key={x.key}>
-                <b><i className={styles.dot} style={{ background: x.color }} />{x.label}</b>
-                {built.svc.summary[x.key].length ? built.svc.summary[x.key].map((t, i) => <span key={i}>{t}</span>) : <span>Nothing to show on this plan</span>}
-                {x.key === "water" && <span><i className={styles.dot} style={{ background: "#2f6fd6" }} />cold <i className={styles.dot} style={{ background: "#d8442f" }} />hot</span>}
-              </div>
-            ))}
-            <small>Concept from the plan, to explain it. An MEP engineer must design the real sizes and routes.</small>
-          </div>
-        )}
+        {layers.size > 0 && <ServiceDetails layers={layers} summary={built.svc.summary} />}
         <div className={styles.zoom} role="group" aria-label="Zoom">
           <button type="button" title="Zoom in (+)" aria-label="Zoom in" onClick={() => zoomBy(mode === "orbit" ? -1 : -ZOOM.step)}>+</button>
           <button type="button" title="Zoom out (−)" aria-label="Zoom out" onClick={() => zoomBy(mode === "orbit" ? 1 : ZOOM.step)}>−</button>
@@ -382,11 +428,11 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
           <>
             <div className={styles.walkHint}>
               <b>{floorName(walkLevel)} floor{here ? ` · ${here}` : ""}</b>
-              <span>W/S walk · A/D side · ←/→ turn · drag to look · Shift run · scroll or + / − zoom · double-click a spot to walk there</span>
-              {interactive && <span>Move near a door or furniture · E to use · Q to switch action</span>}
+              <span>W A S D to move · Drag to look · Shift to run</span>
+              {interactive && !action?.label && <span>Move closer to a door or furniture to interact.</span>}
             </div>
             {interactive && action?.label && (
-              <div className={styles.actions} role="group" aria-label="Nearby actions">
+              <div className={styles.actions} role="group" aria-label="Nearby actions" aria-live="polite">
                 <button type="button" onClick={() => cedar.current?.use()}><kbd>E</kbd>{action.label}</button>
                 {action.cycle && <button type="button" onClick={() => cedar.current?.cycle()}><kbd>Q</kbd>Next action</button>}
               </div>
@@ -459,18 +505,37 @@ export default function Model3D({ projectId, plan, drawing, level: level2d, edit
           </>
         )}
       </div>
-      <p className={styles.status} role="status" aria-live="polite">
-        {shown} · {scene.openings.length} doors and windows
-        {mode === "orbit" && level !== null ? ` · showing ${below ? "up to" : "only"} the ${(floorLabel ?? "").toLowerCase()}${floorLabel === "Roof" ? "" : " floor"}` : ""}
-        {mode === "tour" ? ` · guided tour ${fmtTime(tour.total)}, ${tour.stops.length} stops` : ""}
-      </p>
-      {scene.notes.length > 0 && <div className={styles.notes}>{scene.notes.map((n, i) => <p key={i}>{n}</p>)}</div>}
-      <p className={styles.help}>
-        Drag to turn the house, scroll to zoom (toward the mouse), right-drag to move it, double-click a spot to fly to it. Front / Back / Left / Right are as you stand on the road facing the house.
-        Pick a floor to see only that floor with its room names. Guided tour: space pauses, ← / → go to the previous / next room.
-        3D only: plinth 1.5 ft, doors 7 ft, parapet 3 ft, boundary wall 5 ft with a 10 ft gate (ASSUMED); finishes, trees, lights, the street and furniture are only a picture.
-        Furniture is the same as in the 2D plan.
-      </p>
+    </div>
+  );
+}
+
+// Collapsing the key must leave the active 3D layers and X-ray untouched.
+function ServiceDetails({ layers, summary }: { layers: ReadonlySet<Sys>; summary: Record<Sys, string[]> }) {
+  const [open, setOpen] = useState(true);
+  const id = useId();
+  return (
+    <div className={styles.legend}>
+      <div className={styles.legendHead}>
+        {open && <strong>Service details</strong>}
+        <button type="button" aria-expanded={open} aria-controls={id}
+          aria-label={open ? "Hide service details" : "Show service details"}
+          onClick={() => setOpen(value => !value)}>
+          {open ? "Hide" : "Show details"}
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d={open ? "M3 10l5-5 5 5" : "M3 6l5 5 5-5"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <div className={styles.legendBody} id={id} role="region" aria-label="Services legend" hidden={!open}>
+        {SYSTEMS.filter((x) => layers.has(x.key)).map((x) => (
+          <div key={x.key}>
+            <b><i className={styles.dot} style={{ background: x.color }} />{x.label}</b>
+            {summary[x.key].length ? summary[x.key].map((t, i) => <span key={i}>{t}</span>) : <span>Nothing to show on this plan</span>}
+            {x.key === "water" && <span><i className={styles.dot} style={{ background: "#2f6fd6" }} />cold <i className={styles.dot} style={{ background: "#d8442f" }} />hot</span>}
+          </div>
+        ))}
+        <small>Concept from the plan, to explain it. An MEP engineer must design the real sizes and routes.</small>
+      </div>
     </div>
   );
 }

@@ -43,17 +43,15 @@ export function useCanvasScreen() {
   return { ref, full: native || expanded, toggle };
 }
 
-export function ScreenButton({ screen, label }: { screen: ReturnType<typeof useCanvasScreen>; label: string }) {
+export function ScreenButton({ screen, label, className, compact }: { screen: ReturnType<typeof useCanvasScreen>; label: string; className: string; compact?: boolean }) {
   return <button type="button" aria-pressed={screen.full} onClick={screen.toggle}
     title={screen.full ? "Exit full screen (Esc)" : label}
     aria-label={screen.full ? "Exit full screen" : label}
-    style={{display:"inline-flex", alignItems:"center", gap:6, padding:"0 10px", minHeight:34,
-      font:"inherit", fontSize:13, fontWeight:600, color:"#16181b", cursor:"pointer",
-      background:"#fff", border:"1px solid #d8d6d2", borderRadius:8, whiteSpace:"nowrap"}}>
+    className={className}>
     <svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.7"
       strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true">
       <path d={screen.full ? "M2 7h5V2m6 0v5h5M2 13h5v5m6 0v-5h5" : "M2 7V2h5m6 0h5v5M2 13v5h5m6 0h5v-5"}/>
     </svg>
-    {screen.full ? "Exit full screen" : "Full screen"}
+    {!compact && <span>{screen.full ? "Exit full screen" : "Full screen"}</span>}
   </button>;
 }

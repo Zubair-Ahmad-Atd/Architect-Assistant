@@ -3,6 +3,9 @@
 // lines and a car parked on the road). The Phase 10c "Bright" colours stay as the other choice.
 // Plain data, no three.js, so vitest can test it.
 
+import { segmentsTouch } from "@/lib/plot/geometry";
+import { inPoly } from "@/lib/phase10c/views";
+import type { Scene } from "@/lib/phase10/scene3d";
 import type { XPart } from "@/lib/phase10b/scene3dx";
 import type { Item3 } from "./furniture3d";
 
@@ -60,9 +63,21 @@ export function softColours(parts: XPart[], roomTypes: Map<string, string>): XPa
   });
 }
 
+// A car can straddle a projecting wall even if its centre is outside the plot.
+// Test containment and crossing edges, including on concave and rotated sites.
+function overlapsPolygon(car: number[][], polygon: number[][]) {
+  if (polygon.length < 3) return false;
+  if (inPoly(polygon, car[0][0], car[0][1]) || inPoly(car, polygon[0][0], polygon[0][1])) return true;
+  const point = ([x, y]: number[]) => ({ x, y });
+  const corners = car.map(point);
+  const boundary = polygon.map(point);
+  return boundary.some((p, i) => corners.some((q, j) =>
+    segmentsTouch(p, boundary[(i + 1) % boundary.length], q, corners[(j + 1) % corners.length])));
+}
+
 /** The street: a kerb along the plot, dashed white lines down the middle of the road, and a car
  * parked on the far side of the road (away from the gate). road = [a, b, b + n*w, a + n*w]. */
-export function street(road: number[][] | null, gate: [number, number] | null): { parts: XPart[]; cars: Item3[] } {
+export function street(road: number[][] | null, gate: [number, number] | null, scene?: Pick<Scene, "ground" | "bounds">): { parts: XPart[]; cars: Item3[] } {
   if (!road || road.length < 4) return { parts: [], cars: [] };
   const [a, b, , d] = road;
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -84,13 +99,31 @@ export function street(road: number[][] | null, gate: [number, number] | null): 
     const [x, y] = at(s + 3, mid);
     parts.push({ id: `dash-${k}`, kind: "street", mat: "concrete", level: -9, color: "#f3f1e6", c: [x, y, 0.025], s: [6, 0.35, 0.03], yaw });
   }
-  // a parked car on the far lane, away from the gate
+  // Reserve the far lane only when it can hold a full car clear of the kerb.
   const cars: Item3[] = [];
-  if (len >= 24) {
+  const carWidth = 6, carLength = 14.5;
+  const halfWidth = carWidth / 2 + 0.5, halfLength = carLength / 2 + 0.5;
+  if (len >= 24 && width - mid >= 2 * halfWidth) {
     const g = gate ? (gate[0] - a[0]) * ux + (gate[1] - a[1]) * uy : len / 2;
-    const s = g > len / 2 ? Math.max(9, g - 20) : Math.min(len - 9, g + 20);
-    const [x, y] = at(s, mid + Math.min(5, (width - 4) / 4));
-    cars.push({ id: "street-car", type: "car", level: -9, room: "street", x, y, z: 0, w: 6, d: 14.5, h: 4.8, yaw: yaw - Math.PI / 2 });
+    const preferred = g > len / 2 ? Math.max(9, g - 20) : Math.min(len - 9, g + 20);
+    const offset = mid + Math.min(5, (width - mid) / 2);
+    const blocked: number[][][] = [];
+    if (scene) {
+      const { min, max } = scene.bounds;
+      blocked.push(scene.ground, [[min[0], min[1]], [max[0], min[1]], [max[0], max[1]], [min[0], max[1]]]);
+    }
+    // Try the other end and the middle before omitting the decorative car.
+    for (const s of new Set([preferred, 9, len - 9, len / 2])) {
+      const footprint = [
+        at(s - halfLength, offset - halfWidth), at(s + halfLength, offset - halfWidth),
+        at(s + halfLength, offset + halfWidth), at(s - halfLength, offset + halfWidth),
+      ];
+      if (blocked.some(polygon => overlapsPolygon(footprint, polygon))) continue;
+      const [x, y] = at(s, offset);
+      cars.push({ id: "street-car", type: "car", level: -9, room: "street", x, y, z: 0,
+        w: carWidth, d: carLength, h: 4.8, yaw: yaw - Math.PI / 2 });
+      break;
+    }
   }
   return { parts, cars };
 }

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { examples } from "@/lib/landing/layout";
 import { Icon, Logo } from "./Icons";
 import Playground from "./Playground";
+import PlanPlayground from "./PlanPlayground";
 import css from "./landing.module.css";
 
 const steps = [
@@ -243,6 +244,7 @@ export default function LandingHero() {
             ))}
           </div>
         </section>
+        <PlanPlayground />
         <section id="faq" className={css.faq}>
           <h2>Common questions</h2>
           <div>

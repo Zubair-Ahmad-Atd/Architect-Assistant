@@ -190,8 +190,8 @@ export function reviewChecks(i: ReviewInputs): Check[] {
   const out: Check[] = [];
   if (!i.hasPlot) out.push({ level: "missing", text: "The plot is not drawn and saved yet.", step: "plot" });
   else {
-    if (!i.hasFront) out.push({ level: "warn", text: "No side is marked as the front (main entrance).", step: "surroundings" });
-    if (!i.hasSurroundings) out.push({ level: "warn", text: "Nothing is marked around the plot (road, buildings…). Sun, air and quiet readings will be rough.", step: "surroundings" });
+    if (!i.hasFront) out.push({ level: "warn", text: "No side is marked as the front (main entrance).", step: "plot" });
+    if (!i.hasSurroundings) out.push({ level: "warn", text: "Nothing is marked around the plot (road, buildings…). Sun, air and quiet readings will be rough.", step: "plot" });
   }
   if (!i.hasGround) out.push({ level: "warn", text: "Soil and water table are not given; the structure will use cautious values.", step: "ground" });
   if (i.req) {

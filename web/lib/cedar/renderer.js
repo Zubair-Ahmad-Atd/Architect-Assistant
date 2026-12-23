@@ -11,9 +11,9 @@ import {pack,packWorkstations} from './mesh-batches.js'
 import {FT,convertPlan,objectBounds,toFeet} from './bridge.js'
 import {bounds} from './geometry.js'
 
-export function mountCedar({host,scene,plan,doors,items,lights,notify,invalidate,gl}){
+export function mountCedar({host,scene,plan,doors,items,lights,notify,invalidate,gl,light=false}){
  const ctx=gl.getContext(),info=ctx.getExtension('WEBGL_debug_renderer_info')
- const software=!!info&&/swiftshader|llvmpipe|software/i.test(ctx.getParameter(info.UNMASKED_RENDERER_WEBGL))
+ const software=light||!!info&&/swiftshader|llvmpipe|software/i.test(ctx.getParameter(info.UNMASKED_RENDERER_WEBGL))
  const m=convertPlan(scene,plan,doors,items)
  const root=new T.Group()
  root.name='Cedar interiors'
@@ -33,14 +33,15 @@ export function mountCedar({host,scene,plan,doors,items,lights,notify,invalidate
    return map
  }
  const wood=texture('materials/wood-color.jpg',true)
- const rough=texture('materials/wood-roughness.jpg')
- wood.wrapS=wood.wrapT=rough.wrapS=rough.wrapT=T.RepeatWrapping
+ const rough=software?null:texture('materials/wood-roughness.jpg')
+ wood.wrapS=wood.wrapT=T.RepeatWrapping
+ if(rough)rough.wrapS=rough.wrapT=T.RepeatWrapping
  const weave=keep(new T.DataTexture(Uint8Array.from({length:256},(_,i)=>((i%4<2)!==(Math.floor(i/16)%4<2))?175:105),16,16,T.RedFormat))
  weave.wrapS=weave.wrapT=T.RepeatWrapping;weave.repeat.set(28,18);weave.needsUpdate=true
  function mat(color){
   if(!materials.has(color)){
    const surface=color==='wood'?{map:wood,roughnessMap:rough,color:'#dfbc9d',roughness:.82}:{color,roughness:.75}
-   if(['#809b8d','#708b7f','#738f80','#657c77','#536c65'].includes(color))Object.assign(surface,{bumpMap:weave,bumpScale:.009,roughness:.95})
+   if(!software&&['#809b8d','#708b7f','#738f80','#657c77','#536c65'].includes(color))Object.assign(surface,{bumpMap:weave,bumpScale:.009,roughness:.95})
    if(['#48534f','#858c89','#364542','#bb935c'].includes(color))Object.assign(surface,{metalness:.55,roughness:.38})
    materials.set(color,new T.MeshStandardMaterial(surface))
   }
@@ -191,15 +192,20 @@ export function mountCedar({host,scene,plan,doors,items,lights,notify,invalidate
    return roof
  }
  const roof=roofEquipment()
- const floors=m.floors.map((f,i)=>{
+ // Keep a light group per storey. Build its furniture and controls on first display.
+ const floors=m.floors.map(f=>{
    const g=new T.Group()
-   g.name='Level '+f.level;root.add(g)
+   g.name='Level '+f.level;g.visible=false;root.add(g)
+   return g
+ })
+ function populate(g,f,i){
+   g.userData.loaded=true
    const stratum=lights.filter(l=>l.level===f.level)
    actions.doors(m,i,g,shapes)
    contacts(g,f.items)
    roomDecor(m,i,g,actions,segments[i],stratum,shapes)
    const batches=[],catalog=[],repeated=[]
-   const dense=f.items.filter(o=>o.kind==='chair'||o.kind==='desk').length>110
+   const dense=f.items.filter(o=>o.kind==='chair'||o.kind==='desk').length>(software?32:110)
    for(const it of f.items){
      if(it.type!=='furniture')continue
      const group=new T.Group()
@@ -219,8 +225,7 @@ export function mountCedar({host,scene,plan,doors,items,lights,notify,invalidate
    packWorkstations(g,repeated,shapes)
    pack(g,batches,mat,'furniture')
    if(catalog.length)installFurniture(g,catalog,()=>{if(active){updateLayers(g);redraw()}})
-   return g
- })
+ }
  const visitor=person(shapes)
  visitor.root.visible=false
  root.add(visitor.root)
@@ -235,6 +240,8 @@ export function mountCedar({host,scene,plan,doors,items,lights,notify,invalidate
    floors.forEach((g,i)=>{
      const f=m.floors[i]
      g.visible=visible.has(f.level)
+     if(!g.visible)return
+     if(!g.userData.loaded)populate(g,f,i)
      g.position.y=f.base+shift(f.level)*FT+.01
      updateLayers(g)
      for(const o of g.children){
@@ -246,7 +253,7 @@ export function mountCedar({host,scene,plan,doors,items,lights,notify,invalidate
    })
    roof.visible=visible.has(scene.roofLevel)
    roof.position.y=shift(scene.roofLevel)*FT
-   root.traverse(o=>{if(o.isMesh)o.castShadow=shadows&&!o.material.transparent})
+   root.traverseVisible(o=>{if(o.isMesh)o.castShadow=shadows&&!o.material.transparent})
    redraw()
  }
  let phase=0, gait=0, position={x:0,z:0}, heading=0

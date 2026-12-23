@@ -11,8 +11,14 @@ import { TAG_COLOUR, TAG_LABEL, type EditorState } from "@/lib/plot/site";
 import {
   facingBySide, featureCorners, gapToPlot, plotCentre, readPoint, tidyAngle, type Feature, type FeatureKind,
 } from "@/lib/plot/surroundings";
+import { inputUnit, len, toFt as mToFt, toM, type Units } from "@/lib/plot/units";
 import type { Selection } from "./PlotStep";
 import { FeatureSymbol, PoleShape, TreeShape } from "./Symbols";
+import { ACCENT, CANVAS_BG, FONT, GAP, GRID_MAJOR, GRID_MINOR, INK, MUTED, PAPER } from "./canvasLook";
+import styles from "./canvas.module.css";
+
+/** What a click on empty canvas does: pick things, add plot corners, or move the view. */
+export type CanvasTool = "select" | "draw" | "pan";
 
 export type PaletteItem = FeatureKind | "tree" | "electric_pole" | "noisy";
 
@@ -40,18 +46,28 @@ type Props = {
   onField: (e: FieldEdit) => void;
   /** Phase 4: buildable outlines in feet (dashed setback line, light fill). */
   envelope?: Pt[][];
+  /** How lengths are written on the drawing: feet, metres or both. */
+  units: Units;
+  /** One short line of help, shown over the bottom of the drawing. */
+  hint?: string;
+  /** Select (default), Draw (click adds a corner) or Pan (drag moves the view). */
+  tool: CanvasTool;
+  /** Layers that can be hidden from the settings menu. */
+  show?: { envelope: boolean; dims: boolean; grid: boolean };
 };
 
 type View = { scale: number; ox: number; oy: number };
-const INITIAL_HEIGHT = 620;
-const PAD = 80;
-const NORTH_R = 34;
+const PAD = 90;
+const NORTH_R = 26;
 
 export default function PlotCanvas(p: Props) {
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<Konva.Stage>(null);
-  const [{ width, height }, setSize] = useState({ width: 800, height: INITIAL_HEIGHT });
-  const [view, setView] = useState<View>({ scale: 7, ox: PAD, oy: INITIAL_HEIGHT - PAD });
+  const [width, setWidth] = useState(800);
+  const [HEIGHT, setHeight] = useState(620);
+  const [localFit, setLocalFit] = useState(0);
+  const u = p.units;
+  const [view, setView] = useState<View>({ scale: 7, ox: PAD, oy: HEIGHT - PAD });
   const [hover, setHover] = useState<Pt | null>(null);
   const [editing, setEditing] = useState<(Omit<FieldEdit, "value"> & { x: number; y: number; value: string }) | null>(null);
   const [ghost, setGhost] = useState<{ x: number; y: number; text: string } | null>(null);
@@ -65,13 +81,35 @@ export default function PlotCanvas(p: Props) {
   const selObject = sel?.kind === "object" ? objects.find((o) => o.id === sel.id) ?? null : null;
   const facing = useMemo(() => (closed ? facingBySide(features, corners) : []), [closed, features, corners]);
 
-  // follow the container in normal and full-screen view
+  // hold Space to pan with any tool; F fits everything in view
+  const [spaceDown, setSpaceDown] = useState(false);
+  useEffect(() => {
+    const typing = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      return !!t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.tagName === "BUTTON" || t.isContentEditable);
+    };
+    const down = (e: KeyboardEvent) => {
+      if (typing(e)) return;
+      if (e.code === "Space") { e.preventDefault(); setSpaceDown(true); }
+      else if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey) setLocalFit((k) => k + 1);
+    };
+    const up = (e: KeyboardEvent) => { if (e.code === "Space") setSpaceDown(false); };
+    const blur = () => setSpaceDown(false);
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
+    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", blur); };
+  }, []);
+  const panMode = p.tool === "pan" || spaceDown;
+  const show = p.show ?? { envelope: true, dims: true, grid: true };
+
+  // follow the container's width
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
-      const w = Math.floor(e.contentRect.width), h = Math.floor(e.contentRect.height);
-      if (w && h) setSize((s) => s.width === w && s.height === h ? s : { width: w, height: h });
+      setWidth(Math.max(320, Math.floor(e.contentRect.width)));
+      setHeight(Math.max(420, Math.floor(e.contentRect.height)));
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -84,15 +122,16 @@ export default function PlotCanvas(p: Props) {
       : [{ x: 0, y: 0 }, { x: 60, y: 80 }];
     const b = bbox(pts);
     const w = Math.max(b.maxX - b.minX, 10), h = Math.max(b.maxY - b.minY, 10);
-    const pad = Math.min(PAD, width / 4, height / 4);
-    const scale = Math.min((width - 2 * pad) / w, (height - 2 * pad) / h);
+    // keep clear of the floating pills: more room at the top and at the bottom (tool dock)
+    const top = 100, bottom = 100, side = PAD;
+    const scale = Math.min((width - 2 * side) / w, (HEIGHT - top - bottom) / h);
     setView({
       scale,
       ox: (width - w * scale) / 2 - b.minX * scale,
-      oy: (height + h * scale) / 2 + b.minY * scale,
+      oy: top + (HEIGHT - top - bottom + h * scale) / 2 + b.minY * scale,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.fitKey, width, height]);
+  }, [p.fitKey, localFit, width, HEIGHT]);
 
   const toPx = (q: Pt) => ({ x: view.ox + q.x * view.scale, y: view.oy - q.y * view.scale });
   const toFt = (x: number, y: number): Pt => ({ x: (x - view.ox) / view.scale, y: (view.oy - y) / view.scale });
@@ -123,7 +162,8 @@ export default function PlotCanvas(p: Props) {
   }
   function onMouseDown(e: Konva.KonvaEventObject<MouseEvent>) {
     const isBg = e.target === e.target.getStage() || e.target.name() === "bg";
-    if (!isBg || (!closed && e.evt.button === 0)) return;
+    if (e.evt.button === 1) e.evt.preventDefault();                 // middle button always pans
+    else if (!panMode && (!isBg || p.tool === "draw")) return;
     pan.current = { x: e.evt.clientX, y: e.evt.clientY, ox: view.ox, oy: view.oy, moved: false };
   }
   function onMouseMovePan(e: Konva.KonvaEventObject<MouseEvent>) {
@@ -136,17 +176,19 @@ export default function PlotCanvas(p: Props) {
     setView((v) => ({ ...v, ox: g.ox + dx, oy: g.oy + dy }));
   }
   function endPan() {
-    if (pan.current?.moved) { panned.current = true; stage.current!.container().style.cursor = "default"; }
+    if (pan.current?.moved) { panned.current = true; stage.current!.container().style.cursor = ""; }
     pan.current = null;
   }
 
   function openEditor(e: Omit<FieldEdit, "value">, at: { x: number; y: number }, value: number) {
-    setEditing({ ...e, x: at.x, y: at.y, value: String(Math.round(value * 10) / 10) } as typeof editing);
+    const shown = inputUnit(u) === "m" ? Math.round(toM(value) * 100) / 100 : Math.round(value * 10) / 10;
+    setEditing({ ...e, x: at.x, y: at.y, value: String(shown) } as typeof editing);
   }
   function finishEditor(apply: boolean) {
     if (editing && apply) {
-      const v = Number(editing.value);
-      if (Number.isFinite(v)) {
+      const typed = Number(editing.value);
+      const v = inputUnit(u) === "m" ? mToFt(typed) : typed;
+      if (editing.value.trim() !== "" && Number.isFinite(v)) {
         const { x: _x, y: _y, value: _v, ...rest } = editing;
         p.onField({ ...rest, value: v } as FieldEdit);
       }
@@ -156,16 +198,19 @@ export default function PlotCanvas(p: Props) {
 
   // grid lines every 5 ft (darker every 10 ft)
   const grid = useMemo(() => {
-    const a = { x: (0 - view.ox) / view.scale, y: (view.oy - height) / view.scale };
+    const a = { x: (0 - view.ox) / view.scale, y: (view.oy - HEIGHT) / view.scale };
     const b = { x: (width - view.ox) / view.scale, y: view.oy / view.scale };
-    const step = view.scale < 3 ? 10 : 5;
+    // the finest step that is still at least 11 px apart; every 5th line is a little darker
+    const step = [1, 2, 5, 10, 20, 50, 100, 200].find((s) => s * view.scale >= 11) ?? 500;
+    const major = step * 5;
+    const isMajor = (v: number) => Math.abs(v / major - Math.round(v / major)) < 1e-6;
     const lines: { pts: number[]; major: boolean }[] = [];
     for (let x = Math.ceil(a.x / step) * step; x <= b.x; x += step)
-      lines.push({ pts: [view.ox + x * view.scale, 0, view.ox + x * view.scale, height], major: x % 10 === 0 });
+      lines.push({ pts: [view.ox + x * view.scale, 0, view.ox + x * view.scale, HEIGHT], major: isMajor(x) });
     for (let y = Math.ceil(a.y / step) * step; y <= b.y; y += step)
-      lines.push({ pts: [0, view.oy - y * view.scale, width, view.oy - y * view.scale], major: y % 10 === 0 });
+      lines.push({ pts: [0, view.oy - y * view.scale, width, view.oy - y * view.scale], major: isMajor(y) });
     return lines;
-  }, [view, width, height]);
+  }, [view, width, HEIGHT]);
 
   const px = corners.map(toPx);
   const flat = px.flatMap((q) => [q.x, q.y]);
@@ -175,10 +220,10 @@ export default function PlotCanvas(p: Props) {
     if (panned.current) { panned.current = false; return; }
     const name = e.target.name();
     if (e.target !== e.target.getStage() && name !== "bg") return;
-    if (!closed) {
+    if (p.tool === "draw") {
       const q = pointerFt();
       if (q) p.onAddCorner(q);
-    } else {
+    } else if (p.tool === "select") {
       p.onSelect(null);
     }
   }
@@ -190,7 +235,7 @@ export default function PlotCanvas(p: Props) {
     if (item) p.onDropItem(item, snapPt(toFt(e.clientX - r.left, e.clientY - r.top)));
   }
 
-  const north = { x: width - 56, y: 56 };
+  const north = { x: width - 54, y: 108 };
   const rad = (p.state.north_deg * Math.PI) / 180;
   const tip = { x: north.x + NORTH_R * Math.sin(rad), y: north.y - NORTH_R * Math.cos(rad) };
 
@@ -202,28 +247,28 @@ export default function PlotCanvas(p: Props) {
       ref={box}
       onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }}
       onDrop={onDrop}
-      style={{ width: "100%", height: "100%", cursor: closed ? "default" : "crosshair", position: "relative" }}
+      style={{ width: "100%", height: "100%", cursor: panMode ? "grab" : p.tool === "draw" ? "crosshair" : "default", position: "relative" }}
       data-testid="plot-canvas"
     >
       <Stage
         ref={stage}
         width={width}
-        height={height}
+        height={HEIGHT}
         onClick={onStageClick}
         onWheel={onWheel}
         onMouseDown={onMouseDown}
-        onMouseMove={(e) => { onMouseMovePan(e); setHover(closed ? null : pointerFt()); }}
+        onMouseMove={(e) => { onMouseMovePan(e); setHover(p.tool === "draw" && !panMode ? pointerFt() : null); }}
         onMouseUp={endPan}
         onMouseLeave={() => { endPan(); setHover(null); }}
       >
         <Layer listening={true}>
-          <Rect name="bg" x={0} y={0} width={width} height={height} fill="#fbfaf8" />
-          {grid.map((g, i) => (
-            <Line key={i} name="bg" points={g.pts} stroke={g.major ? "#e2dfd9" : "#efede9"} strokeWidth={1} />
+          <Rect name="bg" x={0} y={0} width={width} height={HEIGHT} fill={CANVAS_BG} />
+          {show.grid && grid.map((g, i) => (
+            <Line key={i} name="bg" points={g.pts} stroke={g.major ? GRID_MAJOR : GRID_MINOR} strokeWidth={1} />
           ))}
         </Layer>
 
-        <Layer>
+        <Layer listening={!panMode}>
           {/* surroundings: real-size plan symbols; drag to move, handles to resize and turn */}
           {features.map((f) => {
             const c = toPx({ x: f.x_ft, y: f.y_ft });
@@ -248,7 +293,7 @@ export default function PlotCanvas(p: Props) {
                   const pos = stage.current?.getPointerPosition();
                   if (pos) setGhost({
                     x: pos.x + 14, y: pos.y + 10,
-                    text: `${fmt(snap(f.length_ft * Math.abs(n.scaleX())))} × ${fmt(snap(f.width_ft * Math.abs(n.scaleY())))} ft · ${fmt(tidyAngle(-n.rotation()), 0)}°`,
+                    text: `${len(snap(f.length_ft * Math.abs(n.scaleX())), u)} × ${len(snap(f.width_ft * Math.abs(n.scaleY())), u)} · ${fmt(tidyAngle(-n.rotation()), 0)}°`,
                   });
                 }}
                 onTransformEnd={(ev) => {
@@ -266,19 +311,20 @@ export default function PlotCanvas(p: Props) {
                 onMouseEnter={(ev) => { ev.target.getStage()!.container().style.cursor = "move"; }}
                 onMouseLeave={(ev) => { ev.target.getStage()!.container().style.cursor = "default"; }}
               >
-                <FeatureSymbol f={f} L={f.length_ft * view.scale} W={f.width_ft * view.scale} selected={sel} scale={view.scale} />
+                <FeatureSymbol f={f} L={f.length_ft * view.scale} W={f.width_ft * view.scale} selected={sel} scale={view.scale} units={u} />
               </Group>
             );
           })}
 
           {closed && corners.length >= 3 && (
-            <Line points={flat} closed fill="rgba(200,55,30,0.06)" stroke="#16181b" strokeWidth={1} listening={false} />
+            <Line points={flat} closed fill={PAPER} stroke={INK} strokeWidth={1} listening={false}
+              shadowColor="rgba(20,22,30,0.10)" shadowBlur={18} shadowOffsetY={4} />
           )}
 
           {/* Phase 4: buildable area inside the setbacks, dashed */}
-          {closed && (p.envelope ?? []).map((ring, k) => (
+          {closed && show.envelope && (p.envelope ?? []).map((ring, k) => (
             <Line key={`env${k}`} points={ring.flatMap((q) => { const v = toPx(q); return [v.x, v.y]; })} closed
-              fill="rgba(29,111,192,0.08)" stroke="#1d6fc0" strokeWidth={1.5} dash={[8, 5]} listening={false} />
+              fill="rgba(43,102,224,0.05)" stroke={ACCENT} strokeWidth={1.2} dash={[7, 5]} opacity={0.85} listening={false} />
           ))}
 
           {/* sides: coloured by tag, wide invisible hit area, label outside */}
@@ -291,9 +337,9 @@ export default function PlotCanvas(p: Props) {
             const n = covered ? { x: -n0.x, y: -n0.y } : n0;
             const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
             const lenFt = dist(c, corners[(i + 1) % corners.length]);
-            const colour = e ? TAG_COLOUR[e.tag] : "#16181b";
+            const colour = e && e.tag !== "open" ? TAG_COLOUR[e.tag] : INK;
             const tagText = covered ? (e?.noisy ? "noisy" : "") : e && (e.tag !== "open" || e.noisy)
-              ? `${e.tag === "open" ? "" : TAG_LABEL[e.tag].replace(" (drain)", "")}${e.tag === "road" ? ` ${e.road_width_ft ?? ""} ft` : ""}${e.noisy ? `${e.tag === "open" ? "" : " · "}noisy` : ""}`
+              ? `${e.tag === "open" ? "" : TAG_LABEL[e.tag].replace(" (drain)", "")}${e.tag === "road" ? ` ${len(e.road_width_ft ?? 30, u, 0)}` : ""}${e.noisy ? `${e.tag === "open" ? "" : " · "}noisy` : ""}`
               : "";
             // Labels sit outside the side. On upright sides they line up beside it, on flat
             // sides above or below it, so they never sit on top of each other.
@@ -308,9 +354,9 @@ export default function PlotCanvas(p: Props) {
               <Group key={`s${i}`}>
                 <Line
                   points={[a.x, a.y, b.x, b.y]}
-                  stroke={sel ? "#c8371e" : colour}
-                  strokeWidth={sel ? 5 : e && e.tag !== "open" ? 4 : 2}
-                  dash={e && e.tag === "open" ? [6, 4] : undefined}
+                  stroke={sel ? ACCENT : colour}
+                  strokeWidth={sel ? 4.5 : e && e.tag !== "open" ? 4 : 2.5}
+                  lineCap="round"
                   hitStrokeWidth={16}
                   onClick={(ev) => { ev.cancelBubble = true; p.onSelect({ kind: "side", index: i }); }}
                   onDblClick={(ev) => {
@@ -328,16 +374,16 @@ export default function PlotCanvas(p: Props) {
                   if (ang <= -90) ang += 180;
                   const inPt = { x: mid.x + n.x * 11, y: mid.y - n.y * 11 };
                   return (
-                    <Text x={inPt.x} y={inPt.y} offsetX={60} offsetY={6} width={120} align="center" rotation={ang}
-                      text={`${i + 1}: ${fmt(lenFt)} ft`} fontSize={11} fill="#575b62" listening={false} />
+                    <Text fontFamily={FONT} x={inPt.x} y={inPt.y} offsetX={60} offsetY={6} width={120} align="center" rotation={ang}
+                      text={`${i + 1}  ·  ${len(lenFt, u)}`} fontSize={11} fill={sel ? ACCENT : MUTED} listening={false} />
                   );
                 })() : (
-                  <Text x={l0.x} y={l0.y} width={L} align={l0.align} text={`${i + 1}: ${fmt(lenFt)} ft`}
-                    fontSize={12} fill="#575b62" listening={false} />
+                  <Text fontFamily={FONT} x={l0.x} y={l0.y} width={L} align={l0.align} text={`${i + 1}  ·  ${len(lenFt, u)}`}
+                    fontSize={11.5} fontStyle="500" fill={sel ? ACCENT : MUTED} listening={false} />
                 )}
                 {tagText && (
-                  <Text x={l1.x} y={l1.y} width={L} align={l1.align} fontSize={13} fontStyle="bold"
-                    fill={e!.tag === "open" || covered ? "#c8371e" : colour} listening={false} text={tagText} />
+                  <Text fontFamily={FONT} x={l1.x} y={l1.y} width={L} align={l1.align} fontSize={10.5} fontStyle="600"
+                    fill={e!.tag === "open" || covered ? GAP : colour} listening={false} text={tagText.toUpperCase()} letterSpacing={0.6} />
                 )}
               </Group>
             );
@@ -346,15 +392,24 @@ export default function PlotCanvas(p: Props) {
           {/* while drawing: the open outline and a preview line to the mouse */}
           {!closed && px.length > 0 && (
             <>
-              <Line points={flat} stroke="#16181b" strokeWidth={2} listening={false} />
-              {hoverPx && last && (
+              <Line points={flat} stroke={INK} strokeWidth={3} lineCap="round" lineJoin="round" listening={false} />
+              {px.slice(1).map((q, k) => (
+                <LenTag key={`lt${k}`} a={px[k]} b={q} text={len(dist(corners[k], corners[k + 1]), u)} />
+              ))}
+              {hoverPx && last && !panMode && (
                 <>
-                  <Line points={[last.x, last.y, hoverPx.x, hoverPx.y]} stroke="#c8371e" dash={[5, 4]} listening={false} />
-                  <Text x={hoverPx.x + 10} y={hoverPx.y - 18} fontSize={12} fill="#c8371e" listening={false}
-                    text={`${fmt(dist(corners[corners.length - 1], hover!))} ft`} />
+                  <Line points={[last.x, last.y, hoverPx.x, hoverPx.y]} stroke={ACCENT} strokeWidth={2} dash={[6, 5]} lineCap="round" listening={false} />
+                  {dist(corners[corners.length - 1], hover!) > 0 && (
+                    <LenTag a={last} b={hoverPx} text={len(dist(corners[corners.length - 1], hover!), u)} live />
+                  )}
                 </>
               )}
             </>
+          )}
+
+          {/* draw mode: where the next corner goes */}
+          {hoverPx && !panMode && (
+            <Circle x={hoverPx.x} y={hoverPx.y} radius={4} fill={ACCENT} opacity={0.9} listening={false} />
           )}
 
           {/* corners */}
@@ -366,10 +421,14 @@ export default function PlotCanvas(p: Props) {
                 key={`c${i}`}
                 x={q.x}
                 y={q.y}
-                radius={canClose ? 9 : 6}
-                fill={sel ? "#c8371e" : canClose ? "#ffd9cf" : "#fff"}
-                stroke={canClose ? "#c8371e" : "#16181b"}
-                strokeWidth={2}
+                radius={canClose ? 9 : sel ? 7 : 5.5}
+                fill={sel ? ACCENT : canClose ? "#e3ecfc" : "#fff"}
+                stroke={canClose || sel ? ACCENT : INK}
+                strokeWidth={canClose ? 2.5 : 1.8}
+                shadowColor="rgba(20,22,30,0.25)" shadowBlur={3} shadowOffsetY={1}
+                hitStrokeWidth={10}
+                onMouseEnter={(ev) => { if (closed) ev.target.getStage()!.container().style.cursor = "move"; }}
+                onMouseLeave={(ev) => { ev.target.getStage()!.container().style.cursor = ""; }}
                 draggable={closed}
                 dragBoundFunc={snapPx}
                 onClick={(ev) => {
@@ -404,11 +463,11 @@ export default function PlotCanvas(p: Props) {
                 onDragEnd={(ev) => p.onMoveObject(o.id, snapPt(toFt(ev.target.x(), ev.target.y())), true)}
               >
                 {o.kind === "tree"
-                  ? <TreeShape r={r} stroke={sel ? "#c8371e" : "#2f6b3a"} strokeWidth={sel ? 2.5 : 1.4} />
+                  ? <TreeShape r={r} stroke={sel ? ACCENT : "#2f6b3a"} strokeWidth={sel ? 2.5 : 1.4} />
                   : <PoleShape selected={sel} />}
-                {removed && <Line points={[-9, -9, 9, 9, 0, 0, 9, -9, -9, 9]} stroke="#c8371e" strokeWidth={2} />}
+                {removed && <Line points={[-9, -9, 9, 9, 0, 0, 9, -9, -9, 9]} stroke={GAP} strokeWidth={2} />}
                 {(sel || removed) && (
-                  <Text x={-50} y={(o.kind === "tree" ? r : 8) + 3} width={100} align="center" fontSize={11} fill="#16181b"
+                  <Text fontFamily={FONT} x={-50} y={(o.kind === "tree" ? r : 8) + 3} width={100} align="center" fontSize={11} fill={INK}
                     text={`${o.kind === "tree" ? "Tree" : "Pole"}${removed ? " (remove)" : ""}`} listening={false} />
                 )}
               </Group>
@@ -416,24 +475,24 @@ export default function PlotCanvas(p: Props) {
           })}
 
           {/* measurements: clear distance from the plot wall to every surrounding */}
-          {closed && corners.length >= 3 && features.map((f) => {
+          {closed && show.dims && corners.length >= 3 && features.map((f) => {
             const g = gapToPlot(featureCorners(f), corners);
             if (!g) return null;
             const sel = selFeature?.id === f.id;
             if (g.state === "overlap" || g.state === "inside") {
               const c = toPx({ x: f.x_ft, y: f.y_ft });
-              return <Tagged key={`g${f.id}`} x={c.x} y={c.y - 26} text="Overlaps the plot" colour="#b3261e" strong />;
+              return <Tagged key={`g${f.id}`} x={c.x} y={c.y - 26} text="Overlaps the plot" colour="#d92d20" strong />;
             }
             if (g.gap < 0.05) {
               if (!sel) return null;
               const at = toPx(g.from);
               return (
-                <Tagged key={`g${f.id}`} x={at.x} y={at.y} text="0 ft · on the wall" colour="#c8371e" strong
+                <Tagged key={`g${f.id}`} x={at.x} y={at.y} text={`${len(0, u, 0)} · on the wall`} colour={GAP} strong
                   onClick={() => openEditor({ target: "feature", id: f.id, field: "gap" }, at, 0)} />
               );
             }
             return (
-              <Dim key={`g${f.id}`} a={toPx(g.from)} b={toPx(g.to)} text={`${fmt(g.gap)} ft`} strong={sel}
+              <Dim key={`g${f.id}`} a={toPx(g.from)} b={toPx(g.to)} text={len(g.gap, u)} strong={sel}
                 onClick={(at) => openEditor({ target: "feature", id: f.id, field: "gap" }, at, g.gap)} />
             );
           })}
@@ -458,9 +517,9 @@ export default function PlotCanvas(p: Props) {
             const L = off(lenEdge, 26), W = off(widEdge, 26);
             return (
               <>
-                <Dim a={L[0]} b={L[1]} text={`L ${fmt(selFeature.length_ft)} ft`} strong colour="#1d6fc0"
+                <Dim a={L[0]} b={L[1]} text={`L ${len(selFeature.length_ft, u)}`} strong colour={ACCENT}
                   onClick={(at) => openEditor({ target: "feature", id: selFeature.id, field: "length" }, at, selFeature.length_ft)} />
-                <Dim a={W[0]} b={W[1]} text={`W ${fmt(selFeature.width_ft)} ft`} strong colour="#1d6fc0"
+                <Dim a={W[0]} b={W[1]} text={`W ${len(selFeature.width_ft, u)}`} strong colour={ACCENT}
                   onClick={(at) => openEditor({ target: "feature", id: selFeature.id, field: "width" }, at, selFeature.width_ft)} />
               </>
             );
@@ -471,7 +530,7 @@ export default function PlotCanvas(p: Props) {
             const g = readPoint({ x: selObject.x_ft, y: selObject.y_ft }, corners);
             if (!g || g.gap < 0.05) return null;
             return (
-              <Dim a={toPx(g.from)} b={toPx(g.to)} text={`${fmt(g.gap)} ft${g.state === "inside" ? " inside" : ""}`} strong
+              <Dim a={toPx(g.from)} b={toPx(g.to)} text={`${len(g.gap, u)}${g.state === "inside" ? " inside" : ""}`} strong
                 onClick={(at) => openEditor({ target: "object", id: selObject.id, field: "gap" }, at, g.gap)} />
             );
           })()}
@@ -487,9 +546,10 @@ export default function PlotCanvas(p: Props) {
             flipEnabled={false}
             enabledAnchors={["top-left", "top-center", "top-right", "middle-right", "middle-left", "bottom-left", "bottom-center", "bottom-right"]}
             anchorSize={9}
-            anchorStroke="#c8371e"
+            anchorStroke={ACCENT}
+            anchorCornerRadius={3}
             anchorFill="#ffffff"
-            borderStroke="#c8371e"
+            borderStroke={ACCENT}
             borderDash={[4, 3]}
             rotateAnchorOffset={22}
             boundBoxFunc={(oldBox, newBox) => (newBox.width < 4 || newBox.height < 4 ? oldBox : newBox)}
@@ -497,16 +557,19 @@ export default function PlotCanvas(p: Props) {
 
           {/* north arrow: drag the red tip to turn it */}
           <Group>
-            <Circle x={north.x} y={north.y} radius={NORTH_R + 8} fill="rgba(255,255,255,0.9)" stroke="#d8d6d2" />
+            <Circle x={north.x} y={north.y} radius={NORTH_R + 8} fill="rgba(255,255,255,0.96)" stroke="#e2e2e4"
+              shadowColor="rgba(16,24,40,0.10)" shadowBlur={10} shadowOffsetY={2} />
             <Arrow points={[north.x - (tip.x - north.x) * 0.6, north.y - (tip.y - north.y) * 0.6, tip.x, tip.y]}
-              stroke="#16181b" fill="#16181b" strokeWidth={2} pointerLength={9} pointerWidth={9} listening={false} />
-            <Text x={north.x + (tip.x - north.x) * 1.45 - 6} y={north.y + (tip.y - north.y) * 1.45 - 7}
-              text="N" fontSize={13} fontStyle="bold" fill="#c8371e" width={12} align="center" listening={false} />
+              stroke={INK} fill={INK} strokeWidth={1.6} pointerLength={8} pointerWidth={9} listening={false} />
+            <Text fontFamily={FONT} x={north.x + (tip.x - north.x) * 1.45 - 6} y={north.y + (tip.y - north.y) * 1.45 - 7}
+              text="N" fontSize={12} fontStyle="700" fill={ACCENT} width={12} align="center" listening={false} />
             <Circle
               x={tip.x}
               y={tip.y}
-              radius={7}
-              fill="#c8371e"
+              radius={6}
+              fill={ACCENT}
+              stroke="#fff"
+              strokeWidth={2}
               draggable
               dragBoundFunc={(pos) => {
                 const a = Math.atan2(pos.x - north.x, -(pos.y - north.y));
@@ -521,29 +584,36 @@ export default function PlotCanvas(p: Props) {
         </Layer>
       </Stage>
 
-      {/* zoom */}
-      <div style={{ position: "absolute", left: 10, bottom: 10, display: "flex", gap: 4 }}>
-        {([["+", 1.25, "Zoom in"], ["−", 0.8, "Zoom out"]] as const).map(([t, k, label]) => (
-          <button key={t} type="button" aria-label={label} title={`${label} (or use the mouse wheel)`}
-            onClick={() => zoomAt(width / 2, height / 2, k)}
-            style={{ width: 30, height: 30, borderRadius: 6, border: "1px solid #d8d6d2", background: "#fff", fontSize: 17, cursor: "pointer" }}>
-            {t}
+      {/* bottom-right: zoom in / out and recentre; bottom-left: scale; above the tool bar: help */}
+      <div className={styles.zoomCol}>
+        <div className={styles.zoom} role="group" aria-label="Zoom">
+          <button type="button" aria-label="Zoom in" title="Zoom in (or mouse wheel)" onClick={() => zoomAt(width / 2, HEIGHT / 2, 1.25)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
           </button>
-        ))}
-        <span style={{ alignSelf: "center", marginLeft: 6, fontSize: 12, color: "#575b62", background: "rgba(255,255,255,.85)", padding: "2px 6px", borderRadius: 4 }}>
-          Drag empty space to move · wheel to zoom · click a measurement to type it
-        </span>
+          <button type="button" aria-label="Zoom out" title="Zoom out (or mouse wheel)" onClick={() => zoomAt(width / 2, HEIGHT / 2, 0.8)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden><path d="M5 12h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+        <button type="button" className={styles.recentre} aria-label="Fit everything in view" title="Fit everything in view (F)"
+          onClick={() => setLocalFit((k) => k + 1)}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+            <circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+          </svg>
+        </button>
       </div>
+      {p.hint && <div className={styles.canvasHint}>{p.hint}</div>}
+      <ScaleBar scale={view.scale} units={u} />
+      <span className={styles.zoomPct} aria-hidden>{Math.round((view.scale / 7) * 100)}%</span>
 
       {ghost && (
-        <div style={{ position: "absolute", left: ghost.x, top: ghost.y, pointerEvents: "none", background: "#16181b", color: "#fff", fontSize: 12, padding: "3px 7px", borderRadius: 5, whiteSpace: "nowrap" }}>
+        <div style={{ position: "absolute", left: ghost.x, top: ghost.y, pointerEvents: "none", background: INK, color: "#fff", fontSize: 12, padding: "4px 8px", borderRadius: 6, boxShadow: "0 4px 12px rgba(0,0,0,.15)", whiteSpace: "nowrap" }}>
           {ghost.text}
         </div>
       )}
 
       {editing && (
         <form
-          style={{ position: "absolute", left: Math.min(width - 150, Math.max(4, editing.x - 60)), top: Math.max(4, editing.y - 18), display: "flex", gap: 4, background: "#fff", border: "2px solid #c8371e", borderRadius: 7, padding: 4, boxShadow: "0 4px 14px rgba(0,0,0,.18)" }}
+          style={{ position: "absolute", left: Math.min(width - 150, Math.max(4, editing.x - 60)), top: Math.max(4, editing.y - 18), display: "flex", gap: 4, background: "#fff", border: `1.5px solid ${ACCENT}`, borderRadius: 9, padding: 4, boxShadow: "0 8px 24px rgba(16,24,40,.16)" }}
           onSubmit={(e) => { e.preventDefault(); finishEditor(true); }}
         >
           <input
@@ -551,15 +621,15 @@ export default function PlotCanvas(p: Props) {
             type="number"
             step={0.5}
             min={0}
-            aria-label={editing.field === "gap" ? "Distance from the plot wall, ft" : editing.field === "length" ? "Length, ft" : editing.field === "width" ? "Width, ft" : "Size, ft"}
+            aria-label={`${editing.field === "gap" ? "Distance from the plot wall" : editing.field === "length" ? "Length" : editing.field === "width" ? "Width" : "Size"}, ${inputUnit(u)}`}
             value={editing.value}
             onChange={(e) => setEditing({ ...editing, value: e.target.value })}
             onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); finishEditor(false); } }}
             onBlur={() => finishEditor(true)}
             onFocus={(e) => e.target.select()}
-            style={{ width: 74, height: 28, fontSize: 14, border: "1px solid #c9c6c0", borderRadius: 5, padding: "0 6px" }}
+            style={{ width: 74, height: 28, fontSize: 14, border: "1px solid #e2e2e4", borderRadius: 6, padding: "0 6px", outline: "none" }}
           />
-          <span style={{ alignSelf: "center", fontSize: 13, color: "#575b62" }}>ft ↵</span>
+          <span style={{ alignSelf: "center", fontSize: 12, color: MUTED, paddingRight: 4 }}>{inputUnit(u)} ↵</span>
         </form>
       )}
     </div>
@@ -568,7 +638,7 @@ export default function PlotCanvas(p: Props) {
 
 /** An architect's dimension: a thin line with slashes at both ends and the value in a box.
  *  Click the value to type a new one. */
-function Dim({ a, b, text, strong, colour = "#c8371e", onClick }: {
+function Dim({ a, b, text, strong, colour = GAP, onClick }: {
   a: { x: number; y: number }; b: { x: number; y: number }; text: string; strong?: boolean; colour?: string;
   onClick?: (at: { x: number; y: number }) => void;
 }) {
@@ -602,8 +672,9 @@ function Tagged({ x, y, text, colour, strong, onClick }: {
       onMouseEnter={(ev) => { if (onClick) ev.target.getStage()!.container().style.cursor = "text"; }}
       onMouseLeave={(ev) => { ev.target.getStage()!.container().style.cursor = "default"; }}
     >
-      <KTag fill="#ffffff" stroke={colour} strokeWidth={strong ? 1.4 : 1} cornerRadius={4} />
-      <Text text={text} width={w} align="center" padding={4} fontSize={12} fontStyle={strong ? "bold" : "normal"} fill={colour} />
+      <KTag fill="#ffffff" stroke={colour} strokeWidth={strong ? 1.2 : 0.8} cornerRadius={10}
+        shadowColor="rgba(16,24,40,0.12)" shadowBlur={6} shadowOffsetY={1} />
+      <Text fontFamily={FONT} text={text} width={w} align="center" padding={5} fontSize={11.5} fontStyle={strong ? "600" : "normal"} fill={colour} />
     </Label>
   );
 }
@@ -612,4 +683,52 @@ function Tagged({ x, y, text, colour, strong, onClick }: {
 function angleFrom(c: { x: number; y: number }, x: number, y: number) {
   const deg = (Math.atan2(x - c.x, -(y - c.y)) * 180) / Math.PI;
   return ((Math.round(deg / 5) * 5) % 360 + 360) % 360;
+}
+
+/** A drawn scale: one bar in feet and, when metres are shown, one in metres, each a round length. */
+function ScaleBar({ scale, units }: { scale: number; units: Units }) {
+  const nice = (pxPerUnit: number) => {
+    const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+    return steps.find((v) => v * pxPerUnit >= 70) ?? 1000;
+  };
+  const ftLen = nice(scale);
+  const mLen = nice(scale / M_PER_FT);
+  return (
+    <div className={styles.scale} aria-label="Drawing scale">
+      {units !== "m" && (
+        <div className={styles.scaleRow}>
+          <span className={styles.scaleBar} style={{ width: ftLen * scale }} />
+          <span>{ftLen} ft</span>
+        </div>
+      )}
+      {units !== "ft" && (
+        <div className={styles.scaleRow}>
+          <span className={styles.scaleBar} style={{ width: (mLen * scale) / M_PER_FT }} />
+          <span>{mLen} m</span>
+        </div>
+      )}
+    </div>
+  );
+}
+const M_PER_FT = 0.3048;
+
+/** A live length written along a line, in a small white pill that turns with the line. */
+function LenTag({ a, b, text, live }: { a: { x: number; y: number }; b: { x: number; y: number }; text: string; live?: boolean }) {
+  const l = Math.hypot(b.x - a.x, b.y - a.y);
+  if (l < 28) return null;
+  let ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+  if (ang > 90) ang -= 180;
+  if (ang <= -90) ang += 180;
+  const r = (ang * Math.PI) / 180;
+  // sit just off the line, on its upper / left side
+  const m = { x: (a.x + b.x) / 2 + Math.sin(r) * 14, y: (a.y + b.y) / 2 - Math.cos(r) * 14 };
+  const w = text.length * 6.4 + 14;
+  return (
+    <Label x={m.x} y={m.y} rotation={ang} offsetX={w / 2} offsetY={10} listening={false}>
+      <KTag fill={live ? ACCENT : "#ffffff"} cornerRadius={10} stroke={live ? ACCENT : "#e2e2e4"} strokeWidth={0.8}
+        shadowColor="rgba(16,24,40,0.14)" shadowBlur={6} shadowOffsetY={1} />
+      <Text text={text} width={w} align="center" padding={5} fontSize={11.5} fontStyle="600" fontFamily={FONT}
+        fill={live ? "#ffffff" : INK} />
+    </Label>
+  );
 }

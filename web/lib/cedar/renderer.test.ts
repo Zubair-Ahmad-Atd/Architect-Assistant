@@ -27,8 +27,16 @@ it("builds a furnished Plotwise house and isolates roof equipment from the top f
   const roof = host.getObjectByName("Roof equipment")!;
   const topLevel = scene.roofLevel - 1;
   const top = host.getObjectByName("Level " + topLevel)!;
+  const ground = host.getObjectByName("Level 0")!;
+  expect(ground.children).toHaveLength(0);
+  expect(top.children).toHaveLength(0);
   model.display(new Set([topLevel]), () => 0, true, true, false, topLevel);
   expect(top.visible).toBe(true);
+  expect(top.children.length).toBeGreaterThan(0);
+  expect(ground.children).toHaveLength(0);
+  const built = top.children[0];
+  model.display(new Set([topLevel]), () => 0, true, false, true, null);
+  expect(top.children[0]).toBe(built);
   expect(roof.visible).toBe(false);
   model.display(new Set([scene.roofLevel]), () => 0, true, true, false, null);
   expect(top.visible).toBe(false);

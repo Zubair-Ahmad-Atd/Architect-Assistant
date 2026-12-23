@@ -55,12 +55,23 @@ export type Light3 = { off?: boolean; level: number; room: string; x: number; y:
 
 /** The n lights nearest to a point on that storey (the viewer turns these on). */
 export function nearestLights(lights: Light3[], level: number | null, x: number, y: number, z: number, n = 3): Light3[] {
-  return lights
-    .filter((l) => !l.off && (level === null || l.level === level))
-    .map((l) => ({ l, d: (l.x - x) ** 2 + (l.y - y) ** 2 + (l.z - z) ** 2 * 4 }))
-    .sort((a, b) => a.d - b.d)
-    .slice(0, n)
-    .map((v) => v.l);
+  // Called for each camera frame. Keep only the closest n instead of sorting the building.
+  const selected: Light3[] = [], distances: number[] = [];
+  if (n <= 0) return selected;
+  for (const l of lights) {
+    if (l.off || (level !== null && l.level !== level)) continue;
+    const d = (l.x - x) ** 2 + (l.y - y) ** 2 + (l.z - z) ** 2 * 4;
+    if (distances.length >= n && d >= distances[n-1]) continue;
+    let i = Math.min(selected.length, n-1);
+    while (i > 0 && distances[i-1] > d) {
+      distances[i] = distances[i-1];
+      selected[i] = selected[i-1];
+      i--;
+    }
+    distances[i] = d;
+    selected[i] = l;
+  }
+  return selected;
 }
 
 // --------------------------------------------------------------------------- door name plates
